@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { FAKE_ESTIMATE, closePreviewOptions, mockQuoteSubmission, nextPreviewStep, openEstimateForm, openPreviewOptions, showOptionPage, sidebarOptionSummaries } from './helpers/quote-preview-options';
 import { calculateQuote, type QuoteInput } from '../../src/lib/quote/engine';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
+import { RECIPIENT_FALLBACK } from '../../src/lib/quote/catalog';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
 
 // 2026-10-02 UI/UX 점검에서 고친 항목의 회귀 테스트 (docs/quote-preview.md 참고)
@@ -209,9 +210,9 @@ for (const lang of ['ko', 'en'] as const) {
     await nextPreviewStep(page);
     const final = page.locator('[data-quote-step="3"]');
     await expect(final).toBeVisible();
-    // 마지막 단계에는 요약 칸의 「견적서 받기」를 두지 않는다 — 타일 세 개(영문은 두 개)가 대신한다
+    // 마지막 단계에는 요약 칸의 「견적서 받기」를 두지 않는다 — 본문의 가견적서 입력 칸과 보고서 · 상담 요청 버튼이 대신한다
     await expect(page.getByTestId('quote-summary-action')).toHaveCount(0);
-    await expect(final.locator('form')).toHaveCount(0);
+    await expect(final.locator('form')).toHaveCount(1);
     await expect(final.getByTestId('quote-disclaimer')).toHaveCount(0);
     await expect(final.locator('[data-testid^="quote-final-"]')).toHaveCount(lang === 'ko' ? 3 : 2);
     const form = await openEstimateForm(page);
@@ -220,16 +221,13 @@ for (const lang of ['ko', 'en'] as const) {
     const submit = form.locator('button[type="submit"][value="pdf"]');
     await expect(submit).toHaveText(c.pdf);
     await submit.click();
-    await expect(page.locator('#q-name')).toBeFocused();
-    await expect(page.locator('#q-name')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByTestId('quote-name-error')).toHaveText(c.nameRequired);
+    // 2026-12-01: 이름은 선택 — 이메일 칸부터 안내한다
+    await expect(page.locator('#q-email')).toBeFocused();
+    await expect(page.locator('#q-email')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('quote-name-error')).toHaveCount(0);
     await expect(page.getByTestId('quote-email-required')).toHaveText(c.emailRequired);
     await expect(page.getByTestId('quote-consent-error')).toHaveText(c.consentRequired);
     await expect(form.getByRole('alert')).toHaveText(c.required);
-    await page.locator('#q-name').fill('Tester');
-    await expect(page.getByTestId('quote-name-error')).toHaveCount(0);
-    await submit.click();
-    await expect(page.locator('#q-email')).toBeFocused();
     await page.locator('#q-email').fill('not-an-email');
     // 칸을 벗어나면 형식 안내가 먼저 나타난다 (그 안내가 버튼을 밀어 내므로 벗어난 뒤에 누른다)
     await page.locator('#q-email').blur();
@@ -247,7 +245,7 @@ for (const lang of ['ko', 'en'] as const) {
     // 발급은 가짜 응답(mockQuoteSubmission)으로 끝난다 — 실제 견적 발급 · 문의 저장은 하지 않는다
     await expect(final.getByRole('status').filter({ hasText: c.pdfDone(FAKE_ESTIMATE.no) })).toBeVisible();
     expect(estimates.map(estimate => estimate.mode)).toEqual(['pdf']);
-    expect(estimates[0].body).toMatchObject({ lang, recipient: { name: 'Tester', email: 'tester@example.com' } });
+    expect(estimates[0].body).toMatchObject({ lang, recipient: { name: RECIPIENT_FALLBACK[lang], email: 'tester@example.com' } });
     await expect.poll(() => downloads).toEqual([`neander-estimate-${FAKE_ESTIMATE.no}.pdf`]);
     await expect.poll(() => blockedWrites.length).toBeGreaterThan(0);
     await expect(final.locator('[data-testid^="quote-final-"]')).toHaveCount(0);

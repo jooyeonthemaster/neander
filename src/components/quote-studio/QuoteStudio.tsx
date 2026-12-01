@@ -19,7 +19,7 @@ import { REFERRAL_OPTIONS } from '@/lib/inquiry-referral';
 import { getExperienceBySlug } from '@/data/experiences';
 import { PRODUCTS } from '@/data/products';
 import {
-  COMMON, ESTIMATE_DISCLAIMER, LONG_RUN, REGION_NOTE, REGIONS, SERVICE_ORDER, SERVICE_TEXT, isConsultationService,
+  COMMON, ESTIMATE_DISCLAIMER, LONG_RUN, RECIPIENT_FALLBACK, REGION_NOTE, REGIONS, SERVICE_ORDER, SERVICE_TEXT, isConsultationService,
   type Lang, type RegionKey, type ServiceKey,
 } from '@/lib/quote/catalog';
 import {
@@ -176,7 +176,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   const searchParams = useSearchParams();
 
   const [input, setInput] = useState<QuoteInput>(BLANK);
-  const [, setPresetId] = useState<string | null>(null);
+  // 안내 글의 견적 버튼(?preset=)으로 들어온 구성 — 1단계 위에 「이 구성으로 가견적서 받기」를 띄운다 (2026-12-01).
+  // 조건을 하나라도 바꾸거나 「조건 바꾸기」를 누르면 지운다.
+  const [presetId, setPresetId] = useState<string | null>(null);
+  const activePreset = presetId ? QUOTE_PRESETS.find((p) => p.id === presetId) ?? null : null;
   const [ready, setReady] = useState(false);
   const tracked = useRef(new Set<string>());
   const topRef = useRef<HTMLDivElement>(null);
@@ -307,6 +310,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   };
   const update = (patch: Partial<QuoteInput>) => {
     for (const [field, value] of Object.entries(patch)) recordQuote('e', field, String(value));
+    setPresetId(null);
     setInput((prev) => {
       // 행사 인원은 향수 인원에 옮기지 않는다 — 향수 인원은 AI 조향사 옵션에서 직접 적는다 (2026-11-23)
       return normalizePerfumeStaffing({ ...prev, ...patch });
@@ -489,15 +493,18 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     };
     if (input.items.length === 0) { setStatus('error'); setMessage(c.needItems); return; }
     const invalidEmail = form.email !== '' && !isValidEmail(form.email);
-    const empty = { name: !form.name, email: !form.email, consent: fd.get('consent') !== 'on' };
-    if (invalidEmail || empty.name || empty.email || empty.consent) {
+    // 이름은 선택이다 (2026-12-01): 개편 뒤 마지막 단계에서 받기가 0건 — 필수는 이메일과 동의만.
+    // 비우면 받는 사람을 「담당자」로 적는다 (PDF · 수신함 모두 이름 칸이 필요하다)
+    if (!form.name) form.name = RECIPIENT_FALLBACK[lang];
+    const empty = { name: false, email: !form.email, consent: fd.get('consent') !== 'on' };
+    if (invalidEmail || empty.email || empty.consent) {
       recordQuote('x', 'invalid');
       setMissing(empty);
       setEmailError(invalidEmail);
       // 위에서부터 첫 번째로 고쳐야 할 칸으로 포커스를 보낸다
-      const first = empty.name ? 'name' : empty.email || invalidEmail ? 'email' : 'consent';
+      const first = empty.email || invalidEmail ? 'email' : 'consent';
       (e.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus();
-      if (empty.name || empty.email || empty.consent) { setStatus('error'); setMessage(c.required); } else setStatus('idle');
+      if (empty.email || empty.consent) { setStatus('error'); setMessage(c.required); } else setStatus('idle');
       return;
     }
     setMissing({});
@@ -585,7 +592,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
   const stepHeadings = ['', conditionsPage === 1 ? c.step2b : c.step2, c.step3, c.step4];
   // 1단계의 「정해지지 않았다면 괜찮아요」 같은 안내는 뺀다 (2026-11-21 사용자)
-  const stepHints = ['', '', renderExperienceEditor ? (lang === 'ko' ? '체험을 담고 옵션을 바꾸며 우리 행사의 모습을 미리 살펴보세요.' : 'Choose experiences and explore how your event could look as you adjust the options.') : c.step3Hint, lang === 'ko' ? '필요한 것을 골라 주세요.' : 'Choose what you need.'];
+  const stepHints = ['', '', renderExperienceEditor ? (lang === 'ko' ? '체험을 담고 옵션을 바꾸며 우리 행사의 모습을 미리 살펴보세요.' : 'Choose experiences and explore how your event could look as you adjust the options.') : c.step3Hint, lang === 'ko' ? '이메일만 적으면 가견적서 PDF를 바로 내려받아요. 이름·회사·연락처는 적고 싶을 때만요.' : 'Enter your email to download the estimate PDF right away. Name, company and phone are optional.'];
   const scrollToTop = () => revealTop();
   const moveForward = () => {
     if (step === 1 && conditionsPage === 0) {
@@ -602,7 +609,11 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
       return;
     }
     if (step < 3) goTo(step + 1);
-    else revealTop();
+    else {
+      // 마지막 단계의 아래 막대 「견적서 받기」 — 가견적서 이메일 칸으로 데려간다
+      smoothScrollIntoView(emailRef.current, { offset: 96 });
+      emailRef.current?.focus({ preventScroll: true });
+    }
   };
   const nextLabel = step === 1
     ? (conditionsPage === 0 ? c.next : (lang === 'ko' ? '체험 고르기' : 'Choose experiences'))
@@ -625,11 +636,17 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
   if (!ready) return <div className="h-96 animate-pulse rounded-3xl bg-white motion-reduce:animate-none" aria-busy="true" />;
 
-  // 연락처 입력 칸 — 가견적서 · 보고서 · 상담 요청 모두 팝업(RequestModal) 안에 연다.
-  // 받는 칸: 이름·이메일(필수) · 회사·전화(선택). 보고서는 형식(한글 파일 · PDF), 상담 요청은 요청사항 · 알게 된 경로를 더 받는다
-  const contactForm = (
-      <form onSubmit={onSubmit} noValidate className="space-y-5">
-        {openForm === 'report' && (
+  // 연락처 입력 칸 (2026-12-01 바꿈)
+  //   가견적서: 마지막 단계 본문에 바로 둔다 — 팝업 뒤에 숨겼더니 5일 동안 받기 0건, 연 팝업은 2초 만에 닫혔다.
+  //   보고서 · 상담 요청: 지금처럼 팝업(RequestModal). 보고서는 형식(한글 파일 · PDF), 상담 요청은 요청사항 · 알게 된 경로를 더 받는다.
+  //   받는 칸: 이메일 · 동의(필수), 이름 · 회사 · 전화(선택). 이메일을 맨 앞에 둔다.
+  //   본문과 팝업에 같은 칸이 함께 있을 수 있어 id 앞머리를 나눈다 (본문 q- · 팝업 qm-). 적은 값은 둘이 같이 쓴다.
+  const renderContactForm = (mode: FinalForm, inModal: boolean) => {
+    const id = (name: string) => `${inModal ? 'qm' : 'q'}-${name}`;
+    const busy = status === 'pdf' || status === 'report' || status === 'request';
+    return (
+      <form onSubmit={onSubmit} noValidate className="space-y-5" data-testid={inModal ? undefined : 'quote-estimate-form'}>
+        {mode === 'report' && (
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-slate-700">{lang === 'ko' ? '파일 형식' : 'Format'}</legend>
             <div className="grid grid-cols-2 gap-2" data-testid="quote-report-format">
@@ -643,39 +660,39 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
           </fieldset>
         )}
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={`${c.name} *`}><input id="q-name" name="name" autoComplete="name" required maxLength={60} value={contact.name} aria-invalid={missing.name || undefined} aria-describedby={missing.name ? 'q-name-error' : undefined}
-            onChange={(e) => { setContact({ ...contact, name: e.target.value }); if (missing.name && e.target.value.trim()) setMissing({ ...missing, name: false }); }}
-            className={cn(inputClass, missing.name && 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10')} />
-            {missing.name && <p id="q-name-error" data-testid="quote-name-error" className="text-xs font-medium text-red-600">{c.nameRequired}</p>}</Field>
-          <Field label={`${c.email} *`}><input ref={emailRef} id="q-email" name="email" type="email" autoComplete="email" required maxLength={200} value={contact.email} aria-invalid={emailError || missing.email || undefined} aria-describedby={missing.email ? 'q-email-required' : undefined}
+          <Field label={`${c.email} *`}><input ref={inModal ? undefined : emailRef} id={id('email')} name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} value={contact.email} aria-invalid={emailError || missing.email || undefined} aria-describedby={missing.email ? id('email-required') : undefined}
             onChange={(e) => { setContact({ ...contact, email: e.target.value }); if (emailError && isValidEmail(e.target.value)) setEmailError(false); if (missing.email && e.target.value.trim()) setMissing({ ...missing, email: false }); }}
             onBlur={(e) => setEmailError(e.target.value.trim() !== '' && !isValidEmail(e.target.value))}
+            placeholder="name@company.com"
             className={cn(inputClass, (emailError || missing.email) && 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10')} />
             {emailError && <p role="alert" data-testid="quote-email-error" className="text-xs font-medium text-red-600">{c.invalidEmail}</p>}
-            {missing.email && !emailError && <p id="q-email-required" data-testid="quote-email-required" className="text-xs font-medium text-red-600">{c.emailRequired}</p>}</Field>
-          <Field label={c.company}><input id="q-company" name="company" autoComplete="organization" maxLength={80} value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} className={inputClass} /></Field>
-          <Field label={c.phone}><input id="q-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={inputClass} /></Field>
+            {missing.email && !emailError && <p id={id('email-required')} data-testid="quote-email-required" className="text-xs font-medium text-red-600">{c.emailRequired}</p>}</Field>
+          <Field label={c.name}><input id={id('name')} name="name" autoComplete="name" maxLength={60} value={contact.name}
+            onChange={(e) => setContact({ ...contact, name: e.target.value })} className={inputClass} /></Field>
+          <Field label={c.company}><input id={id('company')} name="company" autoComplete="organization" maxLength={80} value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} className={inputClass} /></Field>
+          <Field label={c.phone}><input id={id('phone')} name="phone" type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={inputClass} /></Field>
         </div>
-        {openForm === 'request' && <Field label={c.message}><textarea id="q-note" name="note" rows={3} maxLength={1000} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} className={cn(inputClass, 'h-auto py-3')} /></Field>}
+        {mode === 'request' && <Field label={c.message}><textarea id={id('note')} name="note" rows={3} maxLength={1000} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} className={cn(inputClass, 'h-auto py-3')} /></Field>}
         {/* 어디서 보고 왔는지 (선택) — 유입 경로가 남지 않는 방문도 출처를 알 수 있게 */}
-        {openForm === 'request' && <Field label={lang === 'ko' ? '어떻게 알게 되셨나요? (선택)' : 'How did you hear about us? (optional)'}>
-          <select id="q-referral" name="referral" defaultValue="" className={inputClass}>
+        {mode === 'request' && <Field label={lang === 'ko' ? '어떻게 알게 되셨나요? (선택)' : 'How did you hear about us? (optional)'}>
+          <select id={id('referral')} name="referral" defaultValue="" className={inputClass}>
             <option value="">{lang === 'ko' ? '선택해 주세요' : 'Choose one'}</option>
             {REFERRAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o[lang]}</option>)}
           </select>
         </Field>}
         <div>
-          <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? 'q-consent-error' : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
-          {missing.consent && <p id="q-consent-error" data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
+          <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? id('consent-error') : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
+          {missing.consent && <p id={id('consent-error')} data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
         </div>
         {status === 'error' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600" role="alert">{message}</p>}
-        <button type="submit" value={openForm ?? 'pdf'} disabled={status === 'pdf' || status === 'report' || status === 'request'} className={cn(primaryButton, 'w-full')}>
-          {openForm === 'request' ? (status === 'request' ? c.requestBusy : c.request)
-            : openForm === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
-            : (status === 'pdf' ? c.pdfBusy : c.pdf)}
+        <button type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full')}>
+          {mode === 'request' ? (status === 'request' ? c.requestBusy : c.request)
+            : mode === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
+            : (status === 'pdf' ? c.pdfBusy : <><FileDown className="size-4" aria-hidden="true" />{c.pdf}</>)}
         </button>
       </form>
-  );
+    );
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -741,6 +758,25 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                           </li>
                         ))}
                       </ul>
+                    </div>
+                  )}
+                  {/* 안내 글의 견적 버튼으로 들어온 구성 (2026-12-01): 프리셋 9건 중 8건이 이 화면에서 금액만 보고 끝났다 —
+                      받으려면 화면을 넷 넘겨야 했다. 구성과 금액을 보여 주고 마지막 단계로 바로 보낸다. 조건을 바꾸면 사라진다 */}
+                  {activePreset && canReachFinal && conditionsPage === 0 && (
+                    <div data-testid="quote-preset-banner" className="mb-6 rounded-2xl bg-teal-50/70 p-4 ring-1 ring-teal-100 sm:p-5">
+                      <p className="text-xs font-semibold text-teal-700">{lang === 'ko' ? '안내 글에서 고른 구성' : 'Setup from the guide'}</p>
+                      <p className="mt-1 text-base font-bold text-slate-900 [word-break:keep-all]">{activePreset.title[lang]}</p>
+                      <p className="mt-1 text-sm text-slate-600 [word-break:keep-all]">{activePreset.caption[lang]} · {REGIONS.find((region) => region.key === input.region)?.label[lang]}{lang === 'ko' ? ' 기준' : ''}</p>
+                      <p className="mt-2 text-sm text-slate-600">{lang === 'ko' ? '예상 합계' : 'Estimated total'} <b className="text-lg tabular-nums text-teal-700">{won(quote.total, lang)}</b> <span className="text-xs text-slate-500">{lang === 'ko' ? '부가세 포함' : 'incl. VAT'}</span></p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button type="button" data-testid="quote-preset-to-final" onClick={() => { track('quote_preset', `to_final:${activePreset.id}`); goTo(3); }} className={primaryButton}>
+                          <FileDown className="size-4" aria-hidden="true" />{lang === 'ko' ? '이 구성으로 가견적서 받기' : 'Get the estimate for this setup'}
+                        </button>
+                        <button type="button" data-testid="quote-preset-edit" onClick={() => { setPresetId(null); document.getElementById('q-event-name')?.focus(); }}
+                          className="inline-flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold text-teal-800 ring-1 ring-teal-200 hover:bg-white">
+                          {lang === 'ko' ? '조건 바꾸기' : 'Change the details'}
+                        </button>
+                      </div>
                     </div>
                   )}
                   {/* 페이지 번호 — 「이 구성으로 시작해요」 칩은 뺐다 (2026-11-21 사용자) */}
@@ -860,7 +896,9 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                 <>
                   {status !== 'done' && (
                     <QuoteFinalTiles input={input} lang={lang} open={openForm} recipient={contact}
-                      onOpen={(form) => { setOpenForm(form); if (status === 'error') setStatus('idle'); }} />
+                      onOpen={(form) => { setOpenForm(form); setMissing({}); if (status === 'error') setStatus('idle'); }}>
+                      {renderContactForm('pdf', false)}
+                    </QuoteFinalTiles>
                   )}
                   {status === 'done' ? (
                     <div className="rounded-2xl bg-teal-50 p-6 text-sm leading-relaxed text-teal-900" role="status">
@@ -882,7 +920,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                       </button>
                     </div>
                   ) : null}
-                  <RequestModal mode={status !== 'done' ? openForm : null} onClose={() => setOpenForm(null)} lang={lang}>{contactForm}</RequestModal>
+                  <RequestModal mode={status !== 'done' ? openForm : null} onClose={() => setOpenForm(null)} lang={lang}>{openForm && renderContactForm(openForm, true)}</RequestModal>
                   <button type="button" data-testid="quote-prev" onClick={() => goTo(2)} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" />{lang === 'ko' ? '체험 구성 다시 보기' : 'Review experiences'}</button>
                 </>
               )}

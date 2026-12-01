@@ -183,11 +183,10 @@ export async function mockQuoteSubmission(page: Page) {
   return { estimates, blockedWrites };
 }
 
-/** 「가견적서 (PDF)」 tile → the popup form (name · e-mail · company · phone · consent). */
+/** 가견적서 입력 칸 (e-mail · consent required; name · company · phone optional). */
 export async function openEstimateForm(page: Page) {
-  // 2026-11-23: 가견적서도 팝업에서 연락처를 받는다
-  await page.getByTestId('quote-final-estimate').click();
-  const form = page.getByTestId('quote-request-modal').locator('form');
+  // 2026-12-01: 팝업 없이 마지막 단계 본문에 바로 있다 (11-23~30 은 썸네일 → 팝업)
+  const form = page.getByTestId('quote-estimate-form');
   await expect(form).toBeVisible();
   await expect(form.locator('button[type="submit"][value="pdf"]')).toBeVisible();
   return form;

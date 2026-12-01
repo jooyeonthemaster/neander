@@ -1,4 +1,4 @@
-import { COMMON, ESTIMATE_DISCLAIMER, REGIONS, REGION_NOTE } from '@/lib/quote/catalog';
+import { COMMON, ESTIMATE_DISCLAIMER, RECIPIENT_FALLBACK, REGIONS, REGION_NOTE } from '@/lib/quote/catalog';
 import { koreanAmount, type QuoteInput, type QuoteResult } from '@/lib/quote/engine';
 import { COMPANY_NAME_EN, COMPANY_NAME_KO, CONTACT } from '@/lib/constants';
 
@@ -31,7 +31,8 @@ export function EstimateFirstPage({ input, quote, lang, recipient }: {
   const won = (n: number) => (lang === 'ko' ? `${n.toLocaleString('ko-KR')}원` : `KRW ${n.toLocaleString('en-US')}`);
   const now = new Date();
   const validUntil = new Date(now.getTime() + COMMON.validDays * 86400000);
-  const name = recipient.name.trim() || L('○○○', 'Your name');
+  // 이름은 선택이다 — 비우면 실제 PDF 와 같이 「담당자」로 (2026-12-01)
+  const name = recipient.name.trim() || RECIPIENT_FALLBACK[lang];
   const recipientName = recipient.company?.trim() ? `${recipient.company.trim()} ${name}` : name;
   const eventName = input.eventName?.trim() || L('미정', 'TBD');
   const region = REGIONS.find((r) => r.key === input.region)?.label[lang] ?? '';

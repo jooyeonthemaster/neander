@@ -9,7 +9,7 @@ import type { FinalForm } from '@/components/report-kit/QuoteFinalTiles';
 
 /* ─────────────────────────────────────────────────────────
    견적 마지막 단계 팝업 — 가견적서 · 보고서 · 상담 요청이 같은 팝업을 쓴다 (2026-11-23 사용자 요청)
-     · 가견적서 · 보고서: 이름·이메일(필수) · 회사·전화(선택)를 받은 뒤 바로 내려받는다.
+     · 보고서: 이메일(필수) · 이름·회사·전화(선택)를 받은 뒤 바로 내려받는다. (가견적서는 2026-12-01부터 팝업 없이 본문에서)
        보고서는 이 팝업에서 PDF · 한글 파일을 고른다.
      · 상담 요청: 위에 전화 한 줄(휴대폰은 누르면 바로 걸림), 아래 입력 칸 + 요청사항 · 알게 된 경로.
    입력 칸 자체는 QuoteStudio 가 children 으로 넘긴다 (제출·검사·접수 기록을 한곳에서 하려고).
@@ -25,8 +25,8 @@ const TITLE: Record<FinalForm, { ko: string; en: string }> = {
 };
 
 const INTRO: Record<FinalForm, { ko: string; en: string }> = {
-  pdf: { ko: '이름과 이메일을 적으면 가견적서 PDF를 바로 내려받아요.', en: 'Enter your name and email to download the estimate PDF.' },
-  report: { ko: '파일 형식을 고르고 이름과 이메일을 적으면 보고서를 바로 내려받아요.', en: 'Choose a format and enter your name and email to download the report.' },
+  pdf: { ko: '이메일을 적으면 가견적서 PDF를 바로 내려받아요.', en: 'Enter your email to download the estimate PDF.' },
+  report: { ko: '파일 형식을 고르고 이메일을 적으면 보고서를 바로 내려받아요.', en: 'Choose a format and enter your email to download the report.' },
   request: { ko: '연락처를 남기면 담당자가 이 구성으로 연락드려요.', en: 'Leave your details and we will get back to you with this setup.' },
 };
 
@@ -34,10 +34,10 @@ export function RequestModal({ mode, onClose, lang, children }: { mode: FinalFor
   const ko = lang === 'ko';
   const open = mode !== null;
 
-  // 열리면 이름 칸에 바로 커서를 둔다
+  // 열리면 이메일 칸(팝업 쪽 qm-email)에 바로 커서를 둔다 — 이메일만 필수 (2026-12-01)
   useEffect(() => {
     if (!open) return;
-    const id = window.setTimeout(() => document.getElementById('q-name')?.focus(), 120);
+    const id = window.setTimeout(() => document.getElementById('qm-email')?.focus(), 120);
     return () => window.clearTimeout(id);
   }, [open, mode]);
 

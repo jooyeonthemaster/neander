@@ -172,7 +172,7 @@ test('all automatically priced services retain options, totals and private form 
   await expectTotal(page, configured);
   await nextPreviewStep(page);
   await expectNamedControls(stage(page, 3));
-  // 마지막 단계: 가견적서 · 보고서 · 상담 요청 모두 팝업 안 입력 칸 — 같은 연락처를 쓴다
+  // 마지막 단계: 가견적서는 본문 입력 칸, 보고서 · 상담 요청은 팝업 — 같은 연락처를 쓴다
   const estimate = await openEstimateForm(page);
   await expectNamedControls(estimate);
   await page.locator('#q-name').fill('Quote draft test');
@@ -180,8 +180,8 @@ test('all automatically priced services retain options, totals and private form 
   await page.keyboard.press('Escape');
   const request = await openRequestForm(page, 'ko');
   await expectNamedControls(request.form);
-  await expect(page.locator('#q-name')).toHaveValue('Quote draft test');
-  await page.locator('#q-note').fill('Keep this private draft while I review the experiences.');
+  await expect(page.locator('#qm-name')).toHaveValue('Quote draft test');
+  await page.locator('#qm-note').fill('Keep this private draft while I review the experiences.');
   await page.keyboard.press('Escape');
   await expect(request.modal).toHaveCount(0);
   await page.getByTestId('quote-prev').click();
@@ -193,7 +193,7 @@ test('all automatically priced services retain options, totals and private form 
   await expect(page.locator('#q-email')).toHaveValue('qa@example.test');
   await page.keyboard.press('Escape');
   await openRequestForm(page, 'ko');
-  await expect(page.locator('#q-note')).toHaveValue('Keep this private draft while I review the experiences.');
+  await expect(page.locator('#qm-note')).toHaveValue('Keep this private draft while I review the experiences.');
   await page.keyboard.press('Escape');
   expect(JSON.stringify(await savedQuote(page))).not.toMatch(/qa@example\.test|Quote draft test|Keep this private/);
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -226,7 +226,7 @@ test('the English journey supports keyboard entry and keeps each stage within na
   await expect(page.getByTestId('quote-total')).toContainText('KRW');
   // English has no report tiles (the report form is Korean only)
   await expect(page.getByTestId('quote-final-report')).toHaveCount(0);
-  await expect(page.getByTestId('quote-final-estimate')).toHaveAccessibleName('Estimate (PDF)');
+  await expect(page.getByTestId('quote-final-estimate')).toBeVisible();
   await expectNamedControls(await openEstimateForm(page));
   await page.locator('#q-name').fill('English review');
   await page.locator('#q-email').fill('review@example.test');

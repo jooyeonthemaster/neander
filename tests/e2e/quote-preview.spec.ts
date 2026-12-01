@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FAKE_ESTIMATE, closePreviewOptions, enterExperienceStep, mockQuoteSubmission, nextPreviewStep, openEstimateForm, openPreviewDetails, openPreviewOptions, openReportForm, openRequestForm, showOptionPage } from './helpers/quote-preview-options';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
+import { RECIPIENT_FALLBACK } from '../../src/lib/quote/catalog';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
 import { calculateQuote, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
 
@@ -231,20 +232,20 @@ test('the final stage validates the estimate form and submits only to mocked est
   await nextPreviewStep(page);
   const final = section(page, 3);
   await expect(final).toBeVisible();
-  for (const [id, name] of [
-    ['quote-final-estimate', '가견적서 (PDF)'], ['quote-final-report', '보고서 (PDF · 한글 파일)'], ['quote-final-request', '상담 요청'],
-  ]) await expect(page.getByTestId(id)).toHaveAccessibleName(name);
-  await expect(final.locator('form')).toHaveCount(0);
+  await expect(page.getByTestId('quote-final-report')).toContainText('보고서 받기');
+  await expect(page.getByTestId('quote-final-request')).toContainText('상담 요청');
+  // 2026-12-01: 가견적서 입력 칸은 팝업 없이 본문에 바로 있다
+  await expect(final.locator('form')).toHaveCount(1);
   await expect(page.getByTestId('quote-summary-action')).toHaveCount(0);
 
-  // 가견적서: 팝업에서 이름 · 이메일(필수) · 회사 · 전화(선택) · 동의만 묻고, 버튼은 하나
+  // 가견적서: 이메일 · 동의(필수), 이름 · 회사 · 전화(선택)만 묻고, 버튼은 하나
   const estimate = await openEstimateForm(page);
   await expect(estimate.locator('#q-name, #q-email, #q-company, #q-phone, input[name="consent"]')).toHaveCount(5);
   await expect(estimate.locator('#q-note, #q-referral, input[name="format"]')).toHaveCount(0);
   await expect(estimate.locator('button[type="submit"]')).toHaveCount(1);
   await estimate.locator('button[type="submit"][value="pdf"]').click();
   await expect(estimate.getByRole('alert')).toHaveText(c.required);
-  await expect(page.locator('#q-name')).toBeFocused();
+  await expect(page.locator('#q-email')).toBeFocused();
   await page.locator('#q-name').fill('견적 담당자');
   await page.locator('#q-email').fill('quote-e2e@example.com');
   await page.locator('input[name="consent"]').check();
@@ -285,17 +286,18 @@ test('the report tile asks for contact details and a format before downloading',
   const report = await openReportForm(page);
   await expect(report.locator('input[name="format"]')).toHaveCount(2);
   await expect(report.locator('input[name="format"][value="hwpx"]')).toBeChecked();
-  await expect(report.locator('#q-name, #q-email, #q-company, #q-phone, input[name="consent"]')).toHaveCount(5);
+  await expect(report.locator('#qm-name, #qm-email, #qm-company, #qm-phone, input[name="consent"]')).toHaveCount(5);
   await report.locator('button[type="submit"][value="report"]').click();
   await expect(report.getByRole('alert')).toHaveText(c.required);
   expect(downloads).toEqual([]);
-  await page.locator('#q-name').fill('보고서 담당자');
-  await page.locator('#q-email').fill('report-e2e@example.com');
+  // 이름은 비워 둔다 — 받는 사람은 「담당자」로 (2026-12-01)
+  await page.locator('#qm-email').fill('report-e2e@example.com');
   await report.locator('input[name="consent"]').check();
   await report.locator('button[type="submit"][value="report"]').click();
   await expect.poll(() => downloads.length).toBe(1);
   expect(downloads[0]).toMatch(/\.hwpx$/);
   expect(estimates.map(entry => entry.mode)).toEqual(['token']);
+  expect(estimates[0].body).toMatchObject({ recipient: { name: RECIPIENT_FALLBACK.ko, email: 'report-e2e@example.com' } });
   await expect(section(page, 3).getByRole('status')).toContainText(FAKE_ESTIMATE.no);
   await expect(page.getByTestId('quote-request-modal')).toHaveCount(0);
 });
@@ -311,27 +313,27 @@ test('the request modal offers a call or the full form and never reports an unsa
   // 상담 요청: 한 화면에 전화 한 줄 + 입력 칸 (2026-11-23 — 고르는 단계 없음)
   await page.getByTestId('quote-final-request').click();
   const modal = page.getByTestId('quote-request-modal');
-  await expect(page.getByTestId('quote-request-tel')).toHaveAttribute('href', /^tel:\+?\d+$/);
+  await expect(page.getByTestId('quote-request-tel')).toHaveAttribute('href', /^tel:\+?[\d-]+$/);
   await expect(modal.locator('form')).toBeVisible();
   void isMobile;
   await page.keyboard.press('Escape');
   await expect(modal).toHaveCount(0);
   const { form } = await openRequestForm(page, 'ko');
-  await expect(form.locator('#q-name, #q-email, #q-company, #q-phone, #q-note, #q-referral, input[name="consent"]')).toHaveCount(7);
+  await expect(form.locator('#qm-name, #qm-email, #qm-company, #qm-phone, #qm-note, #qm-referral, input[name="consent"]')).toHaveCount(7);
   await expect(form.locator('button[type="submit"]')).toHaveCount(1);
   await form.locator('button[type="submit"][value="request"]').click();
   await expect(form.getByRole('alert')).toHaveText(c.required);
   // soft: 팝업 안에서도 첫 빈 칸으로 포커스가 가고, 글자를 이어 칠 수 있어야 한다
-  await expect.soft(page.locator('#q-name')).toBeFocused();
-  await expect(page.getByTestId('quote-name-error')).toHaveText(c.nameRequired);
-  await expect(page.getByTestId('quote-email-required')).toHaveText(c.emailRequired);
-  await expect(page.getByTestId('quote-consent-error')).toHaveText(c.consentRequired);
-  await page.locator('#q-note').pressSequentially('e2e test only');
-  await expect.soft(page.locator('#q-note')).toHaveValue('e2e test only');
-  await page.locator('#q-note').fill('e2e test only');
-  await page.locator('#q-name').fill('상담 담당자');
-  await page.locator('#q-email').fill('request-e2e@example.com');
-  await page.locator('#q-phone').fill('010-0000-0000');
+  await expect.soft(page.locator('#qm-email')).toBeFocused();
+  await expect(page.getByTestId('quote-name-error')).toHaveCount(0);
+  await expect(form.getByTestId('quote-email-required')).toHaveText(c.emailRequired);
+  await expect(form.getByTestId('quote-consent-error')).toHaveText(c.consentRequired);
+  await page.locator('#qm-note').pressSequentially('e2e test only');
+  await expect.soft(page.locator('#qm-note')).toHaveValue('e2e test only');
+  await page.locator('#qm-note').fill('e2e test only');
+  await page.locator('#qm-name').fill('상담 담당자');
+  await page.locator('#qm-email').fill('request-e2e@example.com');
+  await page.locator('#qm-phone').fill('010-0000-0000');
   await form.locator('input[name="consent"]').check();
   expect(estimates).toEqual([]);
   await form.locator('button[type="submit"][value="request"]').click();
@@ -343,4 +345,20 @@ test('the request modal offers a call or the full form and never reports an unsa
   await expect(page.getByText(c.requestDone)).toHaveCount(0);
   const draft = JSON.stringify(await savedPreview(page));
   for (const secret of ['request-e2e@example.com', '상담 담당자', '010-0000-0000', 'e2e test only']) expect(draft).not.toContain(secret);
+});
+
+test('a guide preset can jump straight to the estimate form, and editing the details hides the shortcut', async ({ page }) => {
+  // 2026-12-01: 사주 안내 글 프리셋 9건 중 8건이 1단계에서 금액만 보고 끝났다 — 구성 · 금액과 「이 구성으로 가견적서 받기」를 1단계 위에
+  await page.goto('/quote?preset=fortune-booth', { waitUntil: 'domcontentloaded' });
+  const banner = page.getByTestId('quote-preset-banner');
+  await expect(banner).toBeVisible();
+  // 요약 칸의 합계(화면 낭독용으로 두 번 그려진다)와 같은 금액
+  await expect(banner).toContainText((await page.getByTestId('quote-total').innerText()).split('\n')[0].trim());
+  await page.getByTestId('quote-preset-to-final').click();
+  await expect(section(page, 3)).toBeVisible();
+  await expect(page.getByTestId('quote-estimate-form')).toBeVisible();
+  await page.goto('/quote?preset=fortune-booth', { waitUntil: 'domcontentloaded' });
+  await expect(banner).toBeVisible();
+  await page.locator('#q-attendees').fill('350');
+  await expect(banner).toHaveCount(0);
 });

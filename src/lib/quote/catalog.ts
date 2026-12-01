@@ -86,6 +86,9 @@ export function normalizeRegion(value: unknown): RegionKey {
 
 /** 제주 등 도서 지역은 운영하지 않는다 (견적 화면·가견적서·가격 안내에 표시) */
 /** 가견적서 안내 — 견적 화면·가견적서 페이지·PDF에 모두 넣는다 */
+/** 이름을 비워 두고 가견적서를 받으면 받는 사람 칸에 쓰는 말 — 「○○회사 담당자 귀하」 (2026-12-01: 이름은 선택) */
+export const RECIPIENT_FALLBACK: Text = { ko: '담당자', en: 'Event organizer' };
+
 export const ESTIMATE_DISCLAIMER: Text = {
   ko: '가견적서는 참고용으로만 사용해 주세요. 실제 견적은 상담 후 확정됩니다.',
   en: 'This estimate is for reference only. The final quote is confirmed after consultation.',
