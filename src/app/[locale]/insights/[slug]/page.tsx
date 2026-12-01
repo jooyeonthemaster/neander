@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -6,6 +8,10 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { INSIGHTS, getInsight, type InsightBlock, type InsightImage } from '@/data/insights';
 import { SITE_URL } from '@/lib/constants';
+import { coreService, priceFrom } from '@/data/site';
+import { SERVICE_TEXT } from '@/lib/quote/catalog';
+import { guideServices } from '@/lib/guide-services';
+import { getProgramPreview } from '@/data/program-previews';
 import { DEFAULT_OG_IMAGE, localeAlternates, localePath } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HoverPreviewList, HoverPreviewRow, Reveal } from '@/components/fx';
@@ -57,6 +63,39 @@ function Photo({ image, ratio, sizes }: { image: InsightImage; ratio: string; si
   );
 }
 
+/* 링크 목록을 사진 카드로 (2026-12-01): 글만 이어지던 안내를 보기 쉽게.
+   · 사례(/portfolio/<slug>)는 공개 포트폴리오 첫 사진(archive/<slug>-01.webp)이 있을 때
+   · 체험 프로그램(/services/<slug>)은 카드 미리보기 화면(program-previews)이 있을 때
+   목록의 모든 항목에 사진이 있을 때만 카드로 그린다 — 하나라도 없으면 예전 목록 그대로 */
+const PRODUCT_PAGE = new Set(['ai-photo-booth', 'ai-kiosk', 'ai-scent-soulmate']);
+function linkImage(href: string): string | null {
+  const caseSlug = href.match(/^\/portfolio\/([a-z0-9-]+)$/)?.[1];
+  if (caseSlug) {
+    const src = `/images/portfolio/archive/${caseSlug}-01.webp`;
+    return fs.existsSync(path.join(process.cwd(), 'public', src)) ? src : null;
+  }
+  const program = href.match(/^\/services\/([a-z0-9-]+)$/)?.[1];
+  if (program && !PRODUCT_PAGE.has(program)) return getProgramPreview(program)?.src ?? null;
+  return null;
+}
+
+function CardLink({ href, image, alt, title, sub, children, extra }: { href: string; image: string; alt: string; title: string; sub?: string | null; children?: React.ReactNode; extra?: React.ReactNode }) {
+  return (
+    <Link href={href} className="group flex h-full flex-col overflow-hidden border border-paper/15 transition-colors duration-500 hover:border-paper/50">
+      <span className="relative block aspect-[16/10] overflow-hidden bg-ink-2">
+        <Image src={image} alt={alt} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]" />
+      </span>
+      <span className="flex flex-1 flex-col p-5">
+        {children}
+        <span className="t-kr-title text-[1.08rem] leading-snug text-paper">{title}</span>
+        {sub && <span className="mt-2 text-[0.92rem] leading-relaxed text-paper/60 [word-break:keep-all]">{sub}</span>}
+        {extra}
+        <span aria-hidden="true" className="mt-auto pt-4 font-display text-paper/40 transition-colors group-hover:text-accent">→</span>
+      </span>
+    </Link>
+  );
+}
+
 /* 본문 블록 — 글 내용(src/data/insights*.ts)은 그대로 두고 모양만 2026-11 디자인으로 그린다 */
 function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | 'en'; headingId?: string }) {
   switch (block.type) {
@@ -95,10 +134,24 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
           </table>
         </Reveal>
       );
-    case 'links':
+    case 'links': {
+      // 사진이 있는 항목이 둘 이상이면 그것들은 카드로, 나머지(가격 안내 등)는 아래 목록으로
+      const withImage = block.items.map((item) => ({ item, image: linkImage(item.href) }));
+      const cards = withImage.filter((x) => x.image);
+      const rest = cards.length >= 2 ? withImage.filter((x) => !x.image).map((x) => x.item) : block.items;
       return (
+        <>
+          {cards.length >= 2 && (
+            <ul className={`mt-7 grid gap-4 ${cards.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {cards.map(({ item, image }) => {
+                const [title, sub] = splitTitle(item.text);
+                return <li key={item.href}><CardLink href={item.href} image={image!} alt={title} title={title} sub={sub} /></li>;
+              })}
+            </ul>
+          )}
+          {rest.length > 0 && (
         <ul className="mt-6 border-t border-paper/15">
-          {block.items.map((item) => (
+          {rest.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="group flex items-baseline justify-between gap-6 border-b border-paper/15 py-4 text-[1.02rem] font-medium text-paper/85 transition-colors duration-300 hover:border-paper/60 hover:text-paper">
                 <span className="transition-transform duration-500 group-hover:translate-x-1.5">{item.text}</span>
@@ -107,6 +160,55 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
             </li>
           ))}
         </ul>
+          )}
+        </>
+      );
+    }
+    case 'callout':
+      return (
+        <div className="mt-6 border-l-2 border-accent bg-paper/[0.04] px-5 py-4">
+          <p className="text-[13px] font-semibold text-accent">{block.title}</p>
+          <p className="mt-1.5 text-[0.98rem] leading-relaxed text-paper/80 [word-break:keep-all]">{block.text}</p>
+        </div>
+      );
+    case 'programs':
+      return (
+        <ul className={`mt-7 grid gap-4 ${block.items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+          {block.items.map((item) => (
+            <li key={item.href}>
+              <CardLink href={item.href} image={item.image.src} alt={item.image.alt} title={item.name} sub={item.text}
+                extra={item.takeHome && <span className="mt-3 border-t border-paper/12 pt-3 text-[13px] text-paper/70"><span className="mr-2 font-semibold text-paper/90">{lang === 'ko' ? '받아 가는 것' : 'Take-home'}</span>{item.takeHome}</span>}>
+                <span className="t-label mb-2.5 !text-[0.62rem] text-accent">{item.device}</span>
+              </CardLink>
+            </li>
+          ))}
+        </ul>
+      );
+    case 'prices':
+      return (
+        <div className="mt-7">
+          <div className={`grid gap-4 ${block.items.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+            {block.items.map((item) => (
+              <Reveal key={item.name} className="flex flex-col border border-paper/15 p-6">
+                <p className="text-[0.95rem] font-semibold text-paper/80">{item.name}</p>
+                {/* 「대당 월 400만원 (인화…)」처럼 긴 금액은 글씨를 줄인다 */}
+                <p className={`mt-3 font-display font-extrabold leading-tight tracking-[-0.03em] text-paper ${item.price.length > 12 ? 'text-[1.35rem]' : 'text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none'}`}>{item.price}</p>
+                {item.unit && <p className="mt-2 text-[13px] leading-snug text-paper/55 [word-break:keep-all]">{item.unit}</p>}
+                {item.includes.length > 0 && (
+                  <ul className="mt-5 flex flex-wrap gap-1.5">
+                    {item.includes.map((inc) => <li key={inc} className="rounded-full border border-paper/20 px-2.5 py-1 text-[12px] text-paper/70">{inc}</li>)}
+                  </ul>
+                )}
+              </Reveal>
+            ))}
+          </div>
+          {block.example && (
+            <div className="mt-4 border-l-2 border-accent bg-paper/[0.04] px-5 py-4">
+              <p className="text-[13px] font-semibold text-accent">{block.example.title}</p>
+              <p className="mt-1.5 text-[0.98rem] leading-relaxed text-paper/80 [word-break:keep-all]">{block.example.text}</p>
+            </div>
+          )}
+        </div>
       );
     case 'faq':
       return (
@@ -232,6 +334,10 @@ export default async function InsightPage({ params }: Props) {
   );
   // 글 안의 첫 버튼(견적 · 문의)을 첫 화면에도 올린다 — 검색으로 들어온 사람의 30%가 이 한 페이지만 보고 나간다 (2026-11 방문 기록)
   const firstCta = copy.blocks.find((block) => block.type === 'cta');
+  // 글에 나온 주력 체험 → 상품 페이지 (2026-12-01: 상품 페이지로 들어온 방문의 견적 · 연락 비율이 가장 높다)
+  // 본문에 이미 그 상품 카드(programs)가 있으면 아래에서 다시 보여 주지 않는다 (2026-12-01)
+  const carded = new Set(copy.blocks.flatMap((block) => (block.type === 'programs' ? block.items.map((x) => x.href) : [])));
+  const mentioned = guideServices(item).map(coreService).filter((s) => !carded.has(s.href));
 
   return (
     <article>
@@ -288,6 +394,31 @@ export default async function InsightPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {mentioned.length > 0 && (
+        <aside className="border-t border-paper/10 bg-ink" aria-labelledby="guide-products-title" data-testid="guide-products">
+          <div className="wrap section-y">
+            <p id="guide-products-title" className="t-label flex items-center gap-4 text-paper/55">
+              <span className="text-accent">→</span>
+              {lang === 'ko' ? '이 글에 나온 체험 — 가격표 · 옵션 · 운영 사례' : 'EXPERIENCES IN THIS GUIDE — PRICES, OPTIONS & CASES'}
+            </p>
+            <ul className="mt-8 grid gap-4 md:grid-cols-3" data-cta-area="guide_products">
+              {mentioned.map((s) => (
+                <li key={s.key}>
+                  <Link href={s.href} className="group flex h-full flex-col border border-paper/15 p-6 transition-colors duration-500 hover:border-paper/50 lg:p-7">
+                    <span className="text-lg font-bold tracking-[-0.02em] text-paper">{SERVICE_TEXT[s.key].name[lang]}</span>
+                    <span className="mt-2 font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] text-paper">{priceFrom(s.key, lang)}</span>
+                    <span className="mt-3 flex-1 text-[0.92rem] leading-relaxed text-paper/55 [word-break:keep-all]">{s.line[lang]}</span>
+                    <span className="mt-5 inline-flex items-center gap-2 text-[0.92rem] font-semibold text-paper/80 transition-colors group-hover:text-accent">
+                      {lang === 'ko' ? '자세히 보기' : 'See details'} <span aria-hidden="true" className="font-display transition-transform duration-500 group-hover:translate-x-1">→</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )}
 
       {others.length > 0 && (
         <aside className="border-t border-paper/10 bg-ink">

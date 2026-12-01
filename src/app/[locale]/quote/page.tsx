@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Check } from 'lucide-react';
 import { setRequestLocale } from 'next-intl/server';
 import { VisualQuoteStudio } from '@/components/quote-preview/QuotePreviewLab';
+import { QuotePriceSummary } from '@/components/quote/QuotePriceSummary';
 import { Title } from '@/components/site/Title';
 import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
 
@@ -85,6 +86,9 @@ export default async function QuotePage({ params }: Props) {
           </Suspense>
         </div>
       </section>
+
+      {/* 가격 한눈에 — 서버에서 그려 검색·AI 로봇도 읽는다 (계산기는 브라우저에서만 그려진다, 2026-12-01) */}
+      <QuotePriceSummary locale={locale} />
     </div>
   );
 }

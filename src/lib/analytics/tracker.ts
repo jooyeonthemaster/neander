@@ -476,7 +476,10 @@ function handleClick(e: MouseEvent) {
     // 구역 표시가 없는 링크(메뉴·본문 링크 등)는 기록하지 않는다. 하단 연락 바는 자체 기록(mobile_bar:*)을 쓴다.
     const area = (anchor.closest('[data-cta-area]') as HTMLElement | null)?.dataset.ctaArea
     if (area && url.host === window.location.host) {
-      const kind = /^\/(?:en\/)?quote(?:\/|$)/.test(url.pathname) ? 'quote' : /^\/(?:en\/)?contact(?:\/|$)/.test(url.pathname) ? 'contact' : null
+      // product: 주력 3종 상품 페이지 (2026-12-01 — 사례 상세 · 안내 글 · 견적 아래 가격표에서 상품 페이지로 보낸 링크)
+      const kind = /^\/(?:en\/)?quote(?:\/|$)/.test(url.pathname) ? 'quote'
+        : /^\/(?:en\/)?contact(?:\/|$)/.test(url.pathname) ? 'contact'
+        : /^\/(?:en\/)?services\/(?:ai-photo-booth|ai-kiosk|ai-scent-soulmate)(?:\/|$)/.test(url.pathname) ? 'product' : null
       if (kind) trackEvent('click_cta', `${area}:${kind}`)
     }
   } catch {

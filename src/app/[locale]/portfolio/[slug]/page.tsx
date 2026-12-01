@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { services } from '@/data/services';
@@ -15,7 +16,7 @@ import { DEFAULT_OG_IMAGE, localeAlternates, localePath } from '@/lib/seo';
 import { SITE_URL } from '@/lib/constants';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SERVICE_TEXT, type ServiceKey } from '@/lib/quote/catalog';
-import { priceFrom, type CoreServiceKey } from '@/data/site';
+import { coreService, priceFrom, type CoreServiceKey } from '@/data/site';
 
 // 사례에 쓴 서비스 → 자세한 안내 페이지 (구매 의도 검색어용 랜딩·개발 의뢰).
 // 포트폴리오 상세로 바로 들어온 방문 96회 중 서비스·견적·문의로 넘어간 경우가 5회뿐이라 (2026-11 방문 분석)
@@ -175,12 +176,27 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
   ];
 
   const priced = project.services.filter(isPriced);
-  const glance = [
+  // 체험 이름은 상품 페이지(가격표 · 옵션 · 다른 사례)로, 「온라인 견적」은 견적 화면으로 잇는다 (2026-12-01:
+  // 상품 페이지로 들어온 방문의 견적 · 연락 비율이 가장 높다). 클릭은 portfolio_glance:product|quote 로 남는다
+  const linkClass = 'underline decoration-paper/30 underline-offset-4 transition-colors hover:text-paper hover:decoration-accent';
+  const glance: { label: string; value: ReactNode }[] = [
     ...(story && project.result ? [{ label: lang === 'ko' ? '결과 · 규모' : 'Outcome', value: project.result }] : []),
     ...(priced.length && project.category === 'offline'
       ? [{
           label: lang === 'ko' ? '같은 구성 비용' : 'Same setup from',
-          value: `${priced.map((k) => `${SERVICE_TEXT[k].name[lang]} ${priceFrom(k, lang)} (${PRICED[k][lang]})`).join(' · ')}${lang === 'ko' ? ' — VAT 별도, 서울 기준. 일수·대수·인원에 맞춘 금액은 온라인 견적에서 바로 계산됩니다.' : ' — excl. VAT, Seoul. The online estimate prices your days, units and guests instantly.'}`,
+          value: (
+            <>
+              {priced.map((k, i) => (
+                <Fragment key={k}>
+                  {i > 0 && ' · '}
+                  <Link href={coreService(k).href} className={linkClass}>{SERVICE_TEXT[k].name[lang]}</Link> {priceFrom(k, lang)} ({PRICED[k][lang]})
+                </Fragment>
+              ))}
+              {lang === 'ko'
+                ? <> — VAT 별도, 서울 기준. 일수·대수·인원에 맞춘 금액은 <Link href="/quote" className={linkClass}>온라인 견적</Link>에서 바로 계산됩니다.</>
+                : <> — excl. VAT, Seoul. The <Link href="/quote" className={linkClass}>online estimate</Link> prices your days, units and guests instantly.</>}
+            </>
+          ),
         }]
       : []),
   ];
@@ -245,7 +261,7 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
           {/* 한눈에 보기 — 결과·규모는 사례 서술이 있으면 아래 결과 상자가 숨어 보이지 않던 값이다 */}
           {(glance.length > 0) && (
             <Reveal delay={60}>
-              <dl className="mt-10 max-w-5xl border-y border-paper/15 py-5 text-[0.98rem] leading-relaxed" data-testid="case-glance">
+              <dl className="mt-10 max-w-5xl border-y border-paper/15 py-5 text-[0.98rem] leading-relaxed" data-testid="case-glance" data-cta-area="portfolio_glance">
                 {glance.map((g) => (
                   <div key={g.label} className="grid gap-x-6 gap-y-1 py-1.5 sm:grid-cols-[9rem_1fr]">
                     <dt className="t-label !text-[0.64rem] pt-1 text-paper/50">{g.label}</dt>

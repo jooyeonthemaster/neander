@@ -14,9 +14,11 @@ import { keepNumbersTogether } from '@/lib/keep-numbers';
    가격을 바꿀 때는 catalog.ts 만 고치면 여기도 함께 바뀐다.
    ───────────────────────────────────────────────────────── */
 
-interface Row { label: string; note?: string; value: string }
+export interface PriceRow { label: string; note?: string; value: string }
+type Row = PriceRow;
 
-function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; options: Row[] } {
+/** 상품별 가격 줄 — 상품 페이지 가격표와 온라인 견적 아래 「가격 한눈에」(QuotePriceSummary)가 같이 쓴다 */
+export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; options: Row[] } {
   const ko = lang === 'ko';
   const p = (n: number) => formatPrice(n, lang);
   // 원 단위 그대로 (15,000원) — 만원 단위로 반올림하면 1인 단가가 틀려 보인다
