@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { KIOSK, LONG_RUN, PHOTO_BOOTH } from '../../src/lib/quote/catalog';
-import { calculateQuote, defaultOptions, normalizePerfumeStaffing, perfumeHoursSuggestion, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
+import { calculateQuote, defaultOptions, monthlyFromDay, normalizePerfumeStaffing, perfumeHoursSuggestion, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
 import { normalizePreviewInput } from '../../src/lib/quote-preview/flow-storage';
 import { optionSummary } from '../../src/components/quote-studio/option-summary';
 
@@ -15,9 +15,32 @@ const kiosk = (days: number, hoursPerDay = 6, extra: Partial<QuoteInput> = {}) =
 const booth = (days: number, hoursPerDay = 6) =>
   normalizePreviewInput({ ...schedule(days, hoursPerDay), items: [defaultOptions('photoBooth')] });
 
-test('monthly rates are KRW 3M per kiosk and KRW 4M per photo booth', () => {
+test('monthly rates are KRW 3M per kiosk and KRW 5M per photo booth', () => {
   assert.equal(KIOSK.monthlyPerKiosk, 3_000_000);
-  assert.equal(PHOTO_BOOTH.monthlyPerBooth, 4_000_000);
+  assert.equal(PHOTO_BOOTH.monthlyPerBooth, 5_000_000);
+});
+
+/* 2026-12-01: 월 400만이면 6일(420만)보다 7일(400만)이 싸졌다 — 운영일을 늘려서 견적이 내려가면 안 된다 */
+test('a longer run never costs less than a shorter one', () => {
+  for (const make of [booth, kiosk]) {
+    let prev = 0;
+    for (let days = 1; days <= 30; days++) {
+      const supply = calculateQuote(make(days)).supply;
+      assert.ok(supply >= prev, `${make === booth ? 'booth' : 'kiosk'} ${days} days: ${supply} < ${prev}`);
+      prev = supply;
+    }
+  }
+});
+
+test('the guide switch days match the quote engine', () => {
+  assert.equal(monthlyFromDay('photoBooth'), 8);
+  assert.equal(monthlyFromDay('rental'), 12);
+  for (const [key, make] of [['photoBooth', booth], ['rental', kiosk]] as const) {
+    const d = monthlyFromDay(key);
+    const mode = (days: number) => { const o = make(days).items[0].options; return 'mode' in o ? o.mode : undefined; };
+    assert.notEqual(mode(d - 1), 'monthly');
+    assert.equal(mode(d), 'monthly');
+  }
 });
 
 test('a short kiosk rental keeps daily pricing', () => {
@@ -64,7 +87,7 @@ test('a monthly kiosk the customer chose stays monthly at any length', () => {
 });
 
 test('a long photo booth run switches to the monthly booth rate and keeps one roll a month', () => {
-  const input = booth(LONG_RUN.minDays);
+  const input = booth(monthlyFromDay('photoBooth'));
   const item = input.items[0];
   assert.ok(item.key === 'photoBooth' && item.options.mode === 'monthly' && item.options.months === 1);
   const quote = calculateQuote(input);

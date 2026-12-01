@@ -11,6 +11,7 @@ import type { Insight, InsightBlock } from './insights';
 import { coreCards } from './insight-visuals';
 import { BOOTH_PROGRAMS, KIOSK_PROGRAMS } from './product-lines';
 import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH } from '@/lib/quote/catalog';
+import { monthlyFromDay } from '@/lib/quote/engine';
 
 const man = (n: number) => `${(n / 10_000).toLocaleString('ko-KR')}만원`;
 const krw = (n: number) => `KRW ${n.toLocaleString('en-US')}`;
@@ -104,8 +105,8 @@ export const QUESTION_GUIDES: Insight[] = [
         tierCards([
           ['AI 포토부스 1대 3일 + 운영 인력 1명', man(B.booth3DaysStaff)],
           ['AI 키오스크 2대 3일 + 운영 인력 1명', man(B.kiosk2x3DaysStaff)],
-          ['7일 이상 상시 운영 — AI 포토부스', `대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)} (인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함)`],
-          ['7일 이상 상시 운영 — AI 키오스크', `대당 월 ${man(KIOSK.monthlyPerKiosk)}`],
+          [`${monthlyFromDay('photoBooth')}일 이상 상시 운영 — AI 포토부스`, `대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)} (인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함)`],
+          [`${monthlyFromDay('rental')}일 이상 상시 운영 — AI 키오스크`, `대당 월 ${man(KIOSK.monthlyPerKiosk)}`],
         ]),
         { type: 'p', text: '운영일이 7일 이상이고 하루 단위 요금이 상시 운영 요금보다 비싸지면, 온라인 견적이 자동으로 상시 운영 요금으로 바꿔 계산합니다.' },
         { type: 'h2', text: '예산을 넘기기 쉬운 항목' },
@@ -170,8 +171,8 @@ export const QUESTION_GUIDES: Insight[] = [
         tierCards([
           ['1 photo booth for 3 days + 1 staff', krw(B.booth3DaysStaff)],
           ['2 kiosks for 3 days + 1 staff', krw(B.kiosk2x3DaysStaff)],
-          ['7+ days — photo booth', `${krw(PHOTO_BOOTH.monthlyPerBooth)} per booth per month (${PHOTO_BOOTH.printsPerRoll} prints a month)`],
-          ['7+ days — kiosk', `${krw(KIOSK.monthlyPerKiosk)} per kiosk per month`],
+          [`${monthlyFromDay('photoBooth')}+ days — photo booth`, `${krw(PHOTO_BOOTH.monthlyPerBooth)} per booth per month (${PHOTO_BOOTH.printsPerRoll} prints a month)`],
+          [`${monthlyFromDay('rental')}+ days — kiosk`, `${krw(KIOSK.monthlyPerKiosk)} per kiosk per month`],
         ]),
         { type: 'p', text: `Outside Seoul a one-time transport fee applies (Gyeongsang +${krw(COMMON.travel.gyeongsang)}); hours beyond ${COMMON.baseHours} cost ${krw(COMMON.extraHourPerDay)} per device or person per hour.` },
         { type: 'cta', text: 'Price your setup', href: '/quote' },
@@ -204,7 +205,7 @@ export const QUESTION_GUIDES: Insight[] = [
           ['1대 더', man(PHOTO_BOOTH.extraBooth), man(KIOSK.extraKiosk)],
           ['하루 더 (대당)', man(PHOTO_BOOTH.extraDayPerBooth), man(KIOSK.extraDayPerKiosk)],
           ['최대 대수', `${PHOTO_BOOTH.maxBooths}대`, `${KIOSK.maxKiosks}대`],
-          ['7일 이상 상시 운영', `대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)}`, `대당 월 ${man(KIOSK.monthlyPerKiosk)}`],
+          ['오래 운영 (상시 운영)', `대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)} (${monthlyFromDay('photoBooth')}일부터)`, `대당 월 ${man(KIOSK.monthlyPerKiosk)} (${monthlyFromDay('rental')}일부터)`],
           ['경상 지역 운송비', `+${man(COMMON.travel.gyeongsang)}`, `+${man(KIOSK.travel.gyeongsang)} (키오스크만일 때)`],
           ['브랜드 맞춤', `전용 AI 스타일 1종 ${man(CUSTOM_DEV.boothStyle)}`, `로고·색·문구 적용 ${man(CUSTOM_DEV.kiosk.brand)}`],
         ] },
@@ -254,7 +255,7 @@ export const QUESTION_GUIDES: Insight[] = [
           ['Extra unit', krw(PHOTO_BOOTH.extraBooth), krw(KIOSK.extraKiosk)],
           ['Extra day per unit', krw(PHOTO_BOOTH.extraDayPerBooth), krw(KIOSK.extraDayPerKiosk)],
           ['Max units', String(PHOTO_BOOTH.maxBooths), String(KIOSK.maxKiosks)],
-          ['7+ days', `${krw(PHOTO_BOOTH.monthlyPerBooth)} per month`, `${krw(KIOSK.monthlyPerKiosk)} per month`],
+          ['Long runs', `${krw(PHOTO_BOOTH.monthlyPerBooth)} per month (from day ${monthlyFromDay('photoBooth')})`, `${krw(KIOSK.monthlyPerKiosk)} per month (from day ${monthlyFromDay('rental')})`],
         ] },
         { type: 'p', text: `Staff are extra for both (${krw(COMMON.staffPerDay)} per person per day). A booth plus a kiosk is ${krw(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk)} for a day in Seoul (excl. VAT).` },
         { type: 'links', items: [

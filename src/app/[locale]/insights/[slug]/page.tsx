@@ -191,7 +191,7 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
             {block.items.map((item) => (
               <Reveal key={item.name} className="flex flex-col border border-paper/15 p-6">
                 <p className="text-[0.95rem] font-semibold text-paper/80">{item.name}</p>
-                {/* 「대당 월 400만원 (인화…)」처럼 긴 금액은 글씨를 줄인다 */}
+                {/* 「대당 월 500만원 (인화…)」처럼 긴 금액은 글씨를 줄인다 */}
                 <p className={`mt-3 font-display font-extrabold leading-tight tracking-[-0.03em] text-paper ${item.price.length > 12 ? 'text-[1.35rem]' : 'text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none'}`}>{item.price}</p>
                 {item.unit && <p className="mt-2 text-[13px] leading-snug text-paper/55 [word-break:keep-all]">{item.unit}</p>}
                 {item.includes.length > 0 && (

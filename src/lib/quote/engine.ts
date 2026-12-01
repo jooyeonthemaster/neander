@@ -171,6 +171,14 @@ export function longRunPlan(key: LongRunKey, units: number, schedule: Pick<Quote
   return monthlyCost < eventCost ? { months, eventCost, monthlyCost, saving: eventCost - monthlyCost } : null;
 }
 
+/** 1대 · 기본 운영 시간일 때 상시 운영 요금으로 바뀌는 첫 운영일 — 안내 글의 「N일부터」에 쓴다 */
+export function monthlyFromDay(key: LongRunKey): number {
+  for (let days = LONG_RUN.minDays; days <= LONG_RUN.daysPerMonth; days++) {
+    if (longRunPlan(key, 1, { days, hoursPerDay: COMMON.baseHours })) return days;
+  }
+  return LONG_RUN.daysPerMonth;
+}
+
 /** 운영일·시간에 맞춰 키오스크·포토부스의 요금 방식을 정한다.
  *  고객이 직접 고른 상시 운영(예전 견적 화면의 '매달 계속 이용')은 건드리지 않고, 자동으로 바꾼 것만 되돌린다. */
 export function applyLongRunPricing(input: QuoteInput): QuoteInput {
