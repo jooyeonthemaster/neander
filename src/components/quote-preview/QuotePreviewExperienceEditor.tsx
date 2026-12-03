@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, MessageCircle, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { SERVICE_ORDER, SERVICE_TEXT, isConsultationService, type Lang, type ServiceKey } from '@/lib/quote/catalog';
 import { type QuoteInput, type QuoteResult, type SpaceOptions } from '@/lib/quote/engine';
 import { cn } from '@/lib/utils';
+import { smoothScrollIntoView } from '@/lib/smooth-scroll';
 import { QUOTE_COPY } from '@/components/quote-studio/copy';
 import { QuoteOptions, type QuoteOptionsSetter } from '@/components/quote-studio/QuoteOptions';
 import { ConsultationNotice } from '@/components/quote-studio/ConsultationNotice';
@@ -24,6 +25,9 @@ export interface QuotePreviewExperienceEditorProps {
   kioskExperiences: { value: string; label: string }[];
   quote: QuoteResult;
   onOptionsOpenChange?: (open: boolean) => void;
+  /** 상담형 카드(커스텀 · 미디어아트 · 공간 연출)의 「이 조건으로 상담 요청」 — 상담 요청 팝업을 연다 */
+  onRequestConsultation?: (key: ServiceKey) => void;
+  consultationSent?: ServiceKey | null;
 }
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600';
@@ -31,7 +35,7 @@ const renderExperienceIllustration = (slug: string, label: string) => <Experienc
 
 /** Step three only. The shared quote flow owns all selection, pricing and navigation state. */
 export function QuotePreviewExperienceEditor({
-  input, lang, activeKey, onActiveKeyChange, onToggleItem, onOptionsChange, kioskExperiences, quote, onOptionsOpenChange,
+  input, lang, activeKey, onActiveKeyChange, onToggleItem, onOptionsChange, kioskExperiences, quote, onOptionsOpenChange, onRequestConsultation, consultationSent,
 }: QuotePreviewExperienceEditorProps) {
   const ko = lang === 'ko';
   const c = QUOTE_COPY[lang];
@@ -39,6 +43,14 @@ export function QuotePreviewExperienceEditor({
   const [hasOpenedOptions, setHasOpenedOptions] = useState(false);
   const [consultationKey, setConsultationKey] = useState<ServiceKey | null>(activeKey && isConsultationService(activeKey) ? activeKey : null);
   const closeOptions = useCallback(() => setOptionsKey(null), []);
+  // 상담형 카드를 누를 때마다 안내까지 화면을 내린다 — 같은 카드를 다시 눌러도 (2026-12-03)
+  const noticeRef = useRef<HTMLElement>(null);
+  const [consultationTick, setConsultationTick] = useState(0);
+  useEffect(() => {
+    if (!consultationTick) return;
+    const id = window.setTimeout(() => smoothScrollIntoView(noticeRef.current, { block: 'nearest', offset: 24 }), 60);
+    return () => window.clearTimeout(id);
+  }, [consultationTick]);
   const optionsOpen = optionsKey !== null && input.items.some((item) => item.key === optionsKey);
   useEffect(() => {
     onOptionsOpenChange?.(optionsOpen);
@@ -80,11 +92,11 @@ export function QuotePreviewExperienceEditor({
               const consultation = isConsultationService(key);
               const included = selected.includes(key);
               // 카드 그림은 왼쪽 3D 배치와 같은 장면에서 서비스마다 찍은 것 (public/images/quote/service-3d) — 카드도 같은 어두운 슬레이트 면
-              return <div key={key} className={cn('group relative min-w-0 rounded-2xl transition-shadow motion-reduce:transition-none', included && 'ring-2 ring-accent ring-offset-2 ring-offset-ink')}>
+              return <div key={key} className={cn('group relative min-w-0 rounded-2xl transition-shadow motion-reduce:transition-none', (included || consultationKey === key) && 'ring-2 ring-accent ring-offset-2 ring-offset-ink')}>
                 <button type="button" id={`preview-trigger-${key}`} data-testid={`quote-${included ? 'edit' : 'add'}-${key}`}
                   aria-label={consultation ? (ko ? `${SERVICE_TEXT[key].name.ko} 별도 문의 안내` : `${SERVICE_TEXT[key].name.en} inquiry information`) : ko ? `${SERVICE_TEXT[key].name.ko} ${included ? '옵션 보기' : c.add}` : included ? `${SERVICE_TEXT[key].name.en} options` : `Add ${SERVICE_TEXT[key].name.en}`}
                   aria-pressed={consultation ? undefined : included} aria-haspopup={consultation ? undefined : 'dialog'} aria-expanded={consultation ? consultationKey === key : optionsOpen && optionsKey === key} aria-controls={consultation ? consultationKey === key ? 'quote-consultation-info' : undefined : optionsOpen && optionsKey === key ? 'preview-options-popover' : undefined}
-                  onClick={() => { if (consultation) { closeOptions(); setConsultationKey(key); return; } if (optionsOpen && optionsKey === key) { closeOptions(); return; } if (!included) onToggleItem(key); openOptions(key); }}
+                  onClick={() => { if (consultation) { closeOptions(); setConsultationKey(key); setConsultationTick((n) => n + 1); return; } if (optionsOpen && optionsKey === key) { closeOptions(); return; } if (!included) onToggleItem(key); openOptions(key); }}
                   className={cn('relative flex h-full w-full flex-col justify-end overflow-hidden rounded-2xl border bg-[#2c313b] text-left text-paper transition-colors motion-reduce:transition-none', included ? 'border-accent' : 'border-paper/10 hover:border-paper/40', focus)}>
                   <span className="relative block min-h-[112px] w-full flex-1 overflow-hidden sm:min-h-[128px] lg:min-h-[76px] @[22rem]/cards:lg:min-h-[88px]"><Image src={`/images/quote/service-3d/${key}-v2.webp`} alt="" fill sizes="(min-width: 1024px) 260px, 45vw" className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]" /></span>
                   <span data-options-anchor className="relative flex w-full flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-paper/10 bg-[#1f232b] px-3 py-2.5 text-[12px] font-semibold leading-snug text-balance [word-break:keep-all]">{SERVICE_TEXT[key].name[lang]}{consultation ? <span className="shrink-0 text-[10px] font-medium text-accent">{ko ? '별도 문의' : 'Inquire'}</span> : <SlidersHorizontal size={12} className="shrink-0 text-accent" aria-hidden="true" />}</span>
@@ -105,8 +117,6 @@ export function QuotePreviewExperienceEditor({
 
         </section>
 
-        {consultationKey && <div id="quote-consultation-info" className="mt-4"><ConsultationNotice service={consultationKey} lang={lang} /></div>}
-
         {hasOpenedOptions && <QuoteOptionsPopover open={optionsOpen} service={optionsKey} lang={lang} total={quote.total} supply={quote.supply}
           onClose={closeOptions} onRemove={() => { if (optionsKey) { onToggleItem(optionsKey); closeOptions(); } }}>
           {automaticInput.items.map((item) => <div key={item.key} id={`preview-options-${item.key}`} data-testid={`quote-options-${item.key}`} hidden={optionsKey !== item.key} inert={optionsKey !== item.key} className={optionsKey === item.key ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
@@ -116,6 +126,9 @@ export function QuotePreviewExperienceEditor({
         </QuoteOptionsPopover>}
 
       </div>
+
+      {/* 상담형 안내는 두 열 아래 한 줄을 다 쓴다 — 오른쪽 열 안에 두면 열 높이(미리보기에 맞춘)를 넘쳐 아래 단계 버튼과 겹쳤다 (2026-12-03) */}
+      {consultationKey && <div id="quote-consultation-info" className="min-w-0 @3xl:col-span-2"><ConsultationNotice ref={noticeRef} service={consultationKey} lang={lang} onRequest={onRequestConsultation ? () => onRequestConsultation(consultationKey) : undefined} sent={consultationSent === consultationKey} /></div>}
     </div>
     </div>
   </>;

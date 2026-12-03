@@ -30,7 +30,7 @@ const INTRO: Record<FinalForm, { ko: string; en: string }> = {
   request: { ko: '연락처를 남기면 담당자가 이 구성으로 연락드려요.', en: 'Leave your details and we will get back to you with this setup.' },
 };
 
-export function RequestModal({ mode, onClose, lang, children }: { mode: FinalForm | null; onClose: () => void; lang: 'ko' | 'en'; children: ReactNode }) {
+export function RequestModal({ mode, onClose, lang, consultService, children }: { mode: FinalForm | null; onClose: () => void; lang: 'ko' | 'en'; /** 상담형 카드에서 연 상담 요청 — 서비스 이름 */ consultService?: string; children: ReactNode }) {
   const ko = lang === 'ko';
   const open = mode !== null;
 
@@ -42,7 +42,7 @@ export function RequestModal({ mode, onClose, lang, children }: { mode: FinalFor
   }, [open, mode]);
 
   return (
-    <Modal isOpen={open} onClose={onClose} title={mode ? TITLE[mode][lang] : ''} className="max-w-2xl">
+    <Modal isOpen={open} onClose={onClose} title={mode ? (consultService && mode === 'request' ? `${consultService} ${ko ? '상담 요청' : 'inquiry'}` : TITLE[mode][lang]) : ''} className="max-w-2xl">
       <div data-testid="quote-request-modal" data-mode={mode ?? undefined}>
         {mode === 'request' && (
           <div className="mb-5 flex items-center gap-3 rounded-xl bg-teal-50 px-4 py-3 ring-1 ring-teal-100">
@@ -59,7 +59,9 @@ export function RequestModal({ mode, onClose, lang, children }: { mode: FinalFor
             </span>
           </div>
         )}
-        {mode && <p className="mb-4 text-sm text-slate-500">{INTRO[mode][lang]}</p>}
+        {mode && <p className="mb-4 text-sm text-slate-500">{consultService && mode === 'request'
+          ? (ko ? `연락처를 남기면 담당자가 ${consultService} 상담으로 연락드려요. 지금 적은 행사 조건(일정 · 인원 · 지역)도 함께 전달돼요.` : `Leave your details and we will contact you about ${consultService}. The event details you entered are sent along.`)
+          : INTRO[mode][lang]}</p>}
         {children}
       </div>
     </Modal>

@@ -161,6 +161,10 @@ export interface QuoteExperienceEditorProps {
   kioskExperiences: { value: string; label: string }[];
   /** 옵션 창을 열고 닫을 때 알린다 — 열려 있는 동안 아래 고정 합계 바(모바일)를 숨긴다 */
   onOptionsOpenChange?: (open: boolean) => void;
+  /** 상담형 카드의 「이 조건으로 상담 요청」 — 상담 요청 팝업을 연다 */
+  onRequestConsultation?: (key: ServiceKey) => void;
+  /** 상담 요청을 보낸 상담형 서비스 — 안내 상자에 「보냈어요」를 띄운다 */
+  consultationSent?: ServiceKey | null;
 }
 
 export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
@@ -379,6 +383,17 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   // 마지막 단계에서 연 팝업 — 가견적서 · 보고서 · 상담 요청 (RequestModal)
   const [openForm, setOpenForm] = useState<FinalForm | null>(null);
   const [message, setMessage] = useState('');
+  // 상담형 카드(커스텀 · 미디어아트 · 공간 연출)에서 연 상담 요청 — 체험을 담지 않아도 보낼 수 있다 (2026-12-03)
+  const [consultFor, setConsultFor] = useState<ServiceKey | null>(null);
+  const [consultSent, setConsultSent] = useState<ServiceKey | null>(null);
+  const requestConsultation = (key: ServiceKey) => {
+    setConsultFor(key);
+    setOpenForm('request');
+    setMissing({});
+    if (status === 'error') setStatus('idle');
+    track('quote_step', `consult_${key}`);
+  };
+  const closeForm = () => { setOpenForm(null); setConsultFor(null); };
   // 이 브라우저에서 발급한 가견적서 (다시 보기 링크)
   const [history, setHistory] = useState<EstimateHistoryItem[]>([]);
   const [doneLink, setDoneLink] = useState<string | null>(null);
@@ -417,22 +432,23 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     scrollToTop();
   };
 
-  async function saveInquiry(form: { name: string; email: string; company: string; phone: string; note: string; referral: string }, subject: string, estimate?: { no: string; token: string | null }) {
+  async function saveInquiry(form: { name: string; email: string; company: string; phone: string; note: string; referral: string }, subject: string, estimate?: { no: string; token: string | null }, consult?: ServiceKey) {
     // 담당자가 보는 수신함은 한국어로 남긴다 (영문 화면에서 보낸 견적도)
     const ko = calculateQuote(input, 'ko');
     const expName = (slug: string) => kioskExperiences.find((e) => e.value === slug)?.label;
     const items = input.items.map((item) => ({ name: SERVICE_TEXT[item.key].name.ko, options: optionSummary(item, 'ko', expName) }));
     const lines = ko.lines.map((l) => ({ label: l.label, detail: l.detail, amount: l.amount, ...(l.tbd ? { tbd: true } : {}) }));
-    const services = ko.lines.map((l) => `${l.label} ${l.tbd ? '(상담 후 산정)' : won(l.amount, 'ko')}`);
+    const services = [...(consult ? [`${SERVICE_TEXT[consult].name.ko} (상담 후 산정)`] : []), ...ko.lines.map((l) => `${l.label} ${l.tbd ? '(상담 후 산정)' : won(l.amount, 'ko')}`)];
     const eventLabel = input.eventName?.trim() || '행사명 미정';
     const summary = [
+      ...(consult ? [`상담 희망: ${SERVICE_TEXT[consult].name.ko}`, ''] : []),
       `${eventLabel} · ${input.eventDate || '일자 미정'} · ${input.days}일 × 1일 ${input.hoursPerDay}시간 · ${input.attendees}명 · ${REGIONS.find((r) => r.key === input.region)?.label.ko}`
         + `${input.setupDayBefore ? ' · 전날 설치' : ''}${input.extraStaff ? ` · 추가 인력 ${input.extraStaff}명` : ''}`,
       '',
       ...items.map((i) => `[${i.name}] ${i.options.join(' · ')}`),
       '',
       ...ko.lines.map((l) => `- ${l.label}: ${l.detail ? `${l.detail} = ` : ''}${l.tbd ? '상담 후 산정' : won(l.amount, 'ko')}`),
-      `공급가 ${won(ko.supply, 'ko')} / VAT ${won(ko.vat, 'ko')} / 합계 ${won(ko.total, 'ko')}`,
+      ...(input.items.length ? [`공급가 ${won(ko.supply, 'ko')} / VAT ${won(ko.vat, 'ko')} / 합계 ${won(ko.total, 'ko')}`] : []),
       ...ko.warnings.map((w) => `※ ${w}`),
       form.note ? `\n요청사항: ${form.note}` : '',
     ].join('\n');
@@ -491,7 +507,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
       note: String(fd.get('note') ?? '').trim(),
       referral: String(fd.get('referral') ?? ''),
     };
-    if (input.items.length === 0) { setStatus('error'); setMessage(c.needItems); return; }
+    const consulting = action === 'request' && consultFor !== null ? consultFor : null;
+    if (input.items.length === 0 && !consulting) { setStatus('error'); setMessage(c.needItems); return; }
     const invalidEmail = form.email !== '' && !isValidEmail(form.email);
     // 이름은 선택이다 (2026-12-01): 개편 뒤 마지막 단계에서 받기가 0건 — 필수는 이메일과 동의만.
     // 비우면 받는 사람을 「담당자」로 적는다 (PDF · 수신함 모두 이름 칸이 필요하다)
@@ -562,18 +579,23 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
         setStatus('done'); setMessage(c.pdfDone(no));
       } else {
         // 담당자가 수신함에서 같은 견적서를 볼 수 있게 견적번호·링크를 함께 남긴다 (실패해도 요청은 보낸다)
-        const issued = await fetch('/api/quote-pdf?mode=token', {
+        // 상담형만 고른 상담 요청은 금액이 없어 견적번호를 받지 않는다
+        const issued = input.items.length === 0 ? null : await fetch('/api/quote-pdf?mode=token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ input, lang, recipient: { name: form.name, email: form.email, company: form.company, phone: form.phone } }),
         }).then((r) => (r.ok ? (r.json() as Promise<{ no: string; token: string | null }>) : null)).catch(() => null);
-        await saveInquiry(form, issued?.no ? `확정 견적 요청 ${issued.no}` : '확정 견적 요청', issued ?? undefined);
+        const subject = consulting
+          ? `${SERVICE_TEXT[consulting].name.ko} 상담 요청${issued?.no ? ` ${issued.no}` : ''}`
+          : issued?.no ? `확정 견적 요청 ${issued.no}` : '확정 견적 요청';
+        await saveInquiry(form, subject, issued ?? undefined, consulting ?? undefined);
         if (issued?.no) rememberEstimate(issued.no, issued.token);
-        trackEvent('quote_request');
-        recordQuote('x', 'request');
+        trackEvent('quote_request', consulting ? `consult:${consulting}` : undefined);
+        recordQuote('x', consulting ? `consult_${consulting}` : 'request');
         trackEvent('inquiry_submit', 'quote');
-        setOpenForm(null);
-        setStatus('done'); setMessage(c.requestDone);
+        closeForm();
+        if (consulting) { setConsultSent(consulting); setStatus('idle'); setMessage(''); }
+        else { setStatus('done'); setMessage(c.requestDone); }
       }
     } catch {
       printWindow?.close();
@@ -823,7 +845,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
               {step === 2 && (
                 <>
-                  {renderExperienceEditor ? renderExperienceEditor({ input, quote, lang, activeKey: activeOptions, onActiveKeyChange: setActiveOptions, onToggleItem: toggleItem, onOptionsChange: setOptions, onPerfumeSpaceChange: setPerfumeSpace, kioskExperiences, onOptionsOpenChange: setOptionsOpen }) : <>
+                  {renderExperienceEditor ? renderExperienceEditor({ input, quote, lang, activeKey: activeOptions, onActiveKeyChange: setActiveOptions, onToggleItem: toggleItem, onOptionsChange: setOptions, onPerfumeSpaceChange: setPerfumeSpace, kioskExperiences, onOptionsOpenChange: setOptionsOpen, onRequestConsultation: requestConsultation, consultationSent: consultSent }) : <>
                   <div ref={setCardGrid} style={{ marginBottom: popoverOverflow }} className="relative grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                     {SERVICE_ORDER.map((key) => {
                       const product = PRODUCT_BY_KEY[key];
@@ -896,7 +918,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                 <>
                   {status !== 'done' && (
                     <QuoteFinalTiles input={input} lang={lang} open={openForm} recipient={contact}
-                      onOpen={(form) => { setOpenForm(form); setMissing({}); if (status === 'error') setStatus('idle'); }}>
+                      onOpen={(form) => { setConsultFor(null); setOpenForm(form); setMissing({}); if (status === 'error') setStatus('idle'); }}>
                       {renderContactForm('pdf', false)}
                     </QuoteFinalTiles>
                   )}
@@ -920,12 +942,14 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                       </button>
                     </div>
                   ) : null}
-                  <RequestModal mode={status !== 'done' ? openForm : null} onClose={() => setOpenForm(null)} lang={lang}>{openForm && renderContactForm(openForm, true)}</RequestModal>
                   <button type="button" data-testid="quote-prev" onClick={() => goTo(2)} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" />{lang === 'ko' ? '체험 구성 다시 보기' : 'Review experiences'}</button>
                 </>
               )}
             </motion.section>
           </AnimatePresence>
+          {/* 마지막 단계의 보고서 · 상담 요청, 그리고 2단계 상담형 카드의 상담 요청이 같은 팝업을 쓴다 */}
+          <RequestModal mode={status !== 'done' ? openForm : null} onClose={closeForm} lang={lang}
+            consultService={consultFor ? SERVICE_TEXT[consultFor].name[lang] : undefined}>{openForm && renderContactForm(openForm, true)}</RequestModal>
         </div>
 
         {/* 오른쪽 「지금까지 고른 견적」은 모든 단계에 둔다. 합계는 여기 한 곳에서만 보여 준다

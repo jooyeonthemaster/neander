@@ -55,7 +55,10 @@ function safeArea() {
   const viewport = window.visualViewport;
   const vTop = viewport?.offsetTop ?? 0;
   const vHeight = viewport?.height ?? window.innerHeight;
-  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 80;
+  // 헤더는 아래로 스크롤하면 숨었다가 위로 스크롤하면 다시 내려온다. 숨은 순간의 위치(0)로 재면
+  // 말풍선이 맨 위까지 올라갔다가 내려온 헤더에 닫기 버튼이 가린다 (2026-12-03) — 숨어 있어도 헤더 높이만큼은 비운다.
+  const header = document.querySelector('header')?.getBoundingClientRect();
+  const headerBottom = header ? Math.max(header.bottom, header.height) : 80;
   return { top: Math.max(vTop + GAP, Math.min(headerBottom + GAP, vTop + 100)), bottom: vTop + vHeight - GAP };
 }
 
