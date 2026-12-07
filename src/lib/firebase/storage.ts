@@ -1,5 +1,8 @@
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage'
-import { storage } from './config'
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage'
+import app from './config'
+
+/** 관리자 파일 올리기 전용 (config.ts 설명 참고) */
+const storage = getStorage(app)
 import Compressor from 'compressorjs'
 
 export type StorageFolder = 'banners' | 'popups' | 'news' | 'portfolio' | 'site'

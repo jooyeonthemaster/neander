@@ -7,8 +7,8 @@ type Info = { ko: string; en: string };
 export const OPTION_INFO = {
   // AI 향수 체험
   perfumeGuests: {
-    ko: '향수를 직접 만들어 가져가는 인원이에요. 인원이 많을수록 1인 단가가 낮아져요 (20–49명 · 50–99명 · 100명 이상).',
-    en: 'Guests who make and take home a perfume. The per-guest price drops as numbers grow (20–49 · 50–99 · 100+).',
+    ko: '향수를 직접 만들어 가져가는 인원이에요. 인원이 많을수록 1인 단가가 낮아져요 (20명 · 50명 · 100명 · 200명 · 300명 · 500명부터 구간이 바뀌어요).',
+    en: 'Guests who make and take home a perfume. The per-guest price drops as numbers grow (new tiers at 20, 50, 100, 200, 300 and 500 guests).',
   },
   volume: {
     ko: '10ml는 가볍게 들고 가는 미니 사이즈, 50ml는 일상에서 오래 쓰는 정식 사이즈예요. 조향 과정은 같고 병과 원액 양만 달라요.',

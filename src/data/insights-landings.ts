@@ -8,7 +8,7 @@
    ───────────────────────────────────────────────────────── */
 
 import type { Insight, InsightImage } from './insights';
-import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH } from '@/lib/quote/catalog';
+import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PERFUME_TOP_TIER, PHOTO_BOOTH, perfumeTierFor, perfumeTierLabel, perfumeTierList } from '@/lib/quote/catalog';
 import { BOOTH_PROGRAMS } from './product-lines';
 import { coreCards, corePrices, setImage } from './insight-visuals';
 
@@ -117,7 +117,7 @@ const PIC = {
   colorLight: pic(`${ST}color-light-k.webp`, '주광색 조명 아래 설치한 진단 부스', 'A booth set up under daylight-balanced lighting', true),
   schoolLib: pic(`${ST}school-library-k.webp`, '학교도서관 행사에 AI 키오스크를 둔 모습', 'AI kiosks at a school library event', true),
 };
-const GIFT150 = PERFUME.tiers[2].unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150;
+const GIFT150 = perfumeTierFor(100).unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150;
 
 export const LANDINGS: Insight[] = [
   /* ── AI 포토부스 대여 ─────────────────────────────────── */
@@ -267,11 +267,11 @@ export const LANDINGS: Insight[] = [
     keywords: ['AI 향수 만들기 체험', 'AI 향수 체험 부스', '향수 만들기 체험 출장', '조향 클래스 출장', '기업 조향 클래스', '행사 조향 체험', "AC'SCENT"],
     ko: {
       title: 'AI 향수 만들기 체험 부스 — 행사·기업·팝업 조향사 출장',
-      description: `AI가 방문객의 취향을 분석해 향을 추천하고, 출장 온 조향사가 그 자리에서 향수를 만들어 건넵니다. ${man(PERFUME.minimumCharge)}부터(VAT 별도), 1인 ${man(PERFUME.tiers[2].unit['10ml'])}~${man(PERFUME.tiers[0].unit['10ml'])}(10ml), 전국 출장.`,
+      description: `AI가 방문객의 취향을 분석해 향을 추천하고, 출장 온 조향사가 그 자리에서 향수를 만들어 건넵니다. ${man(PERFUME.minimumCharge)}부터(VAT 별도), 1인 ${man(PERFUME_TOP_TIER.unit['10ml'])}~${man(PERFUME.tiers[0].unit['10ml'])}(10ml), 전국 출장.`,
       blocks: [
         { type: 'p', text: "AI 조향사는 AI가 방문객의 취향과 이미지를 분석해 향을 추천하고, 조향사가 현장에서 그 향으로 향수를 만들어 드리는 체험입니다. 방문객은 자신만의 향수를 기념품으로 가져갑니다. 축제·팝업·기업 행사·원데이 클래스로 운영합니다." },
         { type: 'stats', items: [
-          { value: man(PERFUME.tiers[2].unit['10ml']), label: '1인 단가 (10ml · 100명 이상)' },
+          { value: man(PERFUME_TOP_TIER.unit['10ml']), label: `1인 단가 (10ml · ${perfumeTierLabel(PERFUME_TOP_TIER, 'ko')})` },
           { value: `시간당 ${PERFUME.guestsPerTeamHour}명`, label: '조향 1팀이 맡는 인원' },
           { value: `${PERFUME.minGuests}명부터`, label: `서울 최소 ${man(PERFUME.minimumCharge)}` },
           { value: '10ml', label: '방문객이 가져가는 내 향수' },
@@ -285,8 +285,8 @@ export const LANDINGS: Insight[] = [
         ] },
         { type: 'h2', text: '가격 (VAT 별도)' },
         { type: 'table', head: ['항목', '금액'], rows: [
-          ['1인 단가 10ml', `${PERFUME.tiers.map((t) => man(t.unit['10ml'])).join(' / ')} (20~49명 / 50~99명 / 100명 이상)`],
-          ['1인 단가 50ml', PERFUME.tiers.map((t) => man(t.unit['50ml'])).join(' / ')],
+          ['1인 단가 10ml', perfumeTierList('10ml', 'ko', man)],
+          ['1인 단가 50ml', perfumeTierList('50ml', 'ko', man)],
           ['조향 1팀 출장비 (조향사 1 + 조수 1)', `운영일마다 서울 ${man(PERFUME.teamTravel.seoul)} (지역별 아래 표)`],
           ['최소 금액', `${man(PERFUME.minimumCharge)} (서울 · 10ml 32명까지)`],
           ['분석용 AI 키오스크 (선택)', `${man(PERFUME.analysisKiosk)}, 운영일 추가 ${man(PERFUME.analysisKioskExtraDay)} — 고르지 않으면 방문객 휴대폰(QR)으로 분석`],
@@ -294,7 +294,7 @@ export const LANDINGS: Insight[] = [
           ['고급 선물 포장', `병당 ${man(PERFUME.premiumPackaging['10ml'])}(10ml) · ${man(PERFUME.premiumPackaging['50ml'])}(50ml)`],
           ['전용 디자인 단박스', `${PERFUME.customBox.minGuests}명 이상, ${man(PERFUME.customBox.minimum)}부터`],
         ] },
-        { type: 'p', text: `예: 서울 1일 행사에 100명이 10ml 향수를 만들면 ${man(PERFUME.tiers[2].unit['10ml'] * 100 + PERFUME.teamTravel.seoul)}(1인 ${man(PERFUME.tiers[2].unit['10ml'])} × 100명 + 조향 1팀 출장비, VAT 별도)입니다.` },
+        { type: 'p', text: `예: 서울 1일 행사에 100명이 10ml 향수를 만들면 ${man(perfumeTierFor(100).unit['10ml'] * 100 + PERFUME.teamTravel.seoul)}(1인 ${man(perfumeTierFor(100).unit['10ml'])} × 100명 + 조향 1팀 출장비, VAT 별도)입니다.` },
         { type: 'h2', text: '지역별 조향 팀 출장비 (팀·운영일마다)' },
         { type: 'table', head: ['지역', '1팀 출장비'], rows: [
           ['서울', man(PERFUME.teamTravel.seoul)],
@@ -347,11 +347,11 @@ export const LANDINGS: Insight[] = [
     },
     en: {
       title: 'AI Perfume-Making Experience for Events — On-site Perfumers in Korea',
-      description: `AI reads each guest's taste and recommends a scent; a visiting perfumer blends it into a perfume on the spot. From ${krw(PERFUME.minimumCharge)} (excl. VAT), ${krw(PERFUME.tiers[2].unit['10ml'])}–${krw(PERFUME.tiers[0].unit['10ml'])} per 10 ml guest.`,
+      description: `AI reads each guest's taste and recommends a scent; a visiting perfumer blends it into a perfume on the spot. From ${krw(PERFUME.minimumCharge)} (excl. VAT), ${krw(PERFUME_TOP_TIER.unit['10ml'])}–${krw(PERFUME.tiers[0].unit['10ml'])} per 10 ml guest.`,
       blocks: [
         { type: 'p', text: "The AI perfume experience uses AI to analyze a guest's taste and image and recommend a scent, which a perfumer then blends on site. Guests take home their own perfume." },
         { type: 'stats', items: [
-          { value: krw(PERFUME.tiers[2].unit['10ml']), label: 'Per guest (10 ml, 100+ guests)' },
+          { value: krw(PERFUME_TOP_TIER.unit['10ml']), label: `Per guest (10 ml, ${perfumeTierLabel(PERFUME_TOP_TIER, 'en')} guests)` },
           { value: `${PERFUME.guestsPerTeamHour} / hour`, label: 'Guests per perfumer team' },
           { value: `${PERFUME.minGuests}+ guests`, label: `Minimum ${krw(PERFUME.minimumCharge)} in Seoul` },
           { value: '10 ml', label: 'Perfume each guest takes home' },
@@ -365,8 +365,8 @@ export const LANDINGS: Insight[] = [
         ] },
         { type: 'h2', text: 'Prices (excl. VAT)' },
         { type: 'table', head: ['Item', 'Price'], rows: [
-          ['Per guest, 10 ml', `${PERFUME.tiers.map((t) => krw(t.unit['10ml'])).join(' / ')} (20–49 / 50–99 / 100+ guests)`],
-          ['Per guest, 50 ml', PERFUME.tiers.map((t) => krw(t.unit['50ml'])).join(' / ')],
+          ['Per guest, 10 ml', perfumeTierList('10ml', 'en', krw)],
+          ['Per guest, 50 ml', perfumeTierList('50ml', 'en', krw)],
           ['Perfumer team travel (perfumer + assistant)', `${krw(PERFUME.teamTravel.seoul)} per team per day in Seoul`],
           ['Minimum', `${krw(PERFUME.minimumCharge)} (Seoul, up to 32 guests at 10 ml)`],
           ['Capacity', `Up to ${PERFUME.guestsPerTeamHour} guests per hour per team (perfumer + assistant)`],
@@ -661,7 +661,7 @@ export const LANDINGS: Insight[] = [
     keywords: ['행사 답례품', '기업 답례품', '송년회 답례품', '행사 기념품', '단체 답례품 향수', '맞춤 향수 답례품', '참석자 기념품', '세미나 답례품'],
     ko: {
       title: '행사 답례품 맞춤 향수 — 참석자마다 AI가 고른 향수 10ml를 현장에서',
-      description: `기업 행사·송년회·세미나 답례품을 참석자마다 다른 맞춤 향수로. AI가 취향을 분석해 향을 고르고, 조향사가 현장에서 10ml 향수로 만들어 선물 포장까지 합니다. 100명 이상 1인 ${man(PERFUME.tiers[2].unit['10ml'])}(VAT 별도), 전국 출장.`,
+      description: `기업 행사·송년회·세미나 답례품을 참석자마다 다른 맞춤 향수로. AI가 취향을 분석해 향을 고르고, 조향사가 현장에서 10ml 향수로 만들어 선물 포장까지 합니다. 1인 ${man(perfumeTierFor(100).unit['10ml'])}(100명) · ${man(PERFUME_TOP_TIER.unit['10ml'])}(${perfumeTierLabel(PERFUME_TOP_TIER, 'ko')}, VAT 별도), 전국 출장.`,
       blocks: [
         { type: 'p', text: '똑같은 기념품을 나눠 주는 대신, 참석자 한 명 한 명이 자기 향수를 만들어 가져가는 답례품입니다. 참석자는 휴대폰으로 QR을 찍어 몇 가지 질문에 답하거나 사진 한 장을 올리고, AI가 그 사람에게 맞는 향을 고릅니다. 조향사가 그 자리에서 10ml 향수로 만들어 결과 카드와 함께 건넵니다. 줄을 서서 기다리는 시간도 행사의 볼거리가 됩니다.' },
         { type: 'stats', items: [
@@ -686,18 +686,18 @@ export const LANDINGS: Insight[] = [
         ] },
         { type: 'h2', text: '가격 (VAT 별도, 서울 1일 기준)' },
         { type: 'table', head: ['항목', '금액'], rows: [
-          ['향수 10ml (1인)', `${PERFUME.tiers.map((t) => man(t.unit['10ml'])).join(' / ')} (20~49명 / 50~99명 / 100명 이상)`],
-          ['향수 50ml (1인)', PERFUME.tiers.map((t) => man(t.unit['50ml'])).join(' / ')],
+          ['향수 10ml (1인)', perfumeTierList('10ml', 'ko', man)],
+          ['향수 50ml (1인)', perfumeTierList('50ml', 'ko', man)],
           ['조향 1팀 출장비 (조향사 1 + 보조 1)', `운영일마다 ${man(PERFUME.teamTravel.seoul)} (경기·인천 ${man(PERFUME.teamTravel.gyeongin)}, 경상 ${man(PERFUME.teamTravel.gyeongsang)} 등)`],
           ['고급 선물 포장 (선택)', `병당 ${man(PERFUME.premiumPackaging['10ml'])}(10ml) · ${man(PERFUME.premiumPackaging['50ml'])}(50ml)`],
           ['행사 전용 디자인 단박스 (선택)', `${PERFUME.customBox.minGuests}명 이상, ${man(PERFUME.customBox.minimum)}부터`],
           ['행사·브랜드 전용 향 개발 (선택)', man(PERFUME.customScent)],
         ] },
-        { type: 'p', text: `예: 서울에서 150명에게 10ml 향수를 고급 포장해 나눠 주면 ${man(PERFUME.tiers[2].unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150)}입니다(1인 ${man(PERFUME.tiers[2].unit['10ml'])} × 150명 + 조향 1팀 출장비 + 포장, VAT 별도). 1인당 약 ${man(Math.round((PERFUME.tiers[2].unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150) / 150 / 100) * 100)}입니다.` },
+        { type: 'p', text: `예: 서울에서 150명에게 10ml 향수를 고급 포장해 나눠 주면 ${man(perfumeTierFor(100).unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150)}입니다(1인 ${man(perfumeTierFor(100).unit['10ml'])} × 150명 + 조향 1팀 출장비 + 포장, VAT 별도). 1인당 약 ${man(Math.round((perfumeTierFor(100).unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150) / 150 / 100) * 100)}입니다.` },
         { type: 'h2', text: '몇 명까지, 얼마나 걸리나요' },
         { type: 'ul', items: [
           `조향 1팀(조향사 1명 + 보조 1명)이 시간당 최대 ${PERFUME.guestsPerTeamHour}명을 맡습니다. 6시간 행사면 1팀이 약 ${PERFUME.guestsPerTeamHour * COMMON.baseHours}명입니다.`,
-          `300명이 6시간 안에 받아 가야 하면 2팀이 갑니다. 이 경우 ${man(PERFUME.tiers[2].unit['10ml'] * 300 + PERFUME.teamTravel.seoul * 2 + PERFUME.premiumPackaging['10ml'] * 300)}(서울, 10ml, 고급 포장, VAT 별도)입니다.`,
+          `300명이 6시간 안에 받아 가야 하면 2팀이 갑니다. 이 경우 ${man(perfumeTierFor(300).unit['10ml'] * 300 + PERFUME.teamTravel.seoul * 2 + PERFUME.premiumPackaging['10ml'] * 300)}(서울, 10ml, 고급 포장, VAT 별도)입니다.`,
           '분석은 참석자 휴대폰(QR)으로 하므로 기다리는 동안 미리 해 둘 수 있습니다. 현장에 분석용 키오스크를 두려면 대당 ' + man(PERFUME.analysisKiosk) + '이 더해집니다.',
           `${PERFUME.minGuests}명부터 운영하며, 서울 기준 최소 금액은 ${man(PERFUME.minimumCharge)}입니다.`,
         ] },
@@ -714,7 +714,7 @@ export const LANDINGS: Insight[] = [
           { text: 'AI 향수 만들기 체험 부스 — 비용·진행 전체 안내', href: '/insights/event-ai-perfume-experience' },
         ] },
         { type: 'faq', items: [
-          { q: '답례품 향수 비용은 1인당 얼마인가요?', a: `10ml 기준 1인 ${PERFUME.tiers.map((t) => man(t.unit['10ml'])).join(' · ')}(인원 구간별)에 조향 팀 출장비가 더해집니다. 서울 150명이면 고급 포장까지 1인 약 ${man(Math.round((PERFUME.tiers[2].unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150) / 150 / 100) * 100)}입니다(VAT 별도).` },
+          { q: '답례품 향수 비용은 1인당 얼마인가요?', a: `10ml 기준 1인 ${perfumeTierList('10ml', 'ko', man)}에 조향 팀 출장비가 더해집니다. 서울 150명이면 고급 포장까지 1인 약 ${man(Math.round((perfumeTierFor(100).unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150) / 150 / 100) * 100)}입니다(VAT 별도).` },
           { q: '행사 로고를 넣은 포장이 되나요?', a: `${PERFUME.customBox.minGuests}명 이상이면 행사 전용 디자인 단박스를 ${man(PERFUME.customBox.minimum)}부터 만듭니다. 그보다 적으면 AC'SCENT 기본 패키지나 고급 선물 포장(병당 ${man(PERFUME.premiumPackaging['10ml'])})을 씁니다.` },
           { q: '행사 콘셉트에 맞는 향을 따로 만들 수 있나요?', a: `행사·브랜드 전용 향 개발은 ${man(PERFUME.customScent)}입니다. 참석자 맞춤 향 대신, 또는 함께 쓸 수 있습니다.` },
           { q: '참석자가 많아 줄이 길어지지 않을까요?', a: `조향 1팀이 시간당 최대 ${PERFUME.guestsPerTeamHour}명을 맡고, 인원과 운영 시간에 맞춰 팀을 늘립니다. 분석은 휴대폰으로 미리 해 두면 현장에서는 조향만 기다리면 됩니다.` },
@@ -725,7 +725,7 @@ export const LANDINGS: Insight[] = [
     },
     en: {
       title: 'Custom Perfume Gifts for Events — AI-Matched 10 ml Perfume for Every Guest',
-      description: `Instead of one giveaway for everyone, each guest takes home a perfume AI matched to them, blended on site by our perfumers. ${krw(PERFUME.tiers[2].unit['10ml'])} per guest at 100+ guests (excl. VAT), anywhere in mainland Korea.`,
+      description: `Instead of one giveaway for everyone, each guest takes home a perfume AI matched to them, blended on site by our perfumers. ${krw(perfumeTierFor(100).unit['10ml'])} per guest at 100 guests, ${krw(PERFUME_TOP_TIER.unit['10ml'])} at ${perfumeTierLabel(PERFUME_TOP_TIER, 'en')} (excl. VAT), anywhere in mainland Korea.`,
       blocks: [
         { type: 'p', text: 'Guests scan a QR code, answer a few questions or upload a photo, and AI picks a scent for them. A perfumer blends it into a 10 ml perfume on the spot and hands it over with a result card.' },
         { type: 'stats', items: [
@@ -743,12 +743,12 @@ export const LANDINGS: Insight[] = [
         ] },
         { type: 'h2', text: 'Prices' },
         { type: 'table', head: ['Item', 'Price (excl. VAT)'], rows: [
-          ['10 ml per guest', `${PERFUME.tiers.map((t) => krw(t.unit['10ml'])).join(' / ')} (20–49 / 50–99 / 100+)`],
+          ['10 ml per guest', perfumeTierList('10ml', 'en', krw)],
           ['Perfumer team travel (Seoul)', `${krw(PERFUME.teamTravel.seoul)} per team per day`],
           ['Gift packaging', `${krw(PERFUME.premiumPackaging['10ml'])} per 10 ml bottle`],
           ['Capacity', `Up to ${PERFUME.guestsPerTeamHour} guests per team per hour`],
         ] },
-        { type: 'p', text: `Example: 150 guests in Seoul with gift packaging come to ${krw(PERFUME.tiers[2].unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150)} (excl. VAT). NEANDER is a registered cosmetics distributor (No. 42812). ${NO_ISLANDS_EN}` },
+        { type: 'p', text: `Example: 150 guests in Seoul with gift packaging come to ${krw(perfumeTierFor(100).unit['10ml'] * 150 + PERFUME.teamTravel.seoul + PERFUME.premiumPackaging['10ml'] * 150)} (excl. VAT). NEANDER is a registered cosmetics distributor (No. 42812). ${NO_ISLANDS_EN}` },
         { type: 'figure', image: PIC.store.en },
         { type: 'h2', text: 'Recent work' },
         { type: 'gallery', images: [PIC.epPerf.en, PIC.jimffMake.en, PIC.kgs2.en] },
@@ -783,7 +783,7 @@ export const LANDINGS: Insight[] = [
         { type: 'p', text: `예: 1일 전시 · 키오스크 1대 · 브랜드 맞춤 설문이면 ${man(KIOSK.firstKiosk + CUSTOM_DEV.kiosk.content)}부터 시작합니다. 현장 인력과 운영 시간에 따른 금액은 온라인 견적에서 바로 확인할 수 있습니다.` },
         { type: 'gallery', cols: 2, images: [PIC.jimffKiosk.ko, PIC.epKiosk.ko] },
         { type: 'h2', text: '조향사가 직접 만들어 주는 방식도 됩니다' },
-        { type: 'p', text: `샘플 대신 방문객에게 향수를 바로 만들어 주려면 조향 팀이 함께 갑니다. 이때는 AI 향수 만들기 체험 가격(10ml 1인 ${PERFUME.tiers.map((t) => man(t.unit['10ml'])).join(' · ')}, 조향 1팀 출장비 ${man(PERFUME.teamTravel.seoul)})이 적용됩니다.` },
+        { type: 'p', text: `샘플 대신 방문객에게 향수를 바로 만들어 주려면 조향 팀이 함께 갑니다. 이때는 AI 향수 만들기 체험 가격(10ml 1인 ${perfumeTierList('10ml', 'ko', man)}, 조향 1팀 출장비 ${man(PERFUME.teamTravel.seoul)})이 적용됩니다.` },
         { type: 'gallery', cols: 2, images: [PIC.jcBlend.ko, PIC.kgs3.ko] },
         { type: 'h2', text: '향을 만든 사례' },
         { type: 'gallery', images: [PIC.swfBook.ko, PIC.swfVisit.ko, PIC.swfSmell.ko] },

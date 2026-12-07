@@ -10,8 +10,8 @@
 import type { Insight, InsightBlock } from './insights';
 import { coreCards } from './insight-visuals';
 import { BOOTH_PROGRAMS, KIOSK_PROGRAMS } from './product-lines';
-import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH } from '@/lib/quote/catalog';
-import { monthlyFromDay } from '@/lib/quote/engine';
+import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH, perfumeTierFor, perfumeTierLabel } from '@/lib/quote/catalog';
+import { monthlyFromDay, perfumeGuestCost } from '@/lib/quote/engine';
 
 const man = (n: number) => `${(n / 10_000).toLocaleString('ko-KR')}만원`;
 const krw = (n: number) => `KRW ${n.toLocaleString('en-US')}`;
@@ -20,8 +20,8 @@ const krw = (n: number) => `KRW ${n.toLocaleString('en-US')}`;
 type Vol = '10ml' | '50ml';
 /** AI 향수 — 조향 1팀으로 되는 인원(1일 240명)까지 */
 export const perfumeCost = (guests: number, vol: Vol = '10ml') => {
-  const tier = PERFUME.tiers.find((t) => guests >= t.min && guests <= t.max) ?? PERFUME.tiers[0];
-  return Math.max(PERFUME.minimumCharge, tier.unit[vol] * guests + PERFUME.teamTravel.seoul);
+  // 견적 계산기와 같은 1인 단가 셈 — 다음 구간 인원으로 받는 편이 싸면 그쪽으로 (2026-12-07 구간을 6개로 늘리며 맞춤)
+  return Math.max(PERFUME.minimumCharge, perfumeGuestCost(guests, vol).amount + PERFUME.teamTravel.seoul);
 };
 export const boothCost = (booths = 1, days = 1) =>
   PHOTO_BOOTH.firstBooth + (booths - 1) * PHOTO_BOOTH.extraBooth + (days - 1) * booths * PHOTO_BOOTH.extraDayPerBooth;
@@ -119,7 +119,7 @@ export const QUESTION_GUIDES: Insight[] = [
         ] },
         { type: 'h2', text: '예산이 빠듯하면' },
         { type: 'ul', items: [
-          `향수는 10ml로 고르면 1인 단가가 50ml의 절반 이하입니다 (100명 이상 10ml ${man(PERFUME.tiers[2].unit['10ml'])} · 50ml ${man(PERFUME.tiers[2].unit['50ml'])}).`,
+          `향수는 10ml로 고르면 1인 단가가 50ml의 절반 이하입니다 (${perfumeTierLabel(perfumeTierFor(100), 'ko')} 10ml ${man(perfumeTierFor(100).unit['10ml'])} · 50ml ${man(perfumeTierFor(100).unit['50ml'])}).`,
           `AI 포토부스에는 인화 ${PHOTO_BOOTH.printsPerRoll}장이 기본으로 들어 있어, 한 사람이 1장씩 받으면 ${PHOTO_BOOTH.printsPerRoll}명까지 인화지를 더하지 않아도 됩니다.`,
         ] },
         { type: 'links', items: [

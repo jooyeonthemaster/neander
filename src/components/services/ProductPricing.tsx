@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { quoteHrefFor } from '@/data/products';
 import type { CoreServiceKey } from '@/data/site';
-import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH, SERVICE_TEXT } from '@/lib/quote/catalog';
+import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH, SERVICE_TEXT, PERFUME_TOP_TIER, perfumeTierList } from '@/lib/quote/catalog';
 import { startingPrice } from '@/lib/quote/engine';
 import { formatPrice } from '@/lib/quote/format';
 import { Reveal } from '@/components/fx';
@@ -25,16 +25,14 @@ export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; 
   const won = (n: number) => (ko ? `${n.toLocaleString('ko-KR')}원` : p(n));
   const from = (n: number, f: (n: number) => string = p) => (ko ? `${f(n)}부터` : `from ${f(n)}`);
   if (key === 'acscent') {
-    const [t1, t2, t3] = PERFUME.tiers;
     return {
       base: [
         // 1인 단가는 만원 단위로 줄이지 않는다 (18,000원이 '2만원'으로 보이던 것 — 2026-11-21 온라인 견적과 대조해 고침)
         ...(['10ml', '50ml'] as const).map((v) => ({
           label: ko ? `1인 단가 · ${v}` : `Per guest · ${v}`,
-          note: ko
-            ? `${t1.min}–${t1.max}명 ${won(t1.unit[v])} · ${t2.min}–${t2.max}명 ${won(t2.unit[v])} · ${t3.min}명 이상 ${won(t3.unit[v])}`
-            : `${t1.min}–${t1.max}: ${won(t1.unit[v])} · ${t2.min}–${t2.max}: ${won(t2.unit[v])} · ${t3.min}+: ${won(t3.unit[v])}`,
-          value: from(t3.unit[v], won),
+          // 인원 구간 6개 (2026-12-07 사용자: 500명 이상 10ml 1만원)
+          note: perfumeTierList(v, lang, won),
+          value: from(PERFUME_TOP_TIER.unit[v], won),
         })),
         { label: ko ? '조향 팀 출장비' : 'Perfumer team travel', note: ko ? '조향사 1 + 조수 1 · 팀 · 운영일마다 · 서울 기준' : '1 perfumer + 1 assistant · per team per day · Seoul', value: p(PERFUME.teamTravel.seoul) },
       ],

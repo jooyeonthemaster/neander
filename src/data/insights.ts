@@ -106,7 +106,7 @@ export const INSIGHTS: Insight[] = [
         {
           type: 'ul',
           items: [
-            'AI 조향사 1인 단가: 10ml 2만 / 1.8만 / 1.5만원, 50ml 4.5만 / 4만 / 3.5만원 (20~49명 / 50~99명 / 100명 이상)',
+            'AI 조향사 1인 단가(10ml / 50ml): 20~49명 2만 / 4.5만원 · 50~99명 1.8만 / 4만원 · 100~199명 1.5만 / 3.5만원 · 200~299명 1.3만 / 3.3만원 · 300~499명 1.2만 / 3.2만원 · 500명 이상 1만 / 3만원',
             'AI 조향사 조향 1팀(2인) 출장비: 서울 35만 · 경기·인천 40만 · 충청·강원 영서 45만 · 전라·강원 영동 55만 · 경상 60만원, 팀 추가 시 1팀당 동일. 최소 금액 99만원(서울)',
             'AI 포토부스: 부스 추가 1대당 +110만원(최대 3대), 추가 운영일 대당 +60만원, AI 스타일 추가 1종당 +20만원, 인화 1롤(700장) 추가 +20만원, 상시 운영 대당 월 500만원(인화 월 1롤 포함)',
             'AI 키오스크: 키오스크 추가 1대당 +30만원(최대 4대), 추가 운영일 대당 +20만원, 영수증형 즉석 프린터 기본 내장, 상시 운영 대당 월 300만원',
@@ -148,7 +148,7 @@ export const INSIGHTS: Insight[] = [
         {
           type: 'ul',
           items: [
-            'AI Perfume per guest: 10ml KRW 20,000 / 18,000 / 15,000; 50ml KRW 45,000 / 40,000 / 35,000 (20–49 / 50–99 / 100+ guests)',
+            'AI Perfume per guest (10ml / 50ml): 20–49 KRW 20,000 / 45,000 · 50–99 KRW 18,000 / 40,000 · 100–199 KRW 15,000 / 35,000 · 200–299 KRW 13,000 / 33,000 · 300–499 KRW 12,000 / 32,000 · 500+ KRW 10,000 / 30,000',
             'AI Perfume team travel (perfumer + assistant): Seoul KRW 350,000, Gyeonggi/Incheon 400,000, Chungcheong/West Gangwon 450,000, Jeolla/East Gangwon 550,000, Gyeongsang 600,000 per team. Minimum charge KRW 990,000 (Seoul)',
             'AI Photo Booth: +KRW 1,100,000 per extra booth (up to 3), +KRW 600,000 per booth per extra day, +KRW 200,000 per extra AI style, +KRW 200,000 per extra 700-print roll, ongoing operation KRW 5,000,000 per booth per month (one roll a month included)',
             'AI Kiosk: +KRW 300,000 per extra kiosk (up to 4), +KRW 200,000 per kiosk per extra day, built-in receipt printer included, ongoing operation KRW 3,000,000 per kiosk per month',

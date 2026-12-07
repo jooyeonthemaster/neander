@@ -970,7 +970,18 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
             {input.items.length === 0 ? (
               <div className={cn('text-center', step >= 2 ? 'py-6' : 'py-8')}>
                 <div className={cn('mb-5 flex justify-center -space-x-3', step >= 2 && 'hidden')} aria-hidden="true">{(['acscent', 'photoBooth', 'rental'] as const).map((key, index) => <div key={key} className={cn('relative size-20 overflow-hidden rounded-2xl border-4 border-white shadow-sm', index === 0 ? '-rotate-12' : index === 2 ? 'rotate-12' : 'z-10 -translate-y-2')}>{renderArtwork ? renderArtwork(key) : <Image src={PRODUCT_BY_KEY[key].image} alt="" fill sizes="80px" className="object-cover" />}</div>)}</div>
-                <p className="text-sm font-semibold text-slate-700">{lang === 'ko' ? '어떤 경험을 함께 만들까요?' : 'What will you create?'}</p><p className="mx-auto mt-2 max-w-52 text-xs leading-relaxed text-slate-500">{c.sheetEmpty}</p>
+                <p className="text-sm font-semibold text-slate-700">{lang === 'ko' ? '어떤 경험을 함께 만들까요?' : 'What will you create?'}</p>
+                {/* 아직 고른 체험이 없을 때도 금액 감을 준다 — 2026-12-07: 견적 첫 화면에서 바로 나가는 방문이 많았는데,
+                    첫 화면 오른쪽에는 「0원」만 보였다. 주력 3종 시작가(1대 · 1일 · 서울 · 부가세 별도)를 먼저 보여 준다. */}
+                <ul data-testid="quote-empty-prices" className="mx-auto mt-4 max-w-64 space-y-2 text-left">
+                  {(['acscent', 'photoBooth', 'rental'] as const).map((key) => (
+                    <li key={key} className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-2 text-xs last:border-0">
+                      <span className="text-slate-600">{SERVICE_TEXT[key].name[lang]}</span>
+                      <span className="font-bold tabular-nums text-slate-800">{lang === 'en' && <span className="mr-1 font-normal text-slate-500">{c.from}</span>}{manwon(startingPrice(key), lang)}{lang === 'ko' && <span className="ml-1 font-normal text-slate-500">{c.from}</span>}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mx-auto mt-2 max-w-60 text-[11px] leading-relaxed text-slate-500">{lang === 'ko' ? '1일 · 서울 · 부가세 별도. ' : '1 day · Seoul · excl. VAT. '}{c.sheetEmpty}</p>
               </div>
             ) : (
               <>
@@ -989,8 +1000,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
               </>
             )}
             <div className="rounded-2xl bg-slate-50 p-4">
-              <dl className="space-y-2 text-xs text-slate-500"><div className="flex flex-wrap justify-between gap-2"><dt>{c.supply}</dt><dd className="tabular-nums">{won(quote.supply, lang)}</dd></div><div className="flex flex-wrap justify-between gap-2"><dt>{c.vat}</dt><dd className="tabular-nums">{won(quote.vat, lang)}</dd></div></dl>
-              <div className="mt-4 border-t border-slate-200/60 pt-4"><p className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-600">{c.mobileTotal}<TotalDelta value={quote.total} lang={lang} /></p><p className="mt-1.5 break-words text-[26px] font-bold leading-tight text-teal-700"><AnimatedAmount value={quote.total} lang={lang} testId="quote-total" /></p><p className="mt-2 text-[10px] text-slate-500">{lang === 'ko' ? '부가세 포함 · 선택한 옵션 기준' : 'Including VAT · based on your selections'}</p><p data-testid="quote-disclaimer" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">{ESTIMATE_DISCLAIMER[lang]}</p></div>
+              <dl className={cn('space-y-2 text-xs text-slate-500', input.items.length === 0 && 'hidden')}><div className="flex flex-wrap justify-between gap-2"><dt>{c.supply}</dt><dd className="tabular-nums">{won(quote.supply, lang)}</dd></div><div className="flex flex-wrap justify-between gap-2"><dt>{c.vat}</dt><dd className="tabular-nums">{won(quote.vat, lang)}</dd></div></dl>
+              <div className={cn(input.items.length > 0 && 'mt-4 border-t border-slate-200/60 pt-4')}><p className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-600">{c.mobileTotal}<TotalDelta value={quote.total} lang={lang} /></p><p className="mt-1.5 break-words text-[26px] font-bold leading-tight text-teal-700"><AnimatedAmount value={quote.total} lang={lang} testId="quote-total" /></p><p className="mt-2 text-[10px] text-slate-500">{lang === 'ko' ? '부가세 포함 · 선택한 옵션 기준' : 'Including VAT · based on your selections'}</p><p data-testid="quote-disclaimer" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">{ESTIMATE_DISCLAIMER[lang]}</p></div>
             </div>
             {quote.lines.length > 0 && <details className="group mt-4"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-slate-500 [&::-webkit-details-marker]:hidden">{lang === 'ko' ? '상세 금액 보기' : 'Price breakdown'}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>{/* 항목 이름과 금액만 — 산출 설명(line.detail)은 가견적서에 들어가므로 여기서는 뺀다 (2026-11-22 사용자 요청: 읽기 부담) */}<ul className="space-y-2.5 border-t border-slate-100 py-4">{quote.lines.map((line, index) => <li key={index} className="flex items-baseline justify-between gap-3 text-xs"><p className="min-w-0 text-slate-600 [word-break:keep-all]">{line.label}</p><span className="shrink-0 font-semibold tabular-nums text-slate-800">{line.tbd ? c.tbd : won(line.amount, lang)}</span></li>)}</ul></details>}
             {quote.warnings.length > 0 && <ul className="mt-4 space-y-2 rounded-xl bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800" role="status">{quote.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}

@@ -1,5 +1,5 @@
 import type { InsightBlock, InsightImage } from './insights';
-import { COMMON, KIOSK, PERFUME, PHOTO_BOOTH, SERVICE_TEXT } from '@/lib/quote/catalog';
+import { COMMON, KIOSK, PERFUME, PERFUME_TOP_TIER, PHOTO_BOOTH, SERVICE_TEXT, perfumeTierFor, perfumeTierLabel } from '@/lib/quote/catalog';
 
 /* ─────────────────────────────────────────────────────────
    안내 글의 그림 블록 공용 재료 (2026-12-01)
@@ -92,12 +92,11 @@ export function corePrices(lang: Lang, keys: Core[], example?: { title: string; 
         ? ['체험 1종', '카메라', '영수증형 프린터 내장', '운반·설치', `추가 1대 ${man(KIOSK.extraKiosk)}`, `추가 1일 ${man(KIOSK.extraDayPerKiosk)}`, `최대 ${KIOSK.maxKiosks}대`]
         : ['One experience', 'Camera', 'Built-in receipt printer', 'Delivery and setup', `Extra kiosk ${krw(KIOSK.extraKiosk)}`, `Extra day ${krw(KIOSK.extraDayPerKiosk)}`],
     };
-    const [, , t3] = PERFUME.tiers;
     return {
       name: SERVICE_TEXT.acscent.name[lang], price: m(PERFUME.minimumCharge), unit: ko ? '최소 금액 · 10ml 32명까지' : 'minimum · up to 32 guests with 10 ml',
       includes: ko
-        ? ['조향 1팀(2명) 출장 포함', `100명 이상 10ml 1인 ${(t3.unit['10ml'] / 10_000).toLocaleString('ko-KR')}만원`, `1팀 시간당 ${PERFUME.guestsPerTeamHour}명`]
-        : ['One perfumer team (2) included', `100+ guests: ${krw(t3.unit['10ml'])} per 10 ml`, `${PERFUME.guestsPerTeamHour} guests per team-hour`],
+        ? ['조향 1팀(2명) 출장 포함', `10ml 1인 ${man(perfumeTierFor(100).unit['10ml'])}(100명) · ${man(PERFUME_TOP_TIER.unit['10ml'])}(${perfumeTierLabel(PERFUME_TOP_TIER, 'ko')})`, `1팀 시간당 ${PERFUME.guestsPerTeamHour}명`]
+        : ['One perfumer team (2) included', `10 ml: ${krw(perfumeTierFor(100).unit['10ml'])} (100 guests) · ${krw(PERFUME_TOP_TIER.unit['10ml'])} (${perfumeTierLabel(PERFUME_TOP_TIER, 'en')})`, `${PERFUME.guestsPerTeamHour} guests per team-hour`],
     };
   });
   return { type: 'prices', items, ...(example ? { example } : {}) };

@@ -56,17 +56,19 @@ export default async function QuotePage({ params }: Props) {
 
   return (
     <div className="bg-ink">
-      {/* 첫 화면: 제목만 짧게 — 견적 화면이 바로 보이도록 */}
+      {/* 첫 화면: 제목만 짧게 — 견적 화면이 바로 보이도록
+          2026-12-07: 1366×768에서 1단계 첫 입력 칸이 화면 맨 아래(744px)에 걸렸고, 첫 화면에서 바로 나가는 방문이 많았다
+          → 제목을 한 단계 작게, 위아래 여백을 줄였다. */}
       <section className="under-header relative isolate overflow-hidden" aria-labelledby="quote-title">
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(55% 120% at 8% 0%, rgba(125,149,255,0.2), transparent 62%)' }} />
-        <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-8 pt-28 lg:pb-10 lg:pt-36">
+        <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-5 pt-24 lg:pb-6 lg:pt-28">
           <div>
             <p className="t-label rise text-paper/60">ONLINE QUOTE</p>
-            <Title as="h1" id="quote-title" en={['GET YOUR QUOTE.']} ko={locale === 'en' ? undefined : c.title} size="h2" immediate delay={80} className="mt-5" koClassName="text-paper/85" />
+            <Title as="h1" id="quote-title" en={['GET YOUR QUOTE.']} ko={locale === 'en' ? undefined : c.title} size="h3" immediate delay={80} className="mt-3" koClassName="text-paper/85" />
           </div>
           <div className="rise max-w-md lg:text-right" style={{ '--i': 4 } as React.CSSProperties}>
-            <p className="text-[1.02rem] leading-relaxed text-paper/65 [word-break:keep-all]">{c.subtitle}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 lg:justify-end">
+            <p className="text-[1.02rem] leading-relaxed text-paper/65 [word-break:keep-all] max-sm:hidden">{c.subtitle}</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5 sm:mt-3 lg:justify-end">
               {c.points.map((point) => (
                 <li key={point} className="flex items-center gap-1.5 text-[13px] font-medium text-paper/55">
                   <Check size={14} className="text-accent" strokeWidth={2.5} aria-hidden="true" />

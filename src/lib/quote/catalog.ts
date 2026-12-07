@@ -140,11 +140,17 @@ export const PERFUME = {
   includedTeams: 1,
   /** 이 규모를 초과하면 상담으로 운영 계획을 확정한다. 선택 상한은 아니다. */
   standardTeams: 3,
-  /** 인원 구간별 1인 단가 */
+  /** 인원 구간별 1인 단가.
+   *  2026-12-07 사용자: 「500명 이상이면 10ml 1만원 정도」 — 100명 이상이 모두 1.5만원이라 큰 행사 금액이 지나치게 컸다.
+   *  200명부터 단계적으로 낮춘다. 50ml 는 덜 내린다(사용자 12-07) — 큰 행사에서 문제가 된 것은 10ml 다.
+   *  원가 · 이익 검토는 저장소 밖 내부 기록에 있다. */
   tiers: [
     { min: 20, max: 49, unit: { '10ml': 20_000, '50ml': 45_000 } },
     { min: 50, max: 99, unit: { '10ml': 18_000, '50ml': 40_000 } },
-    { min: 100, max: Infinity, unit: { '10ml': 15_000, '50ml': 35_000 } },
+    { min: 100, max: 199, unit: { '10ml': 15_000, '50ml': 35_000 } },
+    { min: 200, max: 299, unit: { '10ml': 13_000, '50ml': 33_000 } },
+    { min: 300, max: 499, unit: { '10ml': 12_000, '50ml': 32_000 } },
+    { min: 500, max: Infinity, unit: { '10ml': 10_000, '50ml': 30_000 } },
   ],
   /** 조향 1팀(조향사 1 + 조수 1) 출장비, 운영일마다 */
   teamTravel: { seoul: 350_000, gyeongin: 400_000, central: 450_000, eastGangwon: 550_000, jeolla: 550_000, gyeongsang: 600_000 } as Record<RegionKey, number>,
@@ -167,6 +173,24 @@ export const PERFUME = {
   analysisKiosk: 300_000,
   analysisKioskExtraDay: 200_000,
 };
+
+type PerfumeTier = (typeof PERFUME.tiers)[number];
+/** 인원 구간 이름 — 「20~49명」 · 「500명 이상」 / 「20–49」 · 「500+」 */
+export function perfumeTierLabel(t: PerfumeTier, lang: Lang): string {
+  const n = (x: number) => x.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
+  if (t.max === Infinity) return lang === 'ko' ? `${n(t.min)}명 이상` : `${n(t.min)}+`;
+  return lang === 'ko' ? `${n(t.min)}~${n(t.max)}명` : `${n(t.min)}–${n(t.max)}`;
+}
+/** 그 인원이 드는 구간 */
+export function perfumeTierFor(guests: number): PerfumeTier {
+  return PERFUME.tiers.find((t) => guests >= t.min && guests <= t.max) ?? PERFUME.tiers[0];
+}
+/** 가장 많은 인원 구간 (가장 낮은 단가) */
+export const PERFUME_TOP_TIER: PerfumeTier = PERFUME.tiers[PERFUME.tiers.length - 1];
+/** 「20~49명 2만원 · 50~99명 1.8만원 · …」 — 구간과 가격은 줄바꿈으로 갈라지지 않게 붙인다(휴대폰 가격표) */
+export function perfumeTierList(volume: '10ml' | '50ml', lang: Lang, price: (n: number) => string, sep = ' · '): string {
+  return PERFUME.tiers.map((t) => `${perfumeTierLabel(t, lang)} ${price(t.unit[volume])}`.replace(/ /g, '\u00a0')).join(sep);
+}
 
 /* ── AI 포토부스 ────────────────────────────────────── */
 
