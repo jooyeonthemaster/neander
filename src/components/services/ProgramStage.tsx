@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { screensOf, type LineProgram } from '@/data/product-lines';
 import { cn } from '@/lib/utils';
-import { BoothFrame, KioskFrame } from './DeviceFrame';
+import { BoothFrame, KioskFrame, RobotFrame } from './DeviceFrame';
 
 /* ─────────────────────────────────────────────────────────
    기기 한 대 + 프로그램 목록. 프로그램에 마우스를 올리면(휴대폰은 저절로)
@@ -26,9 +26,11 @@ interface ProgramStageProps {
   limit?: number;
   className?: string;
   deviceClassName?: string;
+  /** 포토부스 옆에 AI 사주 로봇을 나란히 세운다 — 같은 프로그램 화면이 두 기기에서 함께 돈다 (2026-12-08 사용자) */
+  robot?: { href: string; boothLabel: string; robotLabel: string; className?: string };
 }
 
-export function ProgramStage({ device, programs, lang, limit = 7, className, deviceClassName }: ProgramStageProps) {
+export function ProgramStage({ device, programs, lang, limit = 7, className, deviceClassName, robot }: ProgramStageProps) {
   const list = programs.slice(0, limit);
   const [active, setActive] = useState(0);
   // 결과 화면을 보여 주는 프로그램 번호 — 프로그램이 바뀌면 저절로 첫 화면(0)부터 다시 시작한다
@@ -85,17 +87,31 @@ export function ProgramStage({ device, programs, lang, limit = 7, className, dev
     : (ko ? '실제 프로그램 화면 · 화면 속 인물은 예시 인물' : 'Actual program screens · sample person shown · on-screen text is in Korean');
 
   return (
-    <div ref={ref} className={cn('grid items-center gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-[clamp(1.75rem,3.6vw,4rem)]', className)}>
+    <div ref={ref} className={cn('grid items-center gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-[clamp(1.75rem,3.6vw,4rem)]', robot && 'lg:grid-cols-1 lg:gap-[clamp(2rem,3vw,3rem)]', className)}>
       <div className="flex flex-col items-center">
         {device === 'kiosk' ? (
           <KioskFrame screens={screens} active={active * 2 + phase} className={cn('!w-[min(58vw,17.5rem)]', deviceClassName)} />
+        ) : robot ? (
+          // 흰색 부스와 로봇을 바닥선에 맞춰 겹치지 않게 나란히 — 두 기기의 화면 너비가 같도록 로봇을 부스의 1.39배로
+          // (부스 화면 = 부스 너비의 86.6%, 로봇 화면 구멍 = 로봇 그림 너비의 62.4%). 부스는 넓은 화면에서 혼자일 때와 같은 22rem,
+          // 칸이 좁으면 둘이 같은 비율로 줄어든다(cqw = 이 줄의 너비). 목록은 넓은 화면에서도 아래 두 줄로. 이름표는 각 기기 페이지로
+          <div className="flex w-full items-end justify-center gap-[3cqw] [container-type:inline-size]">
+            <figure className="flex flex-col items-center">
+              <BoothFrame screens={screens} active={active * 2 + phase} print={current?.flow?.prints?.[0]} printOut={phase === 1} sizes="(min-width: 1024px) 352px, 40vw" className={cn('!w-[min(22rem,40.5cqw)]', deviceClassName)} />
+              <figcaption className="t-label mt-3 !text-[0.62rem] text-paper/50">{robot.boothLabel}</figcaption>
+            </figure>
+            <figure className="flex flex-col items-center">
+              <RobotFrame screens={screens} active={active * 2 + phase} sizes="(min-width: 1024px) 490px, 56vw" className={cn('!w-[min(30.6rem,56.4cqw)]', robot.className)} />
+              <figcaption className="mt-3"><Link href={robot.href} className="t-label !text-[0.62rem] text-accent transition-colors hover:text-paper">{robot.robotLabel} →</Link></figcaption>
+            </figure>
+          </div>
         ) : (
           <BoothFrame screens={screens} active={active * 2 + phase} print={current?.flow?.prints?.[0]} printOut={phase === 1} className={cn('!w-[min(86vw,30rem)]', deviceClassName)} />
         )}
         <p className="mt-4 max-w-xs text-center text-[11px] leading-relaxed text-paper/40">{note}</p>
       </div>
 
-      <ul className="min-w-0 border-t border-paper/15" onPointerLeave={() => { hold.current = clock() + 2500; }}>
+      <ul className={cn('min-w-0 border-t border-paper/15', robot && 'lg:grid lg:grid-cols-2 lg:gap-x-[clamp(1.5rem,3vw,3rem)]')} onPointerLeave={() => { hold.current = clock() + 2500; }}>
         {list.map((p, i) => {
           const on = i === active;
           const inner = (

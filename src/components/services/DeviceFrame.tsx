@@ -91,6 +91,19 @@ export function BoothFrame({ screens, active = 0, print, printOut = false, class
   );
 }
 
+/** AI 사주 로봇 — 실제 로봇 상반신 그림의 얼굴 화면 자리에 포토부스 프로그램 화면을 깐다 (2026-12-08 사용자: 그 모습 그대로) */
+export const ROBOT_DEVICE_IMAGE = '/images/services/saju-robot/robot-shoulder.webp';
+export function RobotFrame({ screens, active = 0, className, priority, sizes = '(min-width: 1024px) 400px, 70vw', videoRef }: { screens: ScreenProps['screens']; active?: number; className?: string; priority?: boolean; sizes?: string; videoRef?: Ref<HTMLVideoElement> }) {
+  return (
+    <span className={cn('os-robot', className)}>
+      <span className="os-robot-screen">
+        <Screens screens={screens} active={active} sizes={sizes} priority={priority} videoRef={videoRef} />
+      </span>
+      <Image src={ROBOT_DEVICE_IMAGE} alt="" aria-hidden="true" fill sizes={sizes} className="os-robot-img" />
+    </span>
+  );
+}
+
 export function PhoneFrame({ src, alt, className, children }: { src: string; alt: string; className?: string; children?: ReactNode }) {
   return (
     // 모양에 꼭 필요한 값은 style 로도 둔다 — 스타일 파일이 늦게 오거나 브라우저에 옛것이 남아 있어도 휴대폰이 사라지지 않게

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { quoteHrefFor } from '@/data/products';
@@ -15,7 +16,7 @@ import { TrackRecordStrip } from '@/components/site/TrackRecordStrip';
    가격을 바꿀 때는 catalog.ts 만 고치면 여기도 함께 바뀐다.
    ───────────────────────────────────────────────────────── */
 
-export interface PriceRow { label: string; note?: string; value: string }
+export interface PriceRow { label: string; note?: string; value: string; /** 다른 페이지에서 빼고 보일 줄 */ id?: 'extraBooth' | 'wrapping' }
 type Row = PriceRow;
 
 /** 상품별 가격 줄 — 상품 페이지 가격표와 온라인 견적 아래 「가격 한눈에」(QuotePriceSummary)가 같이 쓴다 */
@@ -49,7 +50,7 @@ export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; 
   if (key === 'photoBooth') {
     return {
       base: [
-        { label: ko ? '2 · 3번째 부스' : '2nd and 3rd booth', note: ko ? `대당 1일 · 최대 ${PHOTO_BOOTH.maxBooths}대` : `per booth per day · up to ${PHOTO_BOOTH.maxBooths}`, value: p(PHOTO_BOOTH.extraBooth) },
+        { id: 'extraBooth', label: ko ? '2 · 3번째 부스' : '2nd and 3rd booth', note: ko ? `대당 1일 · 최대 ${PHOTO_BOOTH.maxBooths}대` : `per booth per day · up to ${PHOTO_BOOTH.maxBooths}`, value: p(PHOTO_BOOTH.extraBooth) },
         { label: ko ? '대당 추가 1일' : 'Extra day per booth', value: p(PHOTO_BOOTH.extraDayPerBooth) },
         { label: ko ? '상시 운영' : 'Long-term placement', note: ko ? `대당 월 · 인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함` : `per booth per month · ${PHOTO_BOOTH.printsPerRoll} prints a month`, value: p(PHOTO_BOOTH.monthlyPerBooth) },
         { label: ko ? '현장 운영 인력' : 'On-site staff', note: ko ? '1명 1일' : 'per person per day', value: p(COMMON.staffPerDay) },
@@ -57,7 +58,7 @@ export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; 
       options: [
         { label: ko ? 'AI 스타일 추가' : 'Extra AI style', note: ko ? `1종마다 · 기본 ${PHOTO_BOOTH.includedStyles}종 포함` : `each · ${PHOTO_BOOTH.includedStyles} included`, value: p(PHOTO_BOOTH.extraStyle) },
         { label: ko ? '인화 1롤 추가' : 'Extra print roll', note: ko ? `${PHOTO_BOOTH.printsPerRoll}장` : `${PHOTO_BOOTH.printsPerRoll} prints`, value: p(PHOTO_BOOTH.extraPrintRoll) },
-        { label: ko ? '부스 랩핑' : 'Booth wrapping', note: ko ? '행사 디자인으로 외관 연출' : 'Exterior in your event design', value: p(PHOTO_BOOTH.wrapping) },
+        { id: 'wrapping', label: ko ? '부스 랩핑' : 'Booth wrapping', note: ko ? '행사 디자인으로 외관 연출' : 'Exterior in your event design', value: p(PHOTO_BOOTH.wrapping) },
         { label: ko ? '전용 AI 스타일' : 'Dedicated AI style', note: ko ? `1종 · ${CUSTOM_DEV.leadDays.style}일 전 확정` : `each · confirm ${CUSTOM_DEV.leadDays.style} days ahead`, value: p(CUSTOM_DEV.boothStyle) },
         { label: ko ? '촬영 흐름 · 화면 커스텀' : 'Flow & screen customization', note: ko ? `${CUSTOM_DEV.leadDays.flow / 7}주 전 확정` : `confirm ${CUSTOM_DEV.leadDays.flow / 7} weeks ahead`, value: p(CUSTOM_DEV.booth.flow) },
         { label: ko ? '전용 AI 기능 개발' : 'Dedicated AI feature', note: ko ? `${CUSTOM_DEV.leadDays.dedicated / 7}주 전 확정` : `confirm ${CUSTOM_DEV.leadDays.dedicated / 7} weeks ahead`, value: from(CUSTOM_DEV.booth.dedicated) },
@@ -79,13 +80,24 @@ export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; 
   };
 }
 
-export async function ProductPricing({ service, locale }: { service: CoreServiceKey; locale: string }) {
+/** 같은 가격표를 다른 이름 · 다른 견적 주소로 보일 때 (AI 사주 로봇 = 포토부스 가격, 2026-12-08 사용자) */
+export interface PricingVariant {
+  name: string;
+  quoteHref: ComponentProps<typeof Link>['href'];
+  contactHref: ComponentProps<typeof Link>['href'];
+  omit: NonNullable<PriceRow['id']>[];
+}
+
+export async function ProductPricing({ service, locale, variant }: { service: CoreServiceKey; locale: string; variant?: PricingVariant }) {
   const lang = locale === 'en' ? 'en' : 'ko';
   const ko = lang === 'ko';
   const t = await getTranslations({ locale, namespace: 'pricingGuide' });
-  const { base, options } = rowsFor(service, lang);
+  const rows = rowsFor(service, lang);
+  const keep = (r: Row) => !r.id || !variant?.omit.includes(r.id);
+  const base = rows.base.filter(keep);
+  const options = rows.options.filter(keep);
   const price = formatPrice(startingPrice(service), lang);
-  const name = SERVICE_TEXT[service].name[lang];
+  const name = variant?.name ?? SERVICE_TEXT[service].name[lang];
 
   const table = (rows: Row[], light: boolean) => (
     <dl>
@@ -119,10 +131,10 @@ export async function ProductPricing({ service, locale }: { service: CoreService
           {service === 'photoBooth' && <BoothStaffSplit lang={lang} light className="mt-5" />}
           <div className="mt-6">{table(base, true)}</div>
           <div className="mt-7 flex flex-wrap gap-2.5">
-            <Link href={quoteHrefFor(service)} className="inline-flex min-h-12 items-center gap-2.5 bg-ink px-6 text-[0.95rem] font-semibold text-paper transition-colors duration-300 hover:bg-accent hover:text-ink">
+            <Link href={variant?.quoteHref ?? quoteHrefFor(service)} className="inline-flex min-h-12 items-center gap-2.5 bg-ink px-6 text-[0.95rem] font-semibold text-paper transition-colors duration-300 hover:bg-accent hover:text-ink">
               {ko ? '이 체험으로 견적 계산' : 'Estimate with this'} <span aria-hidden="true" className="font-display">→</span>
             </Link>
-            <Link href="/contact" className="inline-flex min-h-12 items-center border border-ink/60 px-6 text-[0.95rem] font-semibold transition-colors duration-300 hover:bg-ink hover:text-paper">
+            <Link href={variant?.contactHref ?? '/contact'} className="inline-flex min-h-12 items-center border border-ink/60 px-6 text-[0.95rem] font-semibold transition-colors duration-300 hover:bg-ink hover:text-paper">
               {ko ? '문의하기' : 'Ask us'}
             </Link>
           </div>

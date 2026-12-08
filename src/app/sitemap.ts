@@ -13,6 +13,8 @@ const STATIC_PATHS: { path: string; priority: number }[] = [
   // 2026-11 개편에서 추가한 상품 상세 (AI 향수 상세는 /services/ai-scent-soulmate 로 아래 목록에 있다)
   { path: '/services/ai-photo-booth', priority: 0.8 },
   { path: '/services/ai-kiosk', priority: 0.8 },
+  // 기기 단독 페이지 (2026-12-08 사용자: 문의가 많다)
+  { path: '/services/ai-saju-robot', priority: 0.8 },
   { path: '/development', priority: 0.9 },
   { path: '/quote', priority: 0.9 },
   { path: '/portfolio', priority: 0.9 },

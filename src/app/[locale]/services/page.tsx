@@ -7,6 +7,7 @@ import { EventGuides } from '@/components/services/EventGuides';
 import { ProgramExplorer } from '@/components/services/ProgramExplorer';
 import { PerfumeCollage, ProductBlock } from '@/components/services/ProductBlock';
 import { ProgramStage } from '@/components/services/ProgramStage';
+import { SAJU_ROBOT_PATH } from '@/data/saju-robot-page';
 import { SectionHead } from '@/components/services/detail/SectionHead';
 import { ConsultServices } from '@/components/site/ConsultServices';
 import { Title } from '@/components/site/Title';
@@ -105,7 +106,16 @@ export default async function ServicesPage({ params, searchParams }: Props) {
         service={booth}
         lang={lang}
         labels={labels}
-        visual={<ProgramStage device="booth" programs={stagePrograms(BOOTH_PROGRAMS)} lang={lang} limit={6} deviceClassName="lg:!w-[min(26vw,22rem)]" />}
+        visual={(
+          <ProgramStage
+            device="booth"
+            programs={stagePrograms(BOOTH_PROGRAMS)}
+            lang={lang}
+            limit={6}
+            // 흰색 부스 옆에 AI 사주 로봇 (2026-12-08 사용자)
+            robot={{ href: SAJU_ROBOT_PATH, boothLabel: lang === 'ko' ? 'AI 포토부스' : 'AI PHOTO BOOTH', robotLabel: lang === 'ko' ? 'AI 사주 로봇' : 'AI SAJU ROBOT' }}
+          />
+        )}
       />
       <ProductBlock
         id={ANCHOR.rental}

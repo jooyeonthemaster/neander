@@ -37,15 +37,22 @@ export interface ProductPageCopy {
 
 const weeks = (days: number) => Math.round(days / 7);
 
-export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageCopy {
+/** 상품 페이지마다 같은 FAQ 두 개 — 지역 · 준비 기간 (AI 사주 로봇 페이지도 같이 쓴다) */
+export function commonProductFaq(lang: Lang) {
   const ko = lang === 'ko';
-  const p = (n: number) => formatPrice(n, lang);
   const region = ko
     ? { q: '서울 밖 행사도 가능한가요?', a: '전국 어디든 출장해 운영하며, 장소에 맞춰 장비 운송과 설치 계획을 세웁니다. 지역별 운송비는 별도이고, 제주 및 도서 지역과 해외 행사는 진행하지 않습니다.' }
     : { q: 'Do you travel outside Seoul?', a: 'Yes, anywhere on the Korean mainland; we plan transport and setup for the venue. Regional transport is extra. We do not operate on Jeju, other islands, or overseas.' };
   const prep = ko
     ? { q: '행사 얼마 전에 문의해야 하나요?', a: `준비된 프로그램을 그대로 운영하면 보통 행사 2주 전이면 충분합니다. 급한 일정이라도 조정할 수 있으니 전화(${phonesText('ko')})로 먼저 문의해 주세요. 화면이나 내용을 바꾸는 커스텀은 종류에 따라 ${weeks(CUSTOM_DEV.leadDays.brand)}주 · ${weeks(CUSTOM_DEV.leadDays.content)}주 · ${weeks(CUSTOM_DEV.leadDays.dedicated)}주 전에 내용을 확정해야 합니다.` }
     : { q: 'How far ahead should we get in touch?', a: `For ready-made programs, two weeks before the event is usually enough. If your date is close, we can often adjust — please call us first (${phonesText('en')}). Customization must be confirmed ${weeks(CUSTOM_DEV.leadDays.brand)}, ${weeks(CUSTOM_DEV.leadDays.content)} or ${weeks(CUSTOM_DEV.leadDays.dedicated)} weeks ahead depending on scope.` };
+  return { region, prep };
+}
+
+export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageCopy {
+  const ko = lang === 'ko';
+  const p = (n: number) => formatPrice(n, lang);
+  const { region, prep } = commonProductFaq(lang);
 
   if (kind === 'photoBooth') {
     const n = BOOTH_PROGRAMS.length;

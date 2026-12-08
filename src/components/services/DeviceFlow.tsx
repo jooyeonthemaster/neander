@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ONSITE_STEP_LABELS, type OnsiteFlow } from '@/data/onsite-flows';
 import type { VideoFlow } from '@/data/program-previews';
 import { cn } from '@/lib/utils';
-import { BoothFrame, KioskFrame, PhoneFrame } from './DeviceFrame';
+import { BoothFrame, KioskFrame, PhoneFrame, RobotFrame } from './DeviceFrame';
 
 /* ─────────────────────────────────────────────────────────
    「HOW IT WORKS」 — 실제 프로그램 화면이 기기 안에서 단계별로 넘어간다.
@@ -17,7 +17,8 @@ import { BoothFrame, KioskFrame, PhoneFrame } from './DeviceFrame';
 
 const AUTO_MS = 3600;
 
-export function DeviceFlow({ flow, lang, texts }: { flow: OnsiteFlow | VideoFlow; lang: 'ko' | 'en'; texts?: { title: string; description: string }[] }) {
+/** frame='robot': 포토부스 프로그램을 AI 사주 로봇 모양 기기에 담아 보인다 (사주 로봇 페이지) */
+export function DeviceFlow({ flow, lang, texts, frame }: { flow: OnsiteFlow | VideoFlow; lang: 'ko' | 'en'; texts?: { title: string; description: string }[]; frame?: 'robot' }) {
   const steps = flow.steps;
   const n = steps.length;
   const video = 'video' in flow ? flow.video : undefined;
@@ -137,6 +138,8 @@ export function DeviceFlow({ flow, lang, texts }: { flow: OnsiteFlow | VideoFlow
             <div className="flex items-end justify-center gap-[clamp(1rem,2.4vw,2.5rem)]">
               {flow.device === 'kiosk' ? (
                 <KioskFrame screens={screens} active={screenActive} videoRef={videoRef} receipt={flow.receipt} receiptOut={useVideo ? printOut : isResult} className="!w-[min(62vw,19rem)] lg:!w-[min(21vw,36vh,20rem)]" />
+              ) : frame === 'robot' ? (
+                <RobotFrame screens={screens} active={screenActive} videoRef={videoRef} className="!w-[min(88vw,30rem)] lg:!w-[min(40vw,62vh,34rem)]" />
               ) : (
                 <BoothFrame screens={screens} active={screenActive} videoRef={videoRef} print={flow.prints?.[0]} printOut={printOut} className="!w-[min(88vw,32rem)] lg:!w-[min(40vw,62vh,35rem)]" />
               )}

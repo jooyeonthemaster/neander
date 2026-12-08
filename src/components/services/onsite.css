@@ -31,6 +31,12 @@
 /* 결과 단계가 되면 인화물이 출구에서 내려온다 */
 .os-booth-print[data-out] { transform: translateY(0) rotate(-2deg); clip-path: inset(0 0 0 0); }
 
+/* ── AI 사주 로봇 (2026-12-08): 2026 소원성취페스타 정면 사진으로 만든 상반신 그림(배경 · 화면 투명) 아래에 화면을 깐다.
+      그림 만들기: output/saju-robot-device-2026-12-08 (gen.py → cut.py). 화면 자리는 그림의 초록 화면을 잰 값(%) ── */
+.os-robot { position: relative; display: block; width: 100%; aspect-ratio: 919 / 724; -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 84%, transparent 100%); }
+.os-robot-screen { position: absolute; top: 35.9%; left: 19.05%; isolation: isolate; display: block; width: 62.8%; height: 44.9%; overflow: hidden; background: #050608; }
+.os-robot-img { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+
 /* 화면 안 그림 — 단계가 바뀌면 겹쳐서 바꾼다(앞 그림은 새 그림이 다 나타난 뒤 빠진다) */
 .os-screen-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity 0.55s ease; }
 .os-screen-img[data-on] { opacity: 1; z-index: 1; }

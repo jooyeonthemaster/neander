@@ -3,9 +3,10 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { quoteHrefFor } from '@/data/products';
 import { productPageCopy, type ProductPageKind } from '@/data/product-pages';
-import { BOOTH_PROGRAMS, KIOSK_PROGRAMS } from '@/data/product-lines';
+import { BOOTH_PROGRAMS, KIOSK_PROGRAMS, stagePrograms } from '@/data/product-lines';
 import { ONSITE_FLOWS, type OnsiteFlow } from '@/data/onsite-flows';
 import { CHEESE_VIDEO_FLOW } from '@/data/program-previews';
+import { SAJU_ROBOT_PATH } from '@/data/saju-robot-page';
 import { coreService, priceFrom } from '@/data/site';
 import { SITE_URL } from '@/lib/constants';
 import { fetchPublishedPortfolio } from '@/lib/firebase/rest';
@@ -16,6 +17,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { Parallax, Reveal, ScrollWords } from '@/components/fx';
 import { Faq } from '@/components/site/Faq';
 import { ArrowLink, PhotoTag } from '@/components/site/ui';
+import { BoothDuo } from './BoothDuo';
 import { DeviceFlow } from './DeviceFlow';
 import { GuideCards } from './GuideCards';
 import { LineupGrid } from './LineupGrid';
@@ -109,8 +111,52 @@ export async function ProductPage({ kind, locale }: { kind: ProductPageKind; loc
         ]}
       />
 
+      {/* ── TWO BOOTHS ─────────────────────────────────── */}
+      {/* 흰색 포토부스와 AI 사주 로봇을 첫머리에서 함께 소개 — 로봇 문의가 많아 위로 올렸다 (2026-12-08 사용자) */}
+      {kind === 'photoBooth' && (
+        <section className="bg-ink">
+          <div className="wrap section-y">
+            <SectionHead
+              no={next()}
+              label="TWO BOOTHS"
+              en={['TWO BOOTHS,', 'ONE PRICE.']}
+              ko={ko ? '기기 2종 · 같은 가격' : undefined}
+              aside={ko ? '두 기기 모두 같은 AI 테마를 올리고, 같은 가격표로 계산해요' : 'Both run the same AI themes and use the same price list'}
+            />
+            <div className="mt-14 lg:mt-20">
+              <BoothDuo
+                programs={stagePrograms(BOOTH_PROGRAMS)}
+                lang={lang}
+                boothCard={(
+                  <DuoCard
+                    label="AI PHOTO BOOTH"
+                    title={ko ? '흰색 포토부스' : 'White photo booth'}
+                    text={ko
+                      ? '깔끔한 흰색 부스라 어느 행사장에도 잘 어울려요. 여러 대를 나란히 세우면 손님이 많은 행사에서도 줄이 빨리 줄어요.'
+                      : 'A clean white booth that fits any venue. Line up several to keep queues short at busy events.'}
+                    tags={ko ? [`AI 테마 ${programs.length}종`, '여러 대 운영', '4×6 인화 · QR 저장'] : [`${programs.length} AI themes`, 'Several units', '4×6 print · QR copy']}
+                    link={{ href: `${copy.path}#lineup`, label: ko ? '테마 보기' : 'SEE THE THEMES' }}
+                  />
+                )}
+                robotCard={(
+                  <DuoCard
+                    label="AI SAJU ROBOT"
+                    title={ko ? 'AI 사주 로봇' : 'AI saju robot'}
+                    text={ko
+                      ? '한복을 입은 로봇이 얼굴 화면으로 사주를 풀어 줘요. 세워 두기만 해도 사진을 찍으러 사람이 모이는 포토존이 돼요. 1대뿐이라 날짜가 겹치면 흰색 부스로 안내해요.'
+                      : 'A robot in hanbok reads saju on its face screen, and draws a crowd just by standing there. There is one robot, so if dates clash we suggest the white booth.'}
+                    tags={ko ? [`AI 테마 ${programs.length}종`, '1대 운영', '4×6 인화 · QR 저장'] : [`${programs.length} AI themes`, 'One unit', '4×6 print · QR copy']}
+                    link={{ href: SAJU_ROBOT_PATH, label: ko ? 'AI 사주 로봇 보기' : 'SEE THE ROBOT', area: 'booth_duo_robot' }}
+                  />
+                )}
+              />
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── OVERVIEW ───────────────────────────────────── */}
-      <section className="bg-ink">
+      <section className={kind === 'photoBooth' ? 'border-t border-paper/10 bg-ink' : 'bg-ink'}>
         <div className="wrap section-y">
           <SectionHead no={next()} label="OVERVIEW" en={['WHAT IT IS.']} ko={ko ? '어떤 서비스인가요' : undefined} />
           <ScrollWords className="mt-12 max-w-5xl text-[clamp(1.5rem,3.1vw,2.9rem)] font-bold leading-[1.4] tracking-[-0.035em] text-paper" text={copy.statement} />
@@ -291,5 +337,20 @@ export async function ProductPage({ kind, locale }: { kind: ProductPageKind; loc
         </div>
       </section>
     </>
+  );
+}
+
+/** 「기기 2종」 기기 아래 설명 */
+function DuoCard({ label, title, text, tags, link }: { label: string; title: string; text: string; tags: string[]; link: { href: string; label: string; area?: string } }) {
+  return (
+    <div className="mt-8 border-t border-paper/15 pt-7" data-cta-area={link.area}>
+      <p className="t-label text-accent">{label}</p>
+      <p className="t-kr-title mt-3 text-[clamp(1.5rem,2.4vw,2.1rem)] text-paper">{title}</p>
+      <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-paper/65">{text}</p>
+      <ul className="mt-6 flex flex-wrap gap-2">
+        {tags.map((t) => <li key={t} className="rounded-full border border-paper/20 px-3.5 py-1.5 text-[0.88rem] font-semibold text-paper/75">{t}</li>)}
+      </ul>
+      <div className="mt-7"><ArrowLink href={link.href}>{link.label}</ArrowLink></div>
+    </div>
   );
 }
