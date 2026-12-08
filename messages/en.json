@@ -723,23 +723,23 @@
       },
       "fest02": {
         "name": "AI Face Reading",
-        "oneLiner": "AI reads your face for a fun physiognomy analysis",
-        "description": "An experience where AI analyzes your face to provide entertaining physiognomy readings",
-        "features": ["Face photography and AI analysis", "Physiognomy feature interpretation (forehead, eyes, nose, mouth, chin)", "Personality/wealth/love fortune readings", "Face reading report card printing", "Comparison reading (with friends/partner)"],
+        "oneLiner": "A face reading measured by the rules of classic physiognomy books",
+        "description": "A Joseon court painter greets guests on screen. Stand before the camera and the booth measures your face, reads the five features, three zones, twelve palaces and age map by classic physiognomy across six pages, then prints a 4×6 reading chart with an AI-painted Joseon-style portrait. It is for fun and never judges health, relationships or the future",
+        "features": ["Video version with an on-screen host guiding each step", "Measures face proportions for the five features (brows, eyes, ears, nose, mouth), three zones, twelve palaces and age map", "Guests pick a palace to read first, an age group and today’s mood colour", "4×6 reading chart with an AI-painted Joseon portrait and face chart · save to phone by QR", "Readings follow classic Korean and Chinese physiognomy texts"],
         "processSteps": [
-          { "title": "Face Photo", "description": "Capture front-facing face with camera" },
-          { "title": "AI Physiognomy Analysis", "description": "AI analyzes forehead, eyes, nose, mouth, chin features" },
-          { "title": "Reading Report", "description": "Print report card with personality/wealth/love readings" }
+          { "title": "Face photo", "description": "Face the camera; an outline traces your face on screen and turns green when it lines up" },
+          { "title": "Palace, age, mood", "description": "Pick a palace, an age group and a mood colour; the face proportions are measured and matched to the classic rules" },
+          { "title": "Reading and print", "description": "The AI portrait is hung as a scroll beside a six-page reading, then a 4×6 reading chart prints" }
         ],
         "highlights": [
-          { "value": "5 Areas", "label": "Facial Analysis" },
-          { "value": "3 Readings", "label": "Personality/Wealth/Love" },
-          { "value": "Compare", "label": "With Friends" }
+          { "value": "6 Pages", "label": "Face reading" },
+          { "value": "5 Features", "label": "Brows · eyes · ears · nose · mouth" },
+          { "value": "4×6", "label": "Reading chart print" }
         ],
         "useCases": [
           { "title": "Traditional Festivals", "description": "Modern reinterpretation of face reading at cultural festivals" },
           { "title": "Night Markets", "description": "Fun face reading booth attracting visitors at night markets" },
-          { "title": "Couple Events", "description": "Entertaining comparative face reading for couples" }
+          { "title": "Year-end & New Year Events", "description": "Hand out reading charts with a New Year message as event keepsakes" }
         ]
       },
       "fest03": {

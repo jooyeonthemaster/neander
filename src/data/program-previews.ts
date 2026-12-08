@@ -168,8 +168,41 @@ export const LATER_VIDEO_FLOW = vflow('later-video', 'booth', [0, 6.7, 23.8, 31.
   [undefined, undefined, { ko: 'AI 생성 · 시간 여행', en: 'AI · time travel' }, { ko: '결과 · 10·20·30년 뒤', en: 'Result · 10, 20, 30 years on' }]);
 export const SIP_VIDEO_FLOW = vflow('sip-video', 'kiosk', [0, 13.3, 40.8, 49.2], ['start', 'input', 'loading', 'result'],
   [undefined, { ko: '취향 고르기', en: 'Taste' }, { ko: 'AI 추천', en: 'AI pick' }, { ko: '오늘의 한 잔', en: 'Today’s glass' }]);
-export const FACE_VIDEO_FLOW = vflow('face-video', 'booth', [0, 5.5, 14.5, 18.6, 20.3, 27.6], ['start', 'camera', 'confirm', 'input', 'loading', 'result'],
-  [undefined, undefined, undefined, { ko: '주제 고르기', en: 'Pick a theme' }, undefined, { ko: '새해 초상', en: 'New Year portrait' }]);
+/* FACE! 관상 영상판 — 도화서 화원 (포토부스). 2026-12-09 다시 녹화: 얼굴을 재어 옛 관상서 법도로 푸는 판(acscent 66c2004a).
+   https://www.acscent.co.kr/booth?mode=nh-face&demo=1&camera=webcam&lab=video 를 끝까지 진행해 녹화.
+   카메라 앞 얼굴은 AI 로 만든 시험 인물(acscent design-review/face-sbs-video/guest/guest-w30). 인화물 · 휴대폰 화면은 같은 회차의 것.
+   장면 이동 · 얼굴 재기와 초상 그리기 대기는 1.5~3배, 풀이 三~五 쪽 넘김은 6배 빨리 감았다 */
+const FV = '/images/services/flow/face-video';
+export const FACE_VIDEO_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${FV}/start.webp`,
+  result: `${FV}/result.webp`,
+  video: '/videos/flow/face-video.mp4',
+  fastForward: true,
+  fastNote: { ko: '장면 이동 · 얼굴을 재고 초상을 그리는 구간과 풀이 중간 쪽은 빨리 감았습니다', en: 'scene changes, measuring and portrait wait, and middle pages fast-forwarded' },
+  stepAt: [0, 9.8, 18.1, 27.6, 38.3, 49.5, 63.1], // 장면 이동이 끝나고 그 단계 화면이 열리는 때
+  stepLabels: [
+    undefined,
+    { ko: '얼굴 촬영', en: 'Face photo' },
+    undefined,
+    { ko: '궁 · 나이 · 기색', en: 'Palace, age, mood' },
+    { ko: '얼굴 재기 · 초상 그리기', en: 'Measuring, portrait' },
+    { ko: '관상 풀이 여섯 쪽', en: 'Six-page reading' },
+    { ko: '관상 감정서 인화', en: 'Reading chart print', subKo: '휴대폰으로도 저장', subEn: 'also saved to phone' },
+  ],
+  prints: [`${FV}/print.webp`],
+  printNote: { ko: '4×6 관상 감정서', en: '4×6 face reading chart', subKo: 'AI가 그린 조선 초상과 얼굴을 재어 그린 상도 · 풀이를 그 자리에서 인화합니다', subEn: 'An AI Joseon-style portrait with the measured face chart and reading, printed on the spot' },
+  phone: `${FV}/phone.webp`,
+  steps: [
+    { kind: 'start', src: `${FV}/start.webp` },
+    { kind: 'camera', src: `${FV}/camera.webp` },
+    { kind: 'confirm', src: `${FV}/confirm.webp` },
+    { kind: 'input', src: `${FV}/input.webp` },
+    { kind: 'loading', src: `${FV}/loading.webp` },
+    { kind: 'result', src: `${FV}/result.webp` },
+    { kind: 'receipt', src: `${FV}/send.webp` },
+  ],
+};
 
 /* CHEESE! 스튜디오 — AI 없는 기본 네 컷 포토부스의 영상판 (포토그래퍼 온유).
    https://www.acscent.co.kr/booth?mode=cheese&demo=1&camera=webcam 을 끝까지 진행해 녹화 (2026-11-25).
@@ -213,7 +246,7 @@ export const PALM_VIDEO_FLOW: VideoFlow = {
   video: '/videos/flow/palm-video.mp4',
   fastForward: true,
   fastNote: { ko: '장면 이동 · 손을 재는 구간과 풀이 중간 쪽은 빨리 감았습니다', en: 'scene changes, measuring and middle pages fast-forwarded' },
-  stepAt: [0, 4.8, 16.2, 19.5, 25, 46.1],
+  stepAt: [0, 9, 16.2, 19.5, 28.5, 46.1], // 장면 이동이 끝나고 그 단계 화면이 열리는 때
   stepLabels: [
     undefined,
     { ko: '손바닥 펴고 촬영', en: 'Open palm, snap' },
