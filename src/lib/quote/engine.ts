@@ -355,6 +355,18 @@ export function perfumeGuestCost(guests: number, volume: '10ml' | '50ml') {
   return best;
 }
 
+/** 포토부스가 운영 시간 동안 받을 수 있는 인원 (2026-12-09 사용자: 처리 인원 경고 · 2대 권유).
+ * 예상 인원(input.attendees)은 행사 전체 기간의 체험 인원이다. 고른 테마 중 하나라도 사주 · 관상 · 손금이면 느린 속도로 센다.
+ * needed: 모두 받으려면 필요한 부스 수 (최대 대수를 넘을 수 있다). */
+export function getPhotoBoothThroughput(o: PhotoBoothOptions, input: Pick<QuoteInput, 'attendees' | 'days' | 'hoursPerDay'>): { perHour: number; capacity: number; needed: number; short: boolean } {
+  const reading = (o.templateSlugs ?? []).some((slug) => PHOTO_BOOTH.readingTemplates.includes(slug));
+  const perHour = reading ? PHOTO_BOOTH.guestsPerHour.reading : PHOTO_BOOTH.guestsPerHour.standard;
+  const perBooth = perHour * Math.max(1, input.days) * Math.max(1, input.hoursPerDay);
+  const booths = Math.max(1, o.booths);
+  const capacity = perBooth * booths;
+  return { perHour, capacity, needed: Math.ceil(input.attendees / perBooth), short: input.attendees > capacity };
+}
+
 /** 연장 운영비를 받는 단위 — 행사 현장의 기기 대수와 인력 수.
  * 기기: 포토부스 + 행사용 AI 키오스크 + 향수 분석용 키오스크 (상시 운영 키오스크·포토부스는 빼고 — 월 요금에 운영 시간이 들어 있다)
  * 인력: 조향 팀(팀당 조향사 1 + 조수 1 = 2명) + 추가 현장 운영 인력
@@ -493,6 +505,18 @@ export function calculateQuote(input: QuoteInput, lang: Lang = 'ko'): QuoteResul
         if (expectedPrints > includedPrints) warnings.push(L(
           `AI 포토부스: 예상 인원(${input.attendees}명)이 포함 인화 매수(${includedPrints}장)보다 많습니다. 인화 추가를 고려하세요.`,
           `AI Photo Booth: expected guests (${input.attendees}) exceed included prints (${includedPrints}). Consider extra prints.`));
+        const throughput = getPhotoBoothThroughput(o, input);
+        if (throughput.short) {
+          const { perHour, capacity, needed } = throughput;
+          const reading = perHour === PHOTO_BOOTH.guestsPerHour.reading;
+          warnings.push(needed <= PHOTO_BOOTH.maxBooths
+            ? L(
+              `AI 포토부스: 예상 인원 ${input.attendees}명은 부스 ${o.booths}대가 운영 시간 동안 받을 수 있는 약 ${capacity}명보다 많아 줄이 길어집니다(대당 시간당 약 ${perHour}명${reading ? ' · 사주 · 관상 · 손금은 입력과 풀이 때문에 느립니다' : ''}). 부스를 ${needed}대로 늘리면 모두 체험할 수 있습니다 — 2 · 3번째 부스는 대당 ${won(PHOTO_BOOTH.extraBooth, lang)}입니다.`,
+              `AI Photo Booth: ${input.attendees} expected guests exceed what ${o.booths} booth(s) can serve in the operating hours (about ${capacity}; ~${perHour} per booth per hour${reading ? ' — saju, face and palm reading take longer' : ''}). ${needed} booths would serve everyone; the 2nd and 3rd booth are ${won(PHOTO_BOOTH.extraBooth, lang)} each.`)
+            : L(
+              `AI 포토부스: 예상 인원 ${input.attendees}명은 부스 ${o.booths}대가 운영 시간 동안 받을 수 있는 약 ${capacity}명보다 많습니다(대당 시간당 약 ${perHour}명). 최대 ${PHOTO_BOOTH.maxBooths}대로도 모자라니 운영 시간을 늘리거나 상담으로 구성을 정하세요.`,
+              `AI Photo Booth: ${input.attendees} expected guests exceed what ${o.booths} booth(s) can serve (about ${capacity}; ~${perHour} per booth per hour). Even ${PHOTO_BOOTH.maxBooths} booths are not enough — extend the hours or ask us to plan the setup.`));
+        }
         break;
       }
       case 'rental': {

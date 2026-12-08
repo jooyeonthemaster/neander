@@ -8,6 +8,7 @@ import { formatPrice } from '@/lib/quote/format';
 import { Reveal } from '@/components/fx';
 import { cn } from '@/lib/utils';
 import { keepNumbersTogether } from '@/lib/keep-numbers';
+import { TrackRecordStrip } from '@/components/site/TrackRecordStrip';
 
 /* ─────────────────────────────────────────────────────────
    주력 3종의 가격표 — 숫자는 모두 온라인 견적 가격표(src/lib/quote/catalog.ts)에서 읽는다.
@@ -115,6 +116,7 @@ export async function ProductPricing({ service, locale }: { service: CoreService
             {ko && <span className="ml-1.5 font-body text-xl font-bold tracking-[-0.02em]">{t('from')}</span>}
           </p>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/65">{t(`basis.${service}`)}</p>
+          {service === 'photoBooth' && <BoothStaffSplit lang={lang} light className="mt-5" />}
           <div className="mt-6">{table(base, true)}</div>
           <div className="mt-7 flex flex-wrap gap-2.5">
             <Link href={quoteHrefFor(service)} className="inline-flex min-h-12 items-center gap-2.5 bg-ink px-6 text-[0.95rem] font-semibold text-paper transition-colors duration-300 hover:bg-accent hover:text-ink">
@@ -133,6 +135,31 @@ export async function ProductPricing({ service, locale }: { service: CoreService
       <p className="mt-5 text-[13px] leading-relaxed text-paper/45">
         {t('startingNote')} {ko ? '지역별 운송비는 별도이며, 제주 및 도서 지역은 운영하지 않습니다.' : 'Regional transport is extra; we do not operate on Jeju or other islands.'}
       </p>
+      <TrackRecordStrip locale={locale} className="mt-12" />
+    </div>
+  );
+}
+
+/* 포토부스 1일 가격을 「무인 운영 / 운영 인력 포함」 두 칸으로 (2026-12-09 사용자).
+   왜: 무피 · 스냅컷 · 마이컷박스는 인력이 들어간 값을 내걸고, 우리는 「120만부터 · 인력 별도」라 비교할 때 계산을 고객에게 떠넘겼다.
+   실제 계약은 대부분 인력 포함이고(소원성취페스타 · 올마이스), 롯데월드몰(26-281)처럼 설치 · 교육 후 무인으로 두기도 한다.
+   금액은 catalog.ts 의 firstBooth · staffPerDay 에서 읽는다. 상품 가격표(밝은 카드)와 견적 「가격 한눈에」(어두운 카드)가 같이 쓴다. */
+export function BoothStaffSplit({ lang, light, className }: { lang: 'ko' | 'en'; light?: boolean; className?: string }) {
+  const ko = lang === 'ko';
+  const p = (n: number) => formatPrice(n, lang);
+  const cells = [
+    { label: ko ? '무인 운영' : 'Self-run', value: p(PHOTO_BOOTH.firstBooth), note: ko ? '설치 · 사용법 안내 후 행사 측이 관리' : 'We set up and brief your team' },
+    { label: ko ? '운영 인력 포함' : 'With our staff', value: p(PHOTO_BOOTH.firstBooth + COMMON.staffPerDay), note: ko ? '1명 · 이용 안내 · 인화지 교체' : '1 person · guides guests, changes paper' },
+  ];
+  return (
+    <div className={cn('grid grid-cols-2 border', light ? 'border-ink/15' : 'border-paper/15', className)} data-testid="booth-staff-split">
+      {cells.map((c, i) => (
+        <div key={c.label} className={cn('min-w-0 p-4', i === 1 && (light ? 'border-l border-ink/15 bg-ink/[0.04]' : 'border-l border-paper/15 bg-paper/[0.05]'))}>
+          <p className={cn('text-[13px] font-semibold', light ? 'text-ink/60' : 'text-paper/60')}>{c.label} <span className="hidden font-normal sm:inline">{ko ? '· 1대 1일' : '· per day'}</span></p>
+          <p className={cn('mt-1.5 whitespace-nowrap font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-extrabold leading-none tracking-[-0.02em]', light ? 'text-ink' : 'text-paper')}>{c.value}</p>
+          <p className={cn('mt-1.5 text-[12px] leading-snug [word-break:keep-all]', light ? 'text-ink/55' : 'text-paper/50')}>{c.note}</p>
+        </div>
+      ))}
     </div>
   );
 }

@@ -125,8 +125,10 @@ export const COMMON = {
    * 지역 운송비 (AI 향수 체험 외 서비스, 행사당 1회)
    * 용달 원가(설치 편도 + 철수 편도): 서울 12만(기본가에 포함) · 충청·강원 영서 20만 · 전라·강원 영동 40만 → 서울과의 차액만큼 받는다.
    * 경기·인천은 먼 곳(평택·포천 등)의 추가 이동분, 경상은 부산·경남까지의 거리(약 400km)만큼 한 계단 더 받는다.
+   * 충청·강원 영서 10만 → 20만 (2026-12-09 사용자): 대전 견적(26-249) 내부 원가표에서 용달 20만 + 사람 이동(법인차량 유류·통행료·주차) 8만 = 28만이 나가는데
+   *   10만만 받아 1대 견적이 회사 기준(준비물 + 인건비 40% 이내)을 넘었다. 시세 — 무피 충청·대전·세종 왕복 15만, 마이컷박스 충남·충북·대전 10만.
    */
-  travel: { seoul: 0, gyeongin: 50_000, central: 100_000, eastGangwon: 300_000, jeolla: 300_000, gyeongsang: 350_000 } as Record<RegionKey, number>,
+  travel: { seoul: 0, gyeongin: 50_000, central: 200_000, eastGangwon: 300_000, jeolla: 300_000, gyeongsang: 350_000 } as Record<RegionKey, number>,
   vatRate: 0.1,
   /** 가견적서 유효기간 (일) */
   validDays: 30,
@@ -214,6 +216,12 @@ export const PHOTO_BOOTH = {
    *  2026-11-27 400만 → 2026-12-01 500만 (사용자): 400만이면 6일(하루 단위 420만)보다 7일이 싸지는 역전이 있었다.
    *  시세 — 일반 부스 1개월 300만(포토네모), AI 부스는 1일 100만 + 하루 35만(치키) · 월 가격 비공개. */
   monthlyPerBooth: 5_000_000,
+  /** 부스 1대가 시간당 받을 수 있는 인원 — 넘으면 견적 화면이 「부스를 늘리세요」라고 알린다 (2026-12-09 사용자).
+   *  standard: 1인 약 1.5~2분(롯데 견적 26-281 「시간당 최대 약 30명」)에서 교대 여유를 뺀 값.
+   *  reading: 생년월일 입력·풀이를 읽는 테마는 1인 3~5분(대전 견적 26-249 원가표 「시간당 12~20명」의 가운데). */
+  guestsPerHour: { standard: 25, reading: 15 },
+  /** reading 속도로 세는 테마 (photo-booth-templates.ts 의 slug) */
+  readingTemplates: ['ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading'] as readonly string[],
 };
 
 /** 오래 운영하는 행사 (2026-11-27 사용자): 운영일이 minDays 이상이고 하루 단위 요금이 상시 운영(월 단위)보다 비싸면

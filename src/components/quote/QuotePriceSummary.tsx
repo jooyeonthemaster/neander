@@ -8,7 +8,8 @@ import { SITE_URL } from '@/lib/constants';
 import { localePath } from '@/lib/seo';
 import { keepNumbersTogether } from '@/lib/keep-numbers';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { rowsFor, type PriceRow } from '@/components/services/ProductPricing';
+import { BoothStaffSplit, rowsFor, type PriceRow } from '@/components/services/ProductPricing';
+import { TrackRecordStrip } from '@/components/site/TrackRecordStrip';
 
 /* ─────────────────────────────────────────────────────────
    온라인 견적 아래 「가격 한눈에」 — 서버에서 그린다 (2026-12-01)
@@ -94,6 +95,7 @@ export async function QuotePriceSummary({ locale }: { locale: string }) {
               <h3 className="text-lg font-bold tracking-[-0.02em] text-paper">{SERVICE_TEXT[s.key].name[lang]}</h3>
               <p className="mt-3 font-display text-[clamp(1.7rem,2.6vw,2.2rem)] font-extrabold leading-none tracking-[-0.03em] text-paper">{priceFrom(s.key, lang)}</p>
               <p className="mt-3 text-[13px] leading-relaxed text-paper/55 [word-break:keep-all]">{t(`basis.${s.key}`)}</p>
+              {s.key === 'photoBooth' && <BoothStaffSplit lang={lang} className="mt-4" />}
               <div className="mt-5 flex-1">{rows(rowsFor(s.key, lang).base)}</div>
               <Link href={s.href} className="mt-6 inline-flex min-h-11 items-center gap-2 self-start text-[0.95rem] font-semibold text-paper underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
                 {ko ? `${SERVICE_TEXT[s.key].name.ko} 옵션 · 운영 사례 보기` : `${SERVICE_TEXT[s.key].name.en} options & cases`} <span aria-hidden="true" className="font-display">→</span>
@@ -134,6 +136,8 @@ export async function QuotePriceSummary({ locale }: { locale: string }) {
             <p className="mt-3 text-[12px] leading-relaxed text-paper/45">{ko ? '운송비는 행사당 한 번, 조향 팀 출장비는 운영일마다 받습니다. ' : 'Transport is charged once per event; perfumer team travel per operating day. '}{REGION_NOTE[lang]}</p>
           </div>
         </div>
+
+        <TrackRecordStrip locale={locale} className="mt-12" />
       </div>
     </section>
   );

@@ -41,7 +41,7 @@ export async function GET() {
 
 - AI 조향사 (AC'SCENT): AI가 취향·이미지를 분석해 향을 추천하고 조향사가 현장에서 향수를 만들어 건넵니다. ${man(startingPrice('acscent'))}부터 (1인 10ml ${man(PERFUME.tiers[PERFUME.tiers.length - 1].unit['10ml'])}~${man(PERFUME.tiers[0].unit['10ml'])}, 500명 이상 가장 낮음, 조향 1팀(조향사 1 + 보조 1)이 시간당 최대 ${PERFUME.guestsPerTeamHour}명).
 ${byService('acscent').join('\n')}
-- AI 포토부스: 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터 (AI 스타일 ${PHOTO_BOOTH.includedStyles}종·즉석 인화 ${PHOTO_BOOTH.printsPerRoll}장·운송·설치 포함, 최대 ${PHOTO_BOOTH.maxBooths}대, 상시 운영 대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)}). 키오스크·포토부스는 운영일이 길면 하루 단위보다 저렴한 상시 운영(월 단위) 요금으로 계산합니다.
+- AI 포토부스: 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터 — 무인 운영 ${man(PHOTO_BOOTH.firstBooth)}, 운영 인력 1명 포함 ${man(PHOTO_BOOTH.firstBooth + COMMON.staffPerDay)} (AI 스타일 ${PHOTO_BOOTH.includedStyles}종·즉석 인화 ${PHOTO_BOOTH.printsPerRoll}장·운송·설치 포함, 최대 ${PHOTO_BOOTH.maxBooths}대, 상시 운영 대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)}). 키오스크·포토부스는 운영일이 길면 하루 단위보다 저렴한 상시 운영(월 단위) 요금으로 계산합니다.
 ${byService('photoBooth').join('\n')}
 - AI 체험 키오스크: 1대 1일 ${man(KIOSK.firstKiosk)}부터 (영수증형 즉석 프린터 내장, 추가 1대 ${man(KIOSK.extraKiosk)}, 상시 운영 대당 월 ${man(KIOSK.monthlyPerKiosk)}).
 ${byService('rental').join('\n')}

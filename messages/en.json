@@ -2310,7 +2310,7 @@
       },
       "venue": {
         "name": "Location & installation",
-        "desc": "Seoul base (transport included). Truck-delivered products: +KRW 50,000 for Gyeonggi/Incheon, +KRW 100,000 for Chungcheong/West Gangwon, +KRW 300,000 for Jeolla/East Gangwon, +KRW 350,000 for Gyeongsang; AI Kiosk only: +KRW 50,000 / 100,000 / 200,000 / 250,000. Perfumer team travel varies by region. We do not operate on Jeju or other islands."
+        "desc": "Seoul base (transport included). Truck-delivered products: +KRW 50,000 for Gyeonggi/Incheon, +KRW 200,000 for Chungcheong/West Gangwon, +KRW 300,000 for Jeolla/East Gangwon, +KRW 350,000 for Gyeongsang; AI Kiosk only: +KRW 50,000 / 100,000 / 200,000 / 250,000. Perfumer team travel varies by region. We do not operate on Jeju or other islands."
       }
     },
     "scaleTitle": "Sizing guide",

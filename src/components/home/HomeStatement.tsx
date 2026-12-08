@@ -5,13 +5,13 @@ import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { useReduce } from '@/components/fx/useReduce';
-import { TRACK_RECORD } from '@/data/site';
+import { TRACK_RECORD, TRACK_STATS } from '@/data/site';
 import { CountUp, Reveal, ScrollWords, VelocityMarquee } from '@/components/fx';
 import { Title } from '@/components/site/Title';
 import { ArrowLink, SectionLabel } from '@/components/site/ui';
 
 /* 홈 「WHO WE ARE」 — 한 문장 · 숫자 3개 · 운영 행사 이름 띠.
-   숫자는 모두 공개된 근거가 있는 값이다 (190+: 기존 홈 문구, 316팀: 안산 과학축제 2026 포트폴리오, 250명+: 한스경제 2026-09-08 보도). */
+   숫자(TRACK_STATS)는 src/data/site.ts 에 근거와 함께 있다 — 상품 가격표 · 견적 화면의 실적 띠도 같은 값을 쓴다. */
 
 /* 오른쪽 위에 흐르는 실제 현장 사진 — 아래 DEVELOPMENT STUDIO 의 화면 벽과 같은 방식.
    「들고 가는 AI」라서 손님이 만든 향수 · 받은 결과 카드 · 현장 부스 사진을 섞는다 (모두 포트폴리오에 실린 실제 사진) */
@@ -46,17 +46,7 @@ export function HomeStatement() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
 
-  const stats = ko
-    ? [
-        { n: 190, suffix: '+', label: '운영한 행사', note: '' },
-        { n: 316, suffix: '', label: '팀이 이틀 동안 완성', note: '안산사이언스밸리 과학축제 2026 · AI 포토부스' },
-        { n: 250, suffix: '+', label: '명이 참여, 조기 마감', note: '평택 AI 페스타 2026 · AI 조향 (한스경제 보도)' },
-      ]
-    : [
-        { n: 190, suffix: '+', label: 'events delivered', note: '' },
-        { n: 316, suffix: '', label: 'groups in two days', note: 'Ansan Science Festival 2026 · AI photo booth' },
-        { n: 250, suffix: '+', label: 'guests, closed early', note: 'Pyeongtaek AI Festa 2026 · AI perfume (press report)' },
-      ];
+  const stats = TRACK_STATS[lang];
 
   return (
     <section ref={ref} className="relative isolate overflow-hidden border-t border-paper/10 bg-ink">
