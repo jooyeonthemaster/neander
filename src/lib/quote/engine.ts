@@ -603,7 +603,9 @@ export function startingPrice(key: ServiceKey): number {
 
 /** 체험(slug)에서 견적으로 넘어올 때 미리 담을 서비스 */
 /** 체험서비스 포트폴리오에서 포토부스 프로그램인 것 — 분류(pillar)가 운세 · 크리에이티브여도 포토부스 가격 · 견적 (2026-11-26 사용자) */
-const BOOTH_PROGRAM_SLUGS = new Set(['ai-fortune-robot', 'ai-face-reading', 'ai-traditional-painter']);
+const BOOTH_PROGRAM_SLUGS = new Set(['ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading', 'ai-traditional-painter']);
+/** 포토부스(영상판)로 견적하지만 AI 키오스크 체험 목록에도 남아 있는 프로그램 — 손금은 2026-12-09 포토부스 영상판이 나왔고 키오스크 기본판도 그대로 */
+export const ALSO_ON_KIOSK_SLUGS: ReadonlySet<string> = new Set(['ai-palm-reading']);
 
 export function serviceForExperience(slug: string, pillar: string | undefined): ServiceKey | null {
   if (slug === 'ai-scent-soulmate') return 'acscent';

@@ -41,6 +41,8 @@ export const PROGRAM_PREVIEWS: Record<string, PreviewSource> = {
   'ai-personal-color': { device: 'kiosk', src: at('ai-personal-color'), clip: clip('ai-personal-color'), program: '영상판 — 길잡이 컬러리스트 서하', video: true },
   'ai-caricature-artist': { device: 'kiosk', src: at('ai-caricature-artist'), clip: clip('ai-caricature-artist'), program: '영상판 — 길잡이 거리 화가 모루', video: true },
   'ai-sommelier': { device: 'kiosk', src: at('ai-sommelier'), clip: clip('ai-sommelier'), program: '영상판 — 길잡이 소믈리에 해나의 와이너리 여정', video: true },
+  // PALM! 은 2026-12-09 콘셉트(키오스크 · 온새) → 실제 포토부스 영상판(nh-palm &lab=video)으로. 키오스크 기본판(studio-palm)은 그대로라 키오스크 줄은 기본 화면
+  'ai-palm-reading': { device: 'booth', src: at('ai-palm-reading'), clip: clip('ai-palm-reading'), program: '영상판 — 길잡이 상의원 수방 나인 소담', video: true },
   // ── 영상판 콘셉트 화면 (제작 예정 — 포트폴리오 PDF 의 콘셉트 화면 첫 장, concept) ──
   'ai-idol-makeup-booth': { device: 'booth', src: at('ai-idol-makeup-booth'), program: '영상판 콘셉트 — 길잡이 메이크업 디렉터 수아', video: true, concept: true },
   'ai-future-family': { device: 'booth', src: at('ai-future-family'), program: '영상판 콘셉트 — 길잡이 가족 사진관 주인 다정', video: true, concept: true },
@@ -54,7 +56,6 @@ export const PROGRAM_PREVIEWS: Record<string, PreviewSource> = {
   'ai-wedding-booth': { device: 'booth', src: at('ai-wedding-booth'), program: '영상판 콘셉트 — 길잡이 웨딩 플래너 하늘', video: true, concept: true },
   'ai-future-career': { device: 'kiosk', src: at('ai-future-career'), program: '영상판 콘셉트 — 길잡이 진로 탐험가 나래', video: true, concept: true },
   'ai-celeb-lookalike': { device: 'kiosk', src: at('ai-celeb-lookalike'), program: '영상판 콘셉트 — 길잡이 포토 디렉터 레아', video: true, concept: true },
-  'ai-palm-reading': { device: 'kiosk', src: at('ai-palm-reading'), program: '영상판 콘셉트 — 길잡이 손 이야기꾼 온새', video: true, concept: true },
   'ai-skincare-analysis': { device: 'kiosk', src: at('ai-skincare-analysis'), program: '영상판 콘셉트 — 길잡이 스킨케어 연구원 이슬', video: true, concept: true },
   'ai-style-profiler': { device: 'kiosk', src: at('ai-style-profiler'), program: '영상판 콘셉트 — 길잡이 스타일리스트 제이', video: true, concept: true },
   'ai-couple-chemistry': { device: 'kiosk', src: at('ai-couple-chemistry'), program: '영상판 콘셉트 — 길잡이 커플 포토플래너 다온', video: true, concept: true },
@@ -104,6 +105,8 @@ export type VideoFlow = OnsiteFlow & {
   stepLabels?: ({ ko: string; en: string; subKo?: string; subEn?: string } | undefined)[];
   /** 손님이 받아 가는 접는 카드(가로) — 「손님이 받아 가는 것」에서 인화 사진 대신 크게 보여 준다 */
   card?: string;
+  /** 인화물이 한 장뿐일 때 「손님이 받아 가는 것」의 이름 · 설명 (기본은 「디자인 2종 중에서 고름」) */
+  printNote?: { ko: string; en: string; subKo: string; subEn: string };
 };
 export const SAJU_VIDEO_FLOW: VideoFlow = {
   device: 'booth',
@@ -198,6 +201,40 @@ export const CHEESE_VIDEO_FLOW: VideoFlow = {
   ],
 };
 
+/* PALM! 손금 영상판 — 상의원 수방 나인 소담 (포토부스).
+   https://www.acscent.co.kr/booth?mode=nh-palm&demo=1&camera=webcam&lab=video 를 끝까지 진행해 녹화 (2026-12-09).
+   카메라 앞 손은 AI 로 만든 시험용 손바닥 사진(acscent design-review/nh-palm-art/test-palms/palm-a). 인화물 · 휴대폰 화면은 같은 회차의 것.
+   장면 이동 · 손을 재는 구간은 1.5~3배, 풀이 三~八 쪽 넘김은 6배 빨리 감았다 */
+const P = '/images/services/flow/palm-video';
+export const PALM_VIDEO_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${P}/start.webp`,
+  result: `${P}/result.webp`,
+  video: '/videos/flow/palm-video.mp4',
+  fastForward: true,
+  fastNote: { ko: '장면 이동 · 손을 재는 구간과 풀이 중간 쪽은 빨리 감았습니다', en: 'scene changes, measuring and middle pages fast-forwarded' },
+  stepAt: [0, 4.8, 16.2, 19.5, 25, 46.1],
+  stepLabels: [
+    undefined,
+    { ko: '손바닥 펴고 촬영', en: 'Open palm, snap' },
+    undefined,
+    { ko: '손 재기 · 손금 긋기', en: 'Measuring the hand' },
+    { ko: '풀이 아홉 쪽', en: 'Nine-page reading' },
+    { ko: '손금 감정서 인화', en: 'Palm chart print', subKo: '휴대폰으로도 저장', subEn: 'also saved to phone' },
+  ],
+  prints: [`${P}/print.webp`],
+  printNote: { ko: '4×6 손금 감정서', en: '4×6 palm chart', subKo: '손만 오려 네 줄 손금을 그은 감정서를 그 자리에서 인화합니다', subEn: 'The hand cut out with its four lines drawn, printed on the spot' },
+  phone: `${P}/phone.webp`,
+  steps: [
+    { kind: 'start', src: `${P}/start.webp` },
+    { kind: 'camera', src: `${P}/camera.webp` },
+    { kind: 'confirm', src: `${P}/confirm.webp` },
+    { kind: 'loading', src: `${P}/loading.webp` },
+    { kind: 'result', src: `${P}/result.webp` },
+    { kind: 'receipt', src: `${P}/send.webp` },
+  ],
+};
+
 /** 체험 상세 「체험 순서」 — 영상판이 있는 체험은 카드 미리보기와 같은 영상판 녹화를 쓴다 */
 export const VIDEO_FLOWS: Record<string, VideoFlow> = {
   'ai-personal-color': COLOR_VIDEO_FLOW,
@@ -206,6 +243,7 @@ export const VIDEO_FLOWS: Record<string, VideoFlow> = {
   'ai-timecapsule-photo': LATER_VIDEO_FLOW,
   'ai-sommelier': SIP_VIDEO_FLOW,
   'ai-face-reading': FACE_VIDEO_FLOW,
+  'ai-palm-reading': PALM_VIDEO_FLOW,
 };
 
 /* 체험 카드에 마우스를 올리면 기기 화면이 1.5초마다 다음 단계로 넘어간다 (2026-11-23 사용자 지시).

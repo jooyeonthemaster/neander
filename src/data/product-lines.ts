@@ -4,6 +4,7 @@
    · 어느 기기에서 도는지는 실제 프로그램 화면(onsite-flows)과 live-demos.ts 를 따른다
    · 목록 · 순서는 체험서비스 포트폴리오 PDF(2026-11-26, output/experience-portfolio-2026-11-site)와 같다 —
      포토부스 13 · 키오스크 19. 2026-11-26 사용자가 뺀 프로그램(뮤직비디오 메이커 · 추억 무비 · 팬 포토카드)은 없고, 관상은 포토부스에만 있다
+   · 2026-12-09 손금(PALM!) 영상판이 나와 포토부스 줄에도 넣었다(관상 다음) — 키오스크 기본판도 그대로 있어 두 줄 모두에 있다
    ───────────────────────────────────────────────────────── */
 import { KIOSK_EXPERIENCES } from '@/lib/quote/kiosk-experiences';
 import { PHOTO_BOOTH_TEMPLATES } from '@/lib/quote/photo-booth-templates';
@@ -64,9 +65,9 @@ const boothNames = new Map<string, { ko: string; en: string }>([
   ...Object.entries(PROGRAM_PREVIEWS).filter(([, p]) => p.device === 'booth').flatMap(([slug]) => (kioskName(slug) ? [[slug, kioskName(slug)!] as [string, { ko: string; en: string }]] : [])),
 ]);
 
-/** 포트폴리오 B-01 ~ B-13 순서 */
+/** 포트폴리오 B-01 ~ B-13 순서 (+ 2026-12-09 손금 영상판) */
 const BOOTH_ORDER = [
-  'ai-timecapsule-photo', 'ai-fortune-robot', 'ai-face-reading', 'ai-idol-makeup-booth', 'ai-future-family', 'ai-fashion-timemachine', 'ai-hanbok-booth',
+  'ai-timecapsule-photo', 'ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading', 'ai-idol-makeup-booth', 'ai-future-family', 'ai-fashion-timemachine', 'ai-hanbok-booth',
   'ai-runway-photobooth', 'ai-graduation-booth', 'ai-history-travel', 'ai-brand-avatar', 'ai-traditional-painter', 'ai-wedding-booth',
 ];
 /** 포트폴리오 K-01 ~ K-19 순서 */

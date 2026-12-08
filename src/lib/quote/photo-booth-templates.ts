@@ -87,7 +87,7 @@ export const PHOTO_BOOTH_TEMPLATES = [
     appearance: 'wedding',
   },
   // 2026-11-26 사용자: AI 팬 포토카드 메이커는 프로그램에서 뺐다 (포트폴리오 · 사이트 전부)
-  // 사주 · 관상은 키오스크에서 포토부스로 옮겼다 (포트폴리오 B-02 · B-03, 영상판) — 그림이 없을 때 쓰는 모양은 전통(traditional)
+  // 사주 · 관상은 키오스크에서 포토부스로 옮겼다 (포트폴리오 B-02 · B-03, 영상판) · 손금은 2026-12-09 영상판이 나와 포토부스에도 넣었다 — 그림이 없을 때 쓰는 모양은 전통(traditional)
   {
     slug: 'ai-fortune-robot',
     name: { ko: 'AI 사주', en: 'AI Saju Reading' },
@@ -103,6 +103,15 @@ export const PHOTO_BOOTH_TEMPLATES = [
     description: {
       ko: '사진 한 장으로 도화서 화원이 얼굴을 읽어 관상을 풀어 주고, 4×6 사진으로 인화해요.',
       en: 'From one photo, a court painter reads your face and the reading prints as a 4×6 photo.',
+    },
+    appearance: 'traditional',
+  },
+  {
+    slug: 'ai-palm-reading',
+    name: { ko: 'AI 손금 로봇', en: 'AI Palm Reading Robot' },
+    description: {
+      ko: '손바닥을 펴고 한 컷 찍으면 수방 나인이 손과 손금을 재어 풀어 주고, 손금 감정서를 4×6으로 인화해요.',
+      en: 'Open your palm for one shot; a palace embroiderer measures your hand and lines and it prints as a 4×6 palm chart.',
     },
     appearance: 'traditional',
   },

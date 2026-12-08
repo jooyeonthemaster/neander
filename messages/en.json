@@ -744,18 +744,18 @@
       },
       "fest03": {
         "name": "AI Palm Reading Robot",
-        "oneLiner": "AI reads the destiny in your palm",
-        "description": "An experience where a camera photographs your palm and AI analyzes your palm lines to read fortunes",
-        "features": ["High-resolution palm photography", "AI palm line recognition (life, head, heart, fate lines)", "Individual line meaning interpretation", "Palm reading report card printing", "AR overlay palm line visualization"],
+        "oneLiner": "Open your palm and hear a New Year story measured from your own hand",
+        "description": "A palace embroiderer in hanbok greets guests on screen. Open your palm to the camera and the booth measures your hand shape and four main lines, reads them by classic Korean palmistry and Western chirology across nine pages, then prints a 4×6 palm chart. It is for fun and never judges lifespan, health or relationships",
+        "features": ["Video version with an on-screen host guiding each step", "Measures hand shape, thumb, index-to-ring ratio and little finger", "Reads the life, head, heart and fate lines", "4×6 palm chart print with the hand cut out and lines drawn · save to phone by QR", "Reading runs on the device — the hand photo is not sent to an outside AI"],
         "processSteps": [
-          { "title": "Palm Scan", "description": "Place palm on high-resolution camera" },
-          { "title": "AI Palm Line Recognition", "description": "AI recognizes life, head, heart, and fate lines" },
-          { "title": "Palm Report", "description": "Provide line-by-line meaning interpretation with AR visualization" }
+          { "title": "Palm photo", "description": "Hold your palm up beside your face; the on-screen hoop traces your hand and turns green when the lines are clear" },
+          { "title": "Measure and trace", "description": "Finger lengths, palm proportions and four lines are measured on the device and matched to set reading rules" },
+          { "title": "Reading and print", "description": "A nine-page reading from hand shape to summary, then a 4×6 palm chart print" }
         ],
         "highlights": [
-          { "value": "4 Lines", "label": "Major Palm Analysis" },
-          { "value": "AR", "label": "Line Visualization" },
-          { "value": "Instant", "label": "Report Print" }
+          { "value": "9 Pages", "label": "Palm reading" },
+          { "value": "4 Lines", "label": "Life · head · heart · fate" },
+          { "value": "4×6", "label": "Palm chart print" }
         ],
         "useCases": [
           { "title": "Festivals / Markets", "description": "Spark visitor curiosity with palm reading at festivals and flea markets" },

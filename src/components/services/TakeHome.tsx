@@ -11,6 +11,8 @@ export function TakeHome({ flow, lang }: { flow: OnsiteFlow | VideoFlow; lang: '
   const ko = lang === 'ko';
   const card = 'card' in flow ? flow.card : undefined;
   const hasPrints = !card && (flow.prints?.length ?? 0) > 0;
+  // 인화물이 한 장뿐인 영상판(PALM! 손금 감정서 등)은 그 이름 · 설명을 쓴다
+  const printNote = 'printNote' in flow ? flow.printNote : undefined;
   if (!card && !hasPrints && !flow.receipt && !flow.phone) return null;
 
   return (
@@ -30,12 +32,12 @@ export function TakeHome({ flow, lang }: { flow: OnsiteFlow | VideoFlow; lang: '
           <div className="flex items-end gap-4 lg:gap-6">
             {flow.prints!.map((src, i) => (
               <Tilt key={src} max={9} className={i === 1 ? 'w-[min(38vw,13rem)] -rotate-2 lg:mb-6' : 'w-[min(38vw,13rem)] rotate-2'}>
-                <Image src={src} alt={ko ? `4×6 인화 디자인 ${i + 1}` : `4×6 print design ${i + 1}`} width={416} height={624} className="os-paper" />
+                <Image src={src} alt={printNote ? printNote[lang] : ko ? `4×6 인화 디자인 ${i + 1}` : `4×6 print design ${i + 1}`} width={416} height={624} className="os-paper" />
               </Tilt>
             ))}
           </div>
-          <p className="mt-6 text-lg font-bold tracking-[-0.02em] text-paper">{ko ? '4×6 인화 사진' : '4×6 photo print'}</p>
-          <p className="mt-1 text-sm text-paper/55">{ko ? '디자인 2종 중에서 손님이 고릅니다' : 'Guests choose between two designs'}</p>
+          <p className="mt-6 text-lg font-bold tracking-[-0.02em] text-paper">{printNote ? printNote[lang] : ko ? '4×6 인화 사진' : '4×6 photo print'}</p>
+          <p className="mt-1 text-sm text-paper/55">{printNote ? (ko ? printNote.subKo : printNote.subEn) : ko ? '디자인 2종 중에서 손님이 고릅니다' : 'Guests choose between two designs'}</p>
         </Reveal>
       )}
       {flow.receipt && (
