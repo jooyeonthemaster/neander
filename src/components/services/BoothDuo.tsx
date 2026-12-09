@@ -8,12 +8,13 @@ import { BoothFrame, RobotFrame } from './DeviceFrame';
    AI 포토부스 상세 첫머리 「기기 2종」 — 흰색 포토부스와 AI 사주 로봇을 나란히 (2026-12-08 사용자)
    두 기기의 화면 너비가 같아 보이게 로봇을 부스의 1.39배로 그린다
    (부스 화면 = 부스 너비의 86.6%, 로봇 화면 구멍 = 로봇 그림 너비의 62.4%).
-   흰색 부스는 테마 첫 화면을 차례로 넘기고, 로봇은 기본 테마인 AI 사주 영상판을 튼다.
+   흰색 부스는 테마 첫 화면을 차례로 넘기고, 로봇은 로봇판 첫 화면(두 눈이 깜빡이며 둘러보는 얼굴)을 튼다 (2026-12-09).
    기기 아래 설명(카드)은 서버에서 만들어 넘긴다.
    ───────────────────────────────────────────────────────── */
 
 const CYCLE_MS = 3800;
-const ROBOT_PROGRAM = 'ai-fortune-robot';
+/** 로봇판(사주) 첫 화면 — 손님을 기다리며 두 눈이 둘러보는 11초 반복 */
+const ROBOT_FACE = { src: '/images/services/saju-robot/robot-face.webp', video: '/videos/preview/saju-robot-face.mp4' };
 
 export function BoothDuo({ programs, lang, boothCard, robotCard }: { programs: LineProgram[]; lang: 'ko' | 'en'; boothCard: ReactNode; robotCard: ReactNode }) {
   const ko = lang === 'ko';
@@ -23,8 +24,7 @@ export function BoothDuo({ programs, lang, boothCard, robotCard }: { programs: L
 
   const screen = (p: LineProgram) => ({ src: screensOf(p).start!, video: p.clip, alt: `${p.name[lang]} — ${ko ? '첫 화면' : 'start screen'}` });
   const boothScreens = programs.map(screen);
-  const saju = programs.find((p) => p.slug === ROBOT_PROGRAM);
-  const robotScreens = saju ? [screen(saju)] : boothScreens.slice(0, 1);
+  const robotScreens = [{ ...ROBOT_FACE, alt: ko ? 'AI 사주 로봇 얼굴 화면 — 손님을 기다리며 두 눈이 둘러본다' : 'The AI saju robot’s face screen — two eyes look around, waiting for a guest' }];
 
   useEffect(() => {
     const el = ref.current;

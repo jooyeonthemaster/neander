@@ -2,17 +2,17 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { BOOTH_PROGRAMS } from '@/data/product-lines';
-import { SAJU_VIDEO_FLOW } from '@/data/program-previews';
+import { ROBOT_FLOWS } from '@/data/program-previews';
 import { SAJU_ROBOT_CASE, SAJU_ROBOT_IMAGES, SAJU_ROBOT_PATH, SAJU_ROBOT_PROGRAM, sajuRobotCopy } from '@/data/saju-robot-page';
 import { priceFrom } from '@/data/site';
 import { SITE_URL } from '@/lib/constants';
 import { startingPrice } from '@/lib/quote/engine';
 import { localePath } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { Reveal, ScrollWords } from '@/components/fx';
+import { Reveal, ScrollWords, Tilt } from '@/components/fx';
 import { Faq } from '@/components/site/Faq';
 import { ArrowLink } from '@/components/site/ui';
-import { DeviceFlow } from './DeviceFlow';
+import { RobotFlows } from './RobotFlows';
 import { ProductPricing } from './ProductPricing';
 import { PortfolioBand } from './PortfolioDownload';
 import { SectionHead } from './detail/SectionHead';
@@ -134,10 +134,34 @@ export async function SajuRobotPage({ locale }: { locale: string }) {
       {/* ── HOW IT WORKS ───────────────────────────────── */}
       <section className="border-t border-paper/10 bg-ink">
         <div className="wrap pt-[clamp(4.5rem,10vw,9.5rem)]">
-          <SectionHead no={next()} label="HOW IT WORKS" en={[`${SAJU_VIDEO_FLOW.steps.length} STEPS.`]} ko={ko ? '체험 순서' : undefined} aside={copy.flowNote} />
+          <SectionHead no={next()} label="HOW IT WORKS" en={['THREE', 'ROBOT PROGRAMS.']} ko={ko ? '로봇판 3종 · 체험 순서' : undefined} aside={copy.flowNote} />
         </div>
-        <div className="wrap pb-[clamp(2rem,5vw,4rem)] max-lg:pt-10">
-          <DeviceFlow flow={SAJU_VIDEO_FLOW} lang={lang} frame="robot" />
+        <div className="wrap pb-[clamp(2rem,5vw,4rem)] pt-10 lg:pt-12">
+          <RobotFlows lang={lang} />
+        </div>
+      </section>
+
+      {/* ── TAKE HOME ──────────────────────────────────── */}
+      <section className="border-t border-paper/10 bg-ink">
+        <div className="wrap section-y">
+          <SectionHead no={next()} label="TAKE HOME" en={['PRINTED', 'ON THE SPOT.']} ko={ko ? '손님이 받아 가는 것' : undefined} aside={copy.takeHomeSub} />
+          <ul className="mt-12 grid items-end gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+            {ROBOT_FLOWS.map((r, i) => {
+              const land = r.key === 'saju';
+              const item = copy.prints[r.key];
+              return (
+                <li key={r.key} className={land ? 'sm:col-span-2 lg:col-span-1' : undefined}>
+                  <Reveal delay={i * 90}>
+                    <Tilt max={7} className={land ? 'w-[min(86vw,30rem)] -rotate-1' : `w-[min(40vw,14rem)] ${i === 1 ? 'rotate-1' : '-rotate-1'}`}>
+                      <Image src={r.flow.prints![0]} alt={item.alt} width={land ? 900 : 600} height={land ? 600 : 900} sizes={land ? '(min-width: 1024px) 480px, 86vw' : '(min-width: 1024px) 224px, 40vw'} className="os-paper" />
+                    </Tilt>
+                    <p className="mt-6 text-lg font-bold tracking-[-0.02em] text-paper"><span className="mr-2 font-display text-accent">{r.word}</span>{item.name}</p>
+                    <p className="mt-1 text-sm text-paper/55">{item.sub}</p>
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 

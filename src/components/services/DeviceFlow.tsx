@@ -17,8 +17,9 @@ import { BoothFrame, KioskFrame, PhoneFrame, RobotFrame } from './DeviceFrame';
 
 const AUTO_MS = 3600;
 
-/** frame='robot': 포토부스 프로그램을 AI 사주 로봇 모양 기기에 담아 보인다 (사주 로봇 페이지) */
-export function DeviceFlow({ flow, lang, texts, frame }: { flow: OnsiteFlow | VideoFlow; lang: 'ko' | 'en'; texts?: { title: string; description: string }[]; frame?: 'robot' }) {
+/** frame='robot': 포토부스 프로그램을 AI 사주 로봇 모양 기기에 담아 보인다 (사주 로봇 페이지)
+ *  sound: 소리가 든 영상(로봇판)의 소리 켜기 — 탭을 바꿔도 켠 상태를 이어 가도록 바깥에서 들고 있다 */
+export function DeviceFlow({ flow, lang, texts, frame, sound }: { flow: OnsiteFlow | VideoFlow; lang: 'ko' | 'en'; texts?: { title: string; description: string }[]; frame?: 'robot'; sound?: { on: boolean; toggle: () => void } }) {
   const steps = flow.steps;
   const n = steps.length;
   const video = 'video' in flow ? flow.video : undefined;
@@ -33,6 +34,16 @@ export function DeviceFlow({ flow, lang, texts, frame }: { flow: OnsiteFlow | Vi
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const useVideo = !!video && !!stepAt && !reduce;
+  const hasSound = useVideo && !!sound && 'sound' in flow && !!flow.sound;
+  const soundOn = hasSound && sound!.on;
+
+  // 소리: 손님이 단추를 눌렀을 때만 켠다 (영상은 처음엔 늘 무음 자동재생)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !soundOn;
+    if (soundOn && inView) void v.play().catch(() => {});
+  }, [soundOn, inView, video]);
 
   useEffect(() => {
     setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -151,10 +162,40 @@ export function DeviceFlow({ flow, lang, texts, frame }: { flow: OnsiteFlow | Vi
                 </div>
               )}
             </div>
+            {hasSound && (
+              <button
+                type="button"
+                onClick={sound!.toggle}
+                aria-pressed={soundOn}
+                className={cn('mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-[0.95rem] font-semibold transition-colors duration-300', soundOn ? 'border-accent bg-accent text-ink' : 'border-paper/30 text-paper hover:border-paper')}
+              >
+                <SoundIcon on={soundOn} />
+                {soundOn ? (lang === 'ko' ? '소리 끄기' : 'Sound off') : (lang === 'ko' ? '소리 켜고 듣기 — 로봇 목소리' : 'Play with sound — robot voice')}
+              </button>
+            )}
             <p className="mt-5 text-center text-xs text-paper/40 lg:hidden">{note}</p>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none" />
+      {on ? (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+        </>
+      ) : (
+        <>
+          <path d="m16 9 5 6" />
+          <path d="m21 9-5 6" />
+        </>
+      )}
+    </svg>
   );
 }

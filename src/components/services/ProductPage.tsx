@@ -143,9 +143,9 @@ export async function ProductPage({ kind, locale }: { kind: ProductPageKind; loc
                     label="AI SAJU ROBOT"
                     title={ko ? 'AI 사주 로봇' : 'AI saju robot'}
                     text={ko
-                      ? '한복을 입은 로봇이 얼굴 화면으로 사주를 풀어 줘요. 세워 두기만 해도 사진을 찍으러 사람이 모이는 포토존이 돼요. 1대뿐이라 날짜가 겹치면 흰색 부스로 안내해요.'
-                      : 'A robot in hanbok reads saju on its face screen, and draws a crowd just by standing there. There is one robot, so if dates clash we suggest the white booth.'}
-                    tags={ko ? [`AI 테마 ${programs.length}종`, '1대 운영', '4×6 인화 · QR 저장'] : [`${programs.length} AI themes`, 'One unit', '4×6 print · QR copy']}
+                      ? '한복을 입은 로봇이 두 눈과 목소리로 맞이해 사주 · 관상 · 손금을 풀어 줘요. 세워 두기만 해도 사진을 찍으러 사람이 모이는 포토존이 돼요. 1대뿐이라 날짜가 겹치면 흰색 부스로 안내해요.'
+                      : 'A robot in hanbok greets guests with two eyes and a voice, and reads their saju, face or palm. It draws a crowd just by standing there. There is one robot, so if dates clash we suggest the white booth.'}
+                    tags={ko ? ['로봇판 사주 · 관상 · 손금', `AI 테마 ${programs.length}종`, '1대 운영', '4×6 인화 · QR 저장'] : ['Robot saju, face, palm', `${programs.length} AI themes`, 'One unit', '4×6 print · QR copy']}
                     link={{ href: SAJU_ROBOT_PATH, label: ko ? 'AI 사주 로봇 보기' : 'SEE THE ROBOT', area: 'booth_duo_robot' }}
                   />
                 )}

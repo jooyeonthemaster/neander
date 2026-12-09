@@ -43,7 +43,7 @@ export async function GET() {
 ${byService('acscent').join('\n')}
 - AI 포토부스: 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터 — 무인 운영 ${man(PHOTO_BOOTH.firstBooth)}, 운영 인력 1명 포함 ${man(PHOTO_BOOTH.firstBooth + COMMON.staffPerDay)} (AI 스타일 ${PHOTO_BOOTH.includedStyles}종·즉석 인화 ${PHOTO_BOOTH.printsPerRoll}장·운송·설치 포함, 최대 ${PHOTO_BOOTH.maxBooths}대, 상시 운영 대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)}). 키오스크·포토부스는 운영일이 길면 하루 단위보다 저렴한 상시 운영(월 단위) 요금으로 계산합니다.
 ${byService('photoBooth').join('\n')}
-  - [AI 사주 로봇](${SITE_URL}/services/ai-saju-robot): 한복을 입은 로봇 모양 포토부스 1대. 생년월일과 사진으로 사주를 풀어 4×6 사주 카드로 인화합니다. 가격은 AI 포토부스와 같고, 다른 포토부스 테마도 올릴 수 있습니다.
+  - [AI 사주 로봇](${SITE_URL}/services/ai-saju-robot): 한복을 입은 로봇 모양 포토부스 1대. 로봇판 3종(사주 · 관상 · 손금)은 화면 속 두 눈과 목소리로 단계마다 안내하고, 결과를 4×6(사주 카드 · 관상 감정서 · 손금 감정서)으로 인화합니다. 가격은 AI 포토부스와 같고, 다른 포토부스 테마도 올릴 수 있습니다.
 - AI 체험 키오스크: 1대 1일 ${man(KIOSK.firstKiosk)}부터 (영수증형 즉석 프린터 내장, 추가 1대 ${man(KIOSK.extraKiosk)}, 상시 운영 대당 월 ${man(KIOSK.monthlyPerKiosk)}).
 ${byService('rental').join('\n')}
 - 인터랙티브 미디어아트: ${man(MEDIA_ART.production.standard + MEDIA_ART.operationFirstDay)}부터 (제작 ${man(MEDIA_ART.production.standard)} + 1일 운영 ${man(MEDIA_ART.operationFirstDay)}).

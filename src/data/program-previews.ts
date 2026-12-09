@@ -107,6 +107,8 @@ export type VideoFlow = OnsiteFlow & {
   card?: string;
   /** 인화물이 한 장뿐일 때 「손님이 받아 가는 것」의 이름 · 설명 (기본은 「디자인 2종 중에서 고름」) */
   printNote?: { ko: string; en: string; subKo: string; subEn: string };
+  /** 영상에 소리(로봇 목소리 · 배경음악)가 들어 있다 — 「소리 켜기」 단추를 보인다 */
+  sound?: boolean;
 };
 export const SAJU_VIDEO_FLOW: VideoFlow = {
   device: 'booth',
@@ -267,6 +269,102 @@ export const PALM_VIDEO_FLOW: VideoFlow = {
     { kind: 'receipt', src: `${P}/send.webp` },
   ],
 };
+
+/* 로봇판 3종 — AI 사주 로봇 얼굴 화면 전용 (acscent 2026-12-09 새로 만든 판).
+   두 눈 얼굴이 목소리로 단계마다 말을 건네고, 결과는 펼친 책으로 넘겨 본 뒤 4×6 인화 · QR.
+   https://www.acscent.co.kr/booth?mode=nh-saju-robot|nh-face-robot|nh-palm-robot&demo=1&camera=webcam (2026-12-09 녹화)
+   영상에는 녹화 때 나온 로봇 목소리와 배경음악(앱과 같이 말할 때 작아짐)을 그 시각에 맞춰 넣었다.
+   AI 생성 대기만 3.5배, 관상 · 손금 책 가운데 쪽은 1.6배로 넘겼다. 화면 속 인물은 AI 로 만든 예시 인물 */
+const RS = '/images/services/flow/saju-robot';
+export const SAJU_ROBOT_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${RS}/start.webp`,
+  result: `${RS}/result.webp`,
+  video: '/videos/flow/saju-robot.mp4',
+  sound: true,
+  fastForward: true,
+  stepAt: [0, 5.8, 15.1, 31.6, 40.1, 54.9],
+  stepLabels: [
+    { ko: '로봇이 맞이하기', en: 'The robot says hello' },
+    { ko: '생년월일 굴림판', en: 'Birth date dials' },
+    { ko: '띠 알아보기 · 촬영', en: 'Zodiac sign, then photo' },
+    { ko: '별자리로 사주 세우기', en: 'Reading the stars' },
+    { ko: '사주 책 넘겨 보기', en: 'Flip through the reading' },
+    { ko: '사주 카드 인화', en: 'Saju card print', subKo: 'QR로 휴대폰에도', subEn: 'also by QR' },
+  ],
+  prints: [`${RS}/print.webp`],
+  phone: `${RS}/phone.webp`,
+  steps: [
+    { kind: 'start', src: `${RS}/start.webp` },
+    { kind: 'input', src: `${RS}/birth.webp` },
+    { kind: 'camera', src: `${RS}/camera.webp` },
+    { kind: 'loading', src: `${RS}/loading.webp` },
+    { kind: 'result', src: `${RS}/result.webp` },
+    { kind: 'receipt', src: `${RS}/save.webp` },
+  ],
+};
+const RF = '/images/services/flow/face-robot';
+export const FACE_ROBOT_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${RF}/start.webp`,
+  result: `${RF}/result.webp`,
+  video: '/videos/flow/face-robot.mp4',
+  sound: true,
+  fastForward: true,
+  fastNote: { ko: 'AI 생성 대기와 풀이 가운데 쪽은 빨리 감았습니다', en: 'AI wait and middle pages fast-forwarded' },
+  stepAt: [0, 8.2, 21.6, 41.7, 49.2, 66.2],
+  stepLabels: [
+    { ko: '로봇이 맞이하기', en: 'The robot says hello' },
+    { ko: '얼굴 촬영', en: 'Face photo' },
+    { ko: '궁 · 나이 · 기색 고르기', en: 'Palace, age, mood' },
+    { ko: '얼굴 재기 · 초상 그리기', en: 'Measuring, portrait' },
+    { ko: '관상 책 여섯 장', en: 'Six-page reading' },
+    { ko: '관상 감정서 인화', en: 'Reading chart print', subKo: 'QR로 휴대폰에도', subEn: 'also by QR' },
+  ],
+  prints: [`${RF}/print.webp`],
+  phone: `${RF}/phone.webp`,
+  steps: [
+    { kind: 'start', src: `${RF}/start.webp` },
+    { kind: 'camera', src: `${RF}/camera.webp` },
+    { kind: 'input', src: `${RF}/topic.webp` },
+    { kind: 'loading', src: `${RF}/loading.webp` },
+    { kind: 'result', src: `${RF}/result.webp` },
+    { kind: 'receipt', src: `${RF}/save.webp` },
+  ],
+};
+const RP = '/images/services/flow/palm-robot';
+export const PALM_ROBOT_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${RP}/start.webp`,
+  result: `${RP}/result.webp`,
+  video: '/videos/flow/palm-robot.mp4',
+  sound: true,
+  fastForward: true,
+  fastNote: { ko: 'AI 생성 대기와 풀이 가운데 쪽은 빨리 감았습니다', en: 'AI wait and middle pages fast-forwarded' },
+  stepAt: [0, 5.9, 21.1, 28.7, 46],
+  stepLabels: [
+    { ko: '로봇이 맞이하기', en: 'The robot says hello' },
+    { ko: '손바닥 펴고 촬영', en: 'Open palm photo' },
+    { ko: '손 재기 · 손금 수놓기', en: 'Measuring the palm' },
+    { ko: '손금 책 여섯 장', en: 'Six-page reading' },
+    { ko: '손금 감정서 인화', en: 'Palm chart print', subKo: 'QR로 휴대폰에도', subEn: 'also by QR' },
+  ],
+  prints: [`${RP}/print.webp`],
+  phone: `${RP}/phone.webp`,
+  steps: [
+    { kind: 'start', src: `${RP}/start.webp` },
+    { kind: 'camera', src: `${RP}/camera.webp` },
+    { kind: 'loading', src: `${RP}/loading.webp` },
+    { kind: 'result', src: `${RP}/result.webp` },
+    { kind: 'receipt', src: `${RP}/save.webp` },
+  ],
+};
+/** 사주 로봇 페이지 「체험 순서」 — 로봇판 3종 (slug 는 같은 체험의 포토부스 상품) */
+export const ROBOT_FLOWS = [
+  { key: 'saju', slug: 'ai-fortune-robot', word: 'SAJU!', ko: '사주', en: 'Saju', flow: SAJU_ROBOT_FLOW },
+  { key: 'face', slug: 'ai-face-reading', word: 'FACE!', ko: '관상', en: 'Face reading', flow: FACE_ROBOT_FLOW },
+  { key: 'palm', slug: 'ai-palm-reading', word: 'PALM!', ko: '손금', en: 'Palm reading', flow: PALM_ROBOT_FLOW },
+] as const;
 
 /** 체험 상세 「체험 순서」 — 영상판이 있는 체험은 카드 미리보기와 같은 영상판 녹화를 쓴다 */
 export const VIDEO_FLOWS: Record<string, VideoFlow> = {
