@@ -4,7 +4,7 @@ import { Title } from '@/components/site/Title';
 import { COMPANY_PROFILE, PORTFOLIO_FULL } from '@/data/portfolio-downloads';
 
 /* 자료 받기 — /portfolio 맨 아래 칸(#download). 예전 /brochure 화면을 옮겨 왔다 (2026-11-26 사용자 「흩어져 있어서 헷갈려」).
-   회사소개서(16쪽)와 체험서비스 포트폴리오 전체본(80쪽) — 둘 다 이름 · 이메일을 받고 내려 준다(/api/brochure).
+   회사소개서(17쪽)와 체험서비스 포트폴리오 전체본(87쪽) — 둘 다 이름 · 이메일을 받고 내려 준다(/api/brochure).
    서비스별 낱권(AI 조향 · 포토부스 · 키오스크)은 서비스 화면에서 바로 받는다 — src/data/portfolio-downloads.ts
    주소에 ?doc=profile 이 있으면 회사소개서를 고른 채로 연다 (BrochureForm). */
 

@@ -6,20 +6,20 @@ export type PortfolioDoc = 'perfume' | 'photoBooth' | 'kiosk';
 
 export const PORTFOLIO_FULL = {
   url: '/downloads/neander-experience-portfolio-2026.pdf',
-  pages: 80,
-  mb: 14.3,
+  pages: 87,
+  mb: 15.6,
 } as const;
 
 /** 회사소개서 — 포트폴리오에서 쪽을 골라 같은 빌드로 만든다(?doc=profile, 2026-11-26). 주소는 예전 회사소개서와 같다 */
 export const COMPANY_PROFILE = {
   url: '/downloads/neander-company-profile.pdf',
-  pages: 16,
-  mb: 5.4,
+  pages: 17,
+  mb: 5.8,
 } as const;
 
 export const PORTFOLIO_PARTS: Record<PortfolioDoc, { url: string; pages: number; mb: number; ko: string; en: string }> = {
   perfume: { url: '/downloads/neander-portfolio-ai-perfumer.pdf', pages: 6, mb: 1.9, ko: 'AI 조향 소개서', en: 'AI Perfumer deck' },
-  photoBooth: { url: '/downloads/neander-portfolio-ai-photo-booth.pdf', pages: 18, mb: 4.5, ko: 'AI 포토부스 소개서', en: 'AI Photo Booth deck' },
+  photoBooth: { url: '/downloads/neander-portfolio-ai-photo-booth.pdf', pages: 25, mb: 6, ko: 'AI 포토부스 소개서', en: 'AI Photo Booth deck' },
   kiosk: { url: '/downloads/neander-portfolio-ai-kiosk.pdf', pages: 24, mb: 5, ko: 'AI 키오스크 소개서', en: 'AI Kiosk deck' },
 };
 
