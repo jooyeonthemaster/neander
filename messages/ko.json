@@ -3197,7 +3197,7 @@
       "namePlaceholder": "이름을 입력해주세요",
       "email": "이메일",
       "emailPlaceholder": "example@company.com",
-      "phone": "연락처",
+      "phone": "연락처 (선택)",
       "phonePlaceholder": "010-0000-0000",
       "company": "회사명 (선택)",
       "companyPlaceholder": "회사명을 입력해주세요",

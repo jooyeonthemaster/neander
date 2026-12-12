@@ -395,29 +395,32 @@ export const LANDINGS: Insight[] = [
 
   /* ── AI 사주·관상·손금 체험 대여 ───────────────────────────
      2026-11-26 사주 · 관상이 포토부스 프로그램으로 옮겨져(포트폴리오 B-02 · B-03) 기기별로 나눠 안내한다.
-     주소(ai-fortune-kiosk-rental)는 검색 유입 때문에 그대로 둔다. */
+     주소(ai-fortune-kiosk-rental)는 검색 유입 때문에 그대로 둔다.
+     2026-12-12: 손금도 포토부스 영상판(PALM!, 4×6 손금 감정서)이 대표판이 됐다(539d047). 키오스크 손금은 기본판으로 남아
+     프리셋(사주 포토부스 + 손금 키오스크)은 그대로 두고, 「손금 = 키오스크」로만 읽히는 문구를 고쳤다. 사주 로봇 페이지 링크 추가.
+     네 카드 그림은 한 벌로 맞춘 연출 이미지라 손금 카드는 키오스크 그림 그대로다. */
   {
     slug: 'ai-fortune-kiosk-rental',
     kind: 'landing',
     cover: coverOf(PIC.fortune),
     date: '2026-11-11',
-    keywords: ['사주 키오스크 대여', 'AI 사주 포토부스', 'AI 사주 키오스크', 'AI 관상 체험 부스', 'AI 손금', '운세 키오스크 렌탈', '행사 사주 이벤트', '축제 사주 부스'],
+    keywords: ['사주 키오스크 대여', 'AI 사주 포토부스', 'AI 사주 키오스크', 'AI 관상 체험 부스', 'AI 손금', 'AI 손금 포토부스', 'AI 사주 로봇', '운세 키오스크 렌탈', '행사 사주 이벤트', '축제 사주 부스'],
     ko: {
       title: 'AI 사주·관상·손금 체험 대여 — 포토부스·키오스크',
-      description: `AI 사주·관상은 AI 포토부스로 촬영해 풀이를 담은 사진을 인화하고(1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터), AI 손금은 키오스크로 영수증형 결과지를 출력합니다(1대 1일 ${man(KIOSK.firstKiosk)}부터). VAT 별도, 운반·설치 포함, 전국 출장.`,
+      description: `AI 사주·관상·손금은 AI 포토부스로 촬영해 풀이를 담은 4×6 사진·감정서를 인화합니다(1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터). AI 커플 케미와 손금 기본판은 키오스크로 영수증형 결과지를 출력합니다(1대 1일 ${man(KIOSK.firstKiosk)}부터). VAT 별도, 운반·설치 포함, 전국 출장.`,
       blocks: [
-        { type: 'p', text: '운세 체험은 기기에 따라 두 가지로 운영합니다. AI 사주·관상은 AI 포토부스에서 풀이를 담은 사진을 인화하고, AI 손금·커플 케미는 AI 키오스크에서 영수증형 결과지를 출력합니다. 축제, 송년회, 기업 행사, 대학 축제에서 가볍게 줄을 세우는 체험입니다.' },
+        { type: 'p', text: '운세 체험은 기기에 따라 두 가지로 운영합니다. AI 사주·관상·손금은 AI 포토부스에서 풀이를 담은 사진과 감정서를 인화하고, AI 커플 케미와 손금 기본판은 AI 키오스크에서 영수증형 결과지를 출력합니다. 사주·관상·손금을 로봇이 직접 풀어 주는 AI 사주 로봇도 있습니다. 축제, 송년회, 기업 행사, 대학 축제에서 가볍게 줄을 세우는 체험입니다.' },
         { type: 'stats', items: [
-          { value: `${man(PHOTO_BOOTH.firstBooth)}~`, label: '사주·관상 포토부스 1대 1일' },
-          { value: `${man(KIOSK.firstKiosk)}~`, label: '손금·커플 키오스크 1대 1일' },
-          { value: '4×6 인화', label: '사주·관상 결과물 · QR 저장' },
+          { value: `${man(PHOTO_BOOTH.firstBooth)}~`, label: '사주·관상·손금 포토부스 1대 1일' },
+          { value: `${man(KIOSK.firstKiosk)}~`, label: '커플 케미·손금 키오스크 1대 1일' },
+          { value: '4×6 인화', label: '사주·관상·손금 결과물 · 휴대폰 저장' },
           { value: '전국 출장', label: '운반·설치 포함 · 제주·도서 제외' },
         ] },
         { type: 'h2', text: '네 가지 운세 체험' },
         { type: 'programs', items: [
           { href: '/services/ai-fortune-robot', name: 'AI 사주', device: 'AI 포토부스', text: '생년월일을 넣고 사진을 찍으면 AI가 사주 풀이와 초상을 만듭니다.', takeHome: '풀이를 담은 4×6 사진 · QR', image: PIC.sajuBooth.ko },
           { href: '/services/ai-face-reading', name: 'AI 관상', device: 'AI 포토부스', text: '얼굴을 찍으면 AI가 재미있는 관상 풀이를 만듭니다.', takeHome: '풀이를 담은 4×6 사진 · QR', image: PIC.faceBooth.ko },
-          { href: '/services/ai-palm-reading', name: 'AI 손금', device: 'AI 키오스크', text: '손바닥을 카메라에 비추면 손금을 읽어 줍니다.', takeHome: '영수증형 결과지 · QR', image: PIC.palmKiosk.ko },
+          { href: '/services/ai-palm-reading', name: 'AI 손금', device: 'AI 포토부스 · 키오스크', text: '손바닥을 펴고 찍으면 손 모양과 네 줄 손금을 재어 풀이합니다.', takeHome: '포토부스 4×6 손금 감정서 · 키오스크 영수증형 결과지', image: PIC.palmKiosk.ko },
           { href: '/services/ai-couple-chemistry', name: 'AI 커플 케미', device: 'AI 키오스크', text: '두 사람이 함께 서면 궁합을 풀어 줍니다.', takeHome: '영수증형 결과지 · QR', image: PIC.coupleKiosk.ko },
         ] },
         { type: 'h2', text: 'AI 사주 포토부스는 이렇게 진행돼요' },
@@ -431,13 +434,14 @@ export const LANDINGS: Insight[] = [
         { type: 'gallery', images: [PIC.swBooth.ko, PIC.swPrint.ko, PIC.swLine.ko, PIC.swPhone.ko, PIC.swScreen.ko, PIC.swNight.ko] },
         { type: 'h2', text: '대여 가격 (VAT 별도, 서울 기준)' },
         { type: 'prices', items: [
-          { name: 'AI 포토부스 — 사주·관상', price: man(PHOTO_BOOTH.firstBooth), unit: '1대 · 1일', includes: [`AI 스타일 ${PHOTO_BOOTH.includedStyles}종`, `4×6 인화 ${PHOTO_BOOTH.printsPerRoll}장`, 'QR 저장', '운반·설치', `추가 1대 ${man(PHOTO_BOOTH.extraBooth)}`, `추가 1일 ${man(PHOTO_BOOTH.extraDayPerBooth)}`, `최대 ${PHOTO_BOOTH.maxBooths}대`] },
-          { name: 'AI 키오스크 — 손금·커플 케미', price: man(KIOSK.firstKiosk), unit: '1대 · 1일', includes: ['체험 1종', '카메라', '영수증형 프린터 내장', '운반·설치', `추가 1대 ${man(KIOSK.extraKiosk)}`, `추가 1일 ${man(KIOSK.extraDayPerKiosk)}`, `최대 ${KIOSK.maxKiosks}대`] },
+          { name: 'AI 포토부스 — 사주·관상·손금', price: man(PHOTO_BOOTH.firstBooth), unit: '1대 · 1일', includes: [`AI 스타일 ${PHOTO_BOOTH.includedStyles}종`, `4×6 인화 ${PHOTO_BOOTH.printsPerRoll}장`, 'QR 저장', '운반·설치', `추가 1대 ${man(PHOTO_BOOTH.extraBooth)}`, `추가 1일 ${man(PHOTO_BOOTH.extraDayPerBooth)}`, `최대 ${PHOTO_BOOTH.maxBooths}대`] },
+          { name: 'AI 키오스크 — 커플 케미·손금 기본판', price: man(KIOSK.firstKiosk), unit: '1대 · 1일', includes: ['체험 1종', '카메라', '영수증형 프린터 내장', '운반·설치', `추가 1대 ${man(KIOSK.extraKiosk)}`, `추가 1일 ${man(KIOSK.extraDayPerKiosk)}`, `최대 ${KIOSK.maxKiosks}대`] },
         ], example: { title: '예: 서울 1일 행사', text: `AI 사주 포토부스 1대 + AI 손금 키오스크 1대 = ${man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk)}. 현장 운영 인력 1명(${man(COMMON.staffPerDay)})을 더하면 ${man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk + COMMON.staffPerDay)}입니다(VAT 별도).` } },
         { type: 'p', text: `로고·색·문구를 행사에 맞추는 브랜드 맞춤과 지역별 운송비는 기기마다 다릅니다. 아래 가격 안내에서 확인해 주세요. ${NO_ISLANDS_KO}` },
         { type: 'links', items: [
           { text: 'AI 포토부스 가격·조건 보기', href: '/services/ai-photo-booth#pricing' },
           { text: 'AI 키오스크 가격·조건 보기', href: '/services/ai-kiosk#pricing' },
+          { text: 'AI 사주 로봇 — 로봇이 사주·관상·손금을 풀어 주는 부스', href: '/services/ai-saju-robot' },
         ] },
         { type: 'h2', text: '운영 사례' },
         { type: 'links', items: [
@@ -445,8 +449,8 @@ export const LANDINGS: Insight[] = [
           { text: '평택 AI 페스타 2026 (평택아트센터) — 방문객이 직접 조작하는 AI 체험 4종', href: '/portfolio/pyeongtaek-ai-festa-2026' },
         ] },
         { type: 'faq', items: [
-          { q: 'AI 사주 체험 대여 비용은 얼마인가요?', a: `AI 사주·관상은 AI 포토부스로 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터, AI 손금·커플 케미는 AI 키오스크로 1대 1일 ${man(KIOSK.firstKiosk)}부터입니다(VAT 별도, 운반·설치 포함). 운영 인력은 1인 1일 ${man(COMMON.staffPerDay)}로 따로 받습니다.` },
-          { q: '결과는 어떻게 받나요?', a: '사주·관상은 풀이를 담은 4×6 사진으로 인화하고 QR로 휴대폰에도 보내 드립니다. 손금·커플 케미는 키오스크에 내장된 영수증형 프린터로 결과지를 출력합니다. 인화·출력 비용은 기본 가격에 포함돼 있습니다.' },
+          { q: 'AI 사주 체험 대여 비용은 얼마인가요?', a: `AI 사주·관상·손금은 AI 포토부스로 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터, AI 커플 케미와 손금 기본판은 AI 키오스크로 1대 1일 ${man(KIOSK.firstKiosk)}부터입니다(VAT 별도, 운반·설치 포함). 운영 인력은 1인 1일 ${man(COMMON.staffPerDay)}로 따로 받습니다.` },
+          { q: '결과는 어떻게 받나요?', a: '사주·관상·손금 포토부스는 풀이를 담은 4×6 사진(손금은 손금 감정서)으로 인화하고 휴대폰에도 보내 드립니다. 키오스크(커플 케미 · 손금 기본판)는 내장된 영수증형 프린터로 결과지를 출력합니다. 인화·출력 비용은 기본 가격에 포함돼 있습니다.' },
           { q: '여러 대를 놓을 수 있나요?', a: `한 행사에 포토부스는 최대 ${PHOTO_BOOTH.maxBooths}대, 키오스크는 최대 ${KIOSK.maxKiosks}대까지 운영합니다. 사주 포토부스 옆에 손금 키오스크를 두는 식으로 섞어 놓을 수 있습니다.` },
           { q: '매장에 계속 둘 수 있나요?', a: `네, 상시 운영은 키오스크 대당 월 ${man(KIOSK.monthlyPerKiosk)}, 포토부스 대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)}(인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함)입니다. 온라인 견적에서 운영일을 길게 넣으면 하루 단위보다 저렴할 때 상시 운영 요금으로 자동 계산됩니다.` },
           { q: '설치 장소에 무엇이 필요한가요?', a: POWER_KO },
@@ -457,20 +461,20 @@ export const LANDINGS: Insight[] = [
     },
     en: {
       title: 'AI Fortune-Telling Rental (Saju, Face Reading, Palm Reading) for Events in Korea',
-      description: `AI saju and face reading run on an AI photo booth that prints the reading as a 4×6 photo (from ${krw(PHOTO_BOOTH.firstBooth)} per booth per day); AI palm reading runs on a kiosk that prints a receipt-style result (from ${krw(KIOSK.firstKiosk)} per kiosk per day). Excl. VAT, delivery and setup included.`,
+      description: `AI saju, face reading and palm reading run on an AI photo booth that prints the reading as a 4×6 photo or certificate (from ${krw(PHOTO_BOOTH.firstBooth)} per booth per day); couple chemistry and a basic palm reading run on a kiosk that prints a receipt-style result (from ${krw(KIOSK.firstKiosk)} per kiosk per day). Excl. VAT, delivery and setup included.`,
       blocks: [
-        { type: 'p', text: 'Fortune experiences run on two devices. AI saju (Korean four-pillars fortune reading from a birth date) and AI face reading run on the AI photo booth and print the reading as a photo; AI palm reading and couple chemistry run on the AI kiosk and print a receipt-style result.' },
+        { type: 'p', text: 'Fortune experiences run on two devices. AI saju (Korean four-pillars fortune reading from a birth date), AI face reading and AI palm reading run on the AI photo booth and print the reading as a photo or certificate; couple chemistry and a basic palm reading run on the AI kiosk and print a receipt-style result. There is also an AI saju robot that reads saju, faces and palms in person.' },
         { type: 'stats', items: [
-          { value: `${krw(PHOTO_BOOTH.firstBooth)}+`, label: 'Saju / face reading booth, per day' },
-          { value: `${krw(KIOSK.firstKiosk)}+`, label: 'Palm / couple kiosk, per day' },
-          { value: '4×6 print', label: 'Saju and face reading result, plus QR' },
+          { value: `${krw(PHOTO_BOOTH.firstBooth)}+`, label: 'Saju / face / palm booth, per day' },
+          { value: `${krw(KIOSK.firstKiosk)}+`, label: 'Couple / palm kiosk, per day' },
+          { value: '4×6 print', label: 'Saju, face and palm result, plus phone copy' },
           { value: 'Nationwide', label: 'Delivery and setup included (no islands)' },
         ] },
         { type: 'h2', text: 'Four fortune experiences' },
         { type: 'programs', items: [
           { href: '/services/ai-fortune-robot', name: 'AI Saju', device: 'AI photo booth', text: 'Enter a birth date and take a photo; AI writes the reading and a portrait.', takeHome: '4×6 print with the reading · QR', image: PIC.sajuBooth.en },
           { href: '/services/ai-face-reading', name: 'AI Face Reading', device: 'AI photo booth', text: 'A photo of your face becomes a playful reading.', takeHome: '4×6 print with the reading · QR', image: PIC.faceBooth.en },
-          { href: '/services/ai-palm-reading', name: 'AI Palm Reading', device: 'AI kiosk', text: 'Show your palm to the camera to read your palm lines.', takeHome: 'Receipt-style printout · QR', image: PIC.palmKiosk.en },
+          { href: '/services/ai-palm-reading', name: 'AI Palm Reading', device: 'AI photo booth · kiosk', text: 'Open your palm to the camera; AI measures the hand and reads the four main lines.', takeHome: 'Booth: 4×6 palm certificate · Kiosk: receipt-style printout', image: PIC.palmKiosk.en },
           { href: '/services/ai-couple-chemistry', name: 'AI Couple Chemistry', device: 'AI kiosk', text: 'Two people stand together for a compatibility reading.', takeHome: 'Receipt-style printout · QR', image: PIC.coupleKiosk.en },
         ] },
         { type: 'h2', text: 'How the AI saju booth works' },
@@ -484,13 +488,14 @@ export const LANDINGS: Insight[] = [
         { type: 'gallery', images: [PIC.swBooth.en, PIC.swPrint.en, PIC.swLine.en, PIC.swPhone.en, PIC.swScreen.en, PIC.swNight.en] },
         { type: 'h2', text: 'Rental prices (excl. VAT, Seoul)' },
         { type: 'prices', items: [
-          { name: 'AI photo booth — saju, face reading', price: krw(PHOTO_BOOTH.firstBooth), unit: 'per booth per day', includes: [`${PHOTO_BOOTH.includedStyles} AI styles`, `${PHOTO_BOOTH.printsPerRoll} 4×6 prints`, 'QR download', 'Delivery and setup', `Extra booth ${krw(PHOTO_BOOTH.extraBooth)}`, `Extra day ${krw(PHOTO_BOOTH.extraDayPerBooth)}`] },
-          { name: 'AI kiosk — palm reading, couple chemistry', price: krw(KIOSK.firstKiosk), unit: 'per kiosk per day', includes: ['One experience', 'Camera', 'Built-in receipt printer', 'Delivery and setup', `Extra kiosk ${krw(KIOSK.extraKiosk)}`, `Extra day ${krw(KIOSK.extraDayPerKiosk)}`] },
+          { name: 'AI photo booth — saju, face, palm reading', price: krw(PHOTO_BOOTH.firstBooth), unit: 'per booth per day', includes: [`${PHOTO_BOOTH.includedStyles} AI styles`, `${PHOTO_BOOTH.printsPerRoll} 4×6 prints`, 'QR download', 'Delivery and setup', `Extra booth ${krw(PHOTO_BOOTH.extraBooth)}`, `Extra day ${krw(PHOTO_BOOTH.extraDayPerBooth)}`] },
+          { name: 'AI kiosk — couple chemistry, basic palm reading', price: krw(KIOSK.firstKiosk), unit: 'per kiosk per day', includes: ['One experience', 'Camera', 'Built-in receipt printer', 'Delivery and setup', `Extra kiosk ${krw(KIOSK.extraKiosk)}`, `Extra day ${krw(KIOSK.extraDayPerKiosk)}`] },
         ], example: { title: 'Example: one day in Seoul', text: `One AI saju booth + one AI palm kiosk = ${krw(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk)}; with one on-site staff member (${krw(COMMON.staffPerDay)}), ${krw(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk + COMMON.staffPerDay)} (excl. VAT).` } },
         { type: 'p', text: `Branding options and regional delivery fees differ by device. ${NO_ISLANDS_EN} ${POWER_EN}` },
         { type: 'links', items: [
           { text: 'AI photo booth pricing', href: '/services/ai-photo-booth#pricing' },
           { text: 'AI kiosk pricing', href: '/services/ai-kiosk#pricing' },
+          { text: 'AI saju robot — a robot that reads saju, faces and palms', href: '/services/ai-saju-robot' },
         ] },
         { type: 'cta', text: 'Get an instant estimate', href: '/quote?preset=fortune-booth' },
       ],

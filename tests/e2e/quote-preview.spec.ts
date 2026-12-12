@@ -238,11 +238,12 @@ test('the final stage validates the estimate form and submits only to mocked est
   await expect(final.locator('form')).toHaveCount(1);
   await expect(page.getByTestId('quote-summary-action')).toHaveCount(0);
 
-  // 가견적서: 이메일 · 동의(필수), 이름 · 회사 · 전화(선택)만 묻고, 버튼은 하나
+  // 가견적서: 이메일 · 동의(필수), 이름 · 회사 · 전화(선택)만 묻고, 버튼은 가견적서 받기 · 담당자에게 상담 요청 둘 (2026-12-12)
   const estimate = await openEstimateForm(page);
   await expect(estimate.locator('#q-name, #q-email, #q-company, #q-phone, input[name="consent"]')).toHaveCount(5);
   await expect(estimate.locator('#q-note, #q-referral, input[name="format"]')).toHaveCount(0);
-  await expect(estimate.locator('button[type="submit"]')).toHaveCount(1);
+  await expect(estimate.locator('button[type="submit"]')).toHaveCount(2);
+  await expect(estimate.getByTestId('quote-estimate-request')).toHaveText(c.requestInline);
   await estimate.locator('button[type="submit"][value="pdf"]').click();
   await expect(estimate.getByRole('alert')).toHaveText(c.required);
   await expect(page.locator('#q-email')).toBeFocused();
@@ -270,6 +271,35 @@ test('the final stage validates the estimate form and submits only to mocked est
   await expect.poll(() => blockedWrites.length).toBeGreaterThan(0);
   const draft = JSON.stringify(await savedPreview(page));
   for (const secret of ['quote-e2e@example.com', '견적 담당자']) expect(draft).not.toContain(secret);
+});
+
+test('the estimate form can send a consultation request in place, without the request modal', async ({ page }) => {
+  // 2026-12-12: 12-08 방문자가 본문에 연락처를 다 적고 「상담 요청」 타일을 눌렀다가, 다시 열린 팝업에서 떠났다 — 본문에서 바로 보낸다
+  const c = QUOTE_COPY.ko;
+  const { estimates, blockedWrites } = await mockQuoteSubmission(page);
+  await begin(page);
+  await openPreviewOptions(page, 'acscent');
+  await nextPreviewStep(page);
+  await expect(section(page, 3)).toBeVisible();
+  const estimate = await openEstimateForm(page);
+  const request = estimate.getByTestId('quote-estimate-request');
+  // 같은 검사: 이메일 · 동의가 없으면 첫 빈 칸으로 간다
+  await request.click();
+  await expect(estimate.getByRole('alert')).toHaveText(c.required);
+  await expect(page.locator('#q-email')).toBeFocused();
+  await expect(page.getByTestId('quote-request-modal')).toHaveCount(0);
+  await page.locator('#q-email').fill('inline-e2e@example.com');
+  await page.locator('#q-phone').fill('010-0000-0000');
+  await page.locator('input[name="consent"]').check();
+  await request.click();
+  // 팝업 없이 같은 요청(견적번호 → 문의 저장)으로 간다
+  await expect(page.getByTestId('quote-request-modal')).toHaveCount(0);
+  await expect.poll(() => estimates.map(entry => entry.mode)).toEqual(['token']);
+  expect(estimates[0].body).toMatchObject({ lang: 'ko', recipient: { name: RECIPIENT_FALLBACK.ko, email: 'inline-e2e@example.com', phone: '010-0000-0000' } });
+  // 문의 저장(Firestore)은 막혀 있으므로 접수되지 않고, 저장 시간(15초)이 지나면 오류를 알린다
+  await expect(estimate.getByRole('alert')).toHaveText(c.error, { timeout: 25_000 });
+  expect(blockedWrites.length).toBeGreaterThan(0);
+  await expect(page.getByText(c.requestDone)).toHaveCount(0);
 });
 
 test('the report tile asks for contact details and a format before downloading', async ({ page }) => {

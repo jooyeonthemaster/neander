@@ -1810,7 +1810,7 @@
       "namePlaceholder": "Enter your name",
       "email": "Email",
       "emailPlaceholder": "example@company.com",
-      "phone": "Phone",
+      "phone": "Phone (Optional)",
       "phonePlaceholder": "+82 10-0000-0000",
       "company": "Company (Optional)",
       "companyPlaceholder": "Enter your company name",

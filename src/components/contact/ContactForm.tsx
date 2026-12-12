@@ -23,7 +23,9 @@ const contactSchema = z.object({
   company: z.string().optional(),
   subject: z.string().min(1, 'required'),
   referral: z.string().optional(),
-  message: z.string().trim().min(10, 'minLength').max(MAX_LENGTH.message, 'maxLength'),
+  // 2026-12-12: 10자 이상 → 비어 있지만 않으면 된다. 문의 페이지 25명 중 4명만 보냈고 30초 넘게 머물고 안 보낸 사람이 8명.
+  //   (Firestore 규칙에는 최소 길이가 없다 — 짧은 「전화 주세요」도 받는다)
+  message: z.string().trim().min(1, 'required').max(MAX_LENGTH.message, 'maxLength'),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -58,7 +60,8 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
       email: '',
       phone: '',
       company: '',
-      subject: developmentInquiry ? 'development' : '',
+      // 2026-12-12: 문의 유형을 먼저 「일반 문의」로 골라 둔다 — 열어서 고르지 않아도 보낼 수 있게 (바꿀 수 있다)
+      subject: developmentInquiry ? 'development' : 'general',
       referral: '',
       message: '',
     },
@@ -72,7 +75,7 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
     try {
       const max = field in MAX_LENGTH ? MAX_LENGTH[field as keyof typeof MAX_LENGTH] : 0;
       return tValidation(err.message as 'required' | 'email' | 'minLength' | 'maxLength', {
-        min: 10,
+        min: 1,
         max,
       });
     } catch {

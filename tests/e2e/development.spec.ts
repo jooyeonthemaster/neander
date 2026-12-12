@@ -149,7 +149,8 @@ test('development consultation carries an editable subject and resets when chang
   await expect(page).toHaveURL(/\/contact$/);
   await expect(page.locator('#contact-service')).toBeVisible();
   await expect(page.getByRole('tablist')).toBeVisible();
-  await expect(subjectValue).toHaveValue('');
+  // 2026-12-12: 일반 문의 화면은 유형을 「일반 문의」로 미리 고른다
+  await expect(subjectValue).toHaveValue('general');
   await page.goBack();
   await expect(page).toHaveURL(/\/contact\?type=development$/);
   await expect(subjectValue).toHaveValue('development');

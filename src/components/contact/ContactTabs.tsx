@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { QUOTE_HREF, getServiceContactHref } from '@/lib/constants';
+import { CONTACT, QUOTE_HREF, getServiceContactHref } from '@/lib/constants';
 import { experiences } from '@/data/experiences';
 import { Select } from '@/components/ui';
 import { ContactForm } from './ContactForm';
@@ -132,6 +132,13 @@ export function ContactTabs({ initialTab, initialService, developmentInquiry = f
               <h3 id={developmentInquiry ? 'development-inquiry-title' : undefined} className="mb-6 text-xl font-bold text-slate-900">
                 {developmentInquiry ? t('form.subjectOptions.development') : t('subtitle')}
               </h3>
+              {/* 2026-12-12: 휴대폰에서는 전화 · 이메일(ContactInfo)이 폼 아래로 밀려 있다 — 폼 위에 한 줄로 바로 연락을 둔다 (PC는 오른쪽에 그대로) */}
+              <p className="-mt-3 mb-6 text-sm text-slate-500 lg:hidden" data-testid="contact-quick-reach">
+                {locale === 'en' ? 'Or reach us directly: ' : '바로 연락: '}
+                <a href={`tel:${CONTACT.mobileInternational}`} className="font-semibold text-slate-800 underline underline-offset-2">{locale === 'en' ? CONTACT.mobileInternational : CONTACT.mobile}</a>
+                {' · '}
+                <a href={`mailto:${CONTACT.email}`} className="font-semibold text-slate-800 underline underline-offset-2">{CONTACT.email}</a>
+              </p>
               <ContactForm
                 onRequestQuote={developmentInquiry ? undefined : () => select('quote')}
                 serviceSlug={developmentInquiry ? undefined : serviceSlug}

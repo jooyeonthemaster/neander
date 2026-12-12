@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { ArrowDown, ArrowLeft, ArrowRight, Check as CheckIcon, ChevronDown, ChevronRight, FileDown, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Check as CheckIcon, ChevronDown, ChevronRight, FileDown, MessageSquare, Plus, Trash2, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { isValidEmail } from '@/lib/email';
@@ -130,6 +130,8 @@ function OptionsPopover({ itemKey, top, caretLeft, reducedMotion, onClose, onHei
 const PRODUCT_BY_KEY = Object.fromEntries(PRODUCTS.map((p) => [p.key, p])) as Record<ServiceKey, (typeof PRODUCTS)[number]>;
 const softEase = [0.22, 1, 0.36, 1] as const;
 const primaryButton = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-teal-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400';
+// 마지막 단계 본문의 「담당자에게 상담 요청」 — 가견적서 버튼 옆, 같은 크기의 테두리 버튼
+const secondaryButton = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white px-6 text-sm font-semibold text-teal-800 ring-1 ring-teal-600 transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:ring-slate-200';
 
 function AnimatedAmount({ value, lang, className, testId }: { value: number; lang: Lang; className?: string; testId?: string }) {
   const reducedMotion = useReducedMotion();
@@ -614,7 +616,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
   const stepHeadings = ['', conditionsPage === 1 ? c.step2b : c.step2, c.step3, c.step4];
   // 1단계의 「정해지지 않았다면 괜찮아요」 같은 안내는 뺀다 (2026-11-21 사용자)
-  const stepHints = ['', '', renderExperienceEditor ? (lang === 'ko' ? '체험을 담고 옵션을 바꾸며 우리 행사의 모습을 미리 살펴보세요.' : 'Choose experiences and explore how your event could look as you adjust the options.') : c.step3Hint, lang === 'ko' ? '이메일만 적으면 가견적서 PDF를 바로 내려받아요. 이름·회사·연락처는 적고 싶을 때만요.' : 'Enter your email to download the estimate PDF right away. Name, company and phone are optional.'];
+  const stepHints = ['', '', renderExperienceEditor ? (lang === 'ko' ? '체험을 담고 옵션을 바꾸며 우리 행사의 모습을 미리 살펴보세요.' : 'Choose experiences and explore how your event could look as you adjust the options.') : c.step3Hint, lang === 'ko' ? '이메일만 적으면 가견적서 PDF를 바로 받거나, 이 구성으로 담당자에게 상담을 요청할 수 있어요. 이름·회사·연락처는 적고 싶을 때만요.' : 'Enter your email to download the estimate PDF or ask our team about this setup. Name, company and phone are optional.'];
   const scrollToTop = () => revealTop();
   const moveForward = () => {
     if (step === 1 && conditionsPage === 0) {
@@ -707,11 +709,21 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
           {missing.consent && <p id={id('consent-error')} data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
         </div>
         {status === 'error' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600" role="alert">{message}</p>}
-        <button type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full')}>
-          {mode === 'request' ? (status === 'request' ? c.requestBusy : c.request)
-            : mode === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
-            : (status === 'pdf' ? c.pdfBusy : <><FileDown className="size-4" aria-hidden="true" />{c.pdf}</>)}
-        </button>
+        <div className={cn(mode === 'pdf' && !inModal && !consultFor && 'grid gap-2 sm:grid-cols-2')}>
+          <button type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full')}>
+            {mode === 'request' ? (status === 'request' ? c.requestBusy : c.request)
+              : mode === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
+              : (status === 'pdf' ? c.pdfBusy : <><FileDown className="size-4" aria-hidden="true" />{c.pdf}</>)}
+          </button>
+          {/* 2026-12-12: 본문에서 바로 상담 요청 — 연락처를 다 적고도 「상담 요청」 타일이 팝업을 한 번 더 열어
+              그대로 떠난 사례(12-08, 마지막 단계 6명 중 4명 안 보냄). 같은 칸 · 같은 검사로 그 자리에서 접수한다.
+              요청사항 · 알게 된 경로를 적고 싶은 사람은 아래 「다른 방법」 타일의 팝업을 쓴다. */}
+          {mode === 'pdf' && !inModal && !consultFor && (
+            <button type="submit" value="request" data-testid="quote-estimate-request" disabled={busy} className={cn(secondaryButton, 'w-full')}>
+              {status === 'request' ? c.requestBusy : <><MessageSquare className="size-4" aria-hidden="true" />{c.requestInline}</>}
+            </button>
+          )}
+        </div>
       </form>
     );
   };

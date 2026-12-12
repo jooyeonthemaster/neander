@@ -76,10 +76,12 @@ test('contact subject dropdown preserves required validation and selected values
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await page.screenshot({ path: `output/site-controls/2026-09-27/${isMobile ? 'mobile' : 'desktop'}-contact-dropdown.png` });
   await page.keyboard.press('Escape');
-  // Required fields remain empty, and the network guard prevents any external inquiry write.
+  // 2026-12-12: 문의 유형은 「일반 문의」로 미리 골라져 있다 — 빈 폼을 보내도 유형은 오류가 아니고, 이름 · 이메일 · 내용만 막힌다.
+  // The network guard prevents any external inquiry write.
+  await expect(subject).toContainText('일반 문의');
   await panel.locator('button[type="submit"]').click();
-  await expect(subject).toHaveAttribute('aria-invalid', 'true');
-  await expect(subject).toHaveAccessibleDescription('필수 입력 항목입니다');
+  await expect(subject).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(panel.locator('textarea[name="message"]')).toHaveAttribute('aria-invalid', 'true');
   await subject.click();
   await page.getByRole('option', { name: '제휴 / 협업 문의', exact: true }).click();
   await expect(subject).toContainText('제휴 / 협업 문의');

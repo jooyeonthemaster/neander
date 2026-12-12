@@ -11,7 +11,8 @@ import { BADGE, PageThumb } from './FinalThumbs';
    온라인 견적 마지막 단계 (2026-12-01 바꿈)
      왼쪽: 지금 고른 견적으로 그린 가견적서 첫 장 (적는 이름·회사가 바로 반영된다)
      오른쪽: 가견적서 받기 입력 칸 — 팝업 없이 본문에 (QuoteStudio 가 children 으로 넘긴다)
-     아래: 보고서 받기 · 상담 요청 — 누르면 지금처럼 팝업(RequestModal)
+     오른쪽 입력 칸 아래: 가견적서 PDF 받기 · 담당자에게 상담 요청 (2026-12-12 — 상담 요청을 팝업 없이 바로)
+     아래: 보고서 받기 · 요청사항 적어 상담 요청 — 누르면 팝업(RequestModal)
    왜: 2026-11-23 부터 썸네일 3개를 누르면 팝업이 열리게 했더니, 11-27~12-01 마지막 단계 도달 3번 · 받기 0건.
        유일하게 연 팝업은 2초 만에 닫혔다. 개편 전(입력 칸이 처음부터 보이던 때)은 2주에 9번 도달 · 4건 받음.
        (docs/behavior-baseline-2026-11-27.md 8절 · 로컬 문서)
@@ -36,7 +37,8 @@ export function QuoteFinalTiles({ input, lang, open, onOpen, recipient, children
 
   const secondary = [
     ...(ko ? [{ form: 'report' as const, icon: FileText, title: '보고서 받기', sub: '내부 결재용 · PDF · 한글 파일', testId: 'quote-final-report' }] : []),
-    { form: 'request' as const, icon: MessageSquare, title: ko ? '상담 요청' : 'Request a quote', sub: ko ? '담당자가 이 구성으로 연락드려요' : 'Our team gets back to you with this setup', testId: 'quote-final-request' },
+    // 2026-12-12: 바로 보내는 상담 요청은 위 입력 칸 옆 버튼으로 옮겼다 — 이 타일은 요청사항 · 전화 상담을 원하는 사람용 팝업
+    { form: 'request' as const, icon: MessageSquare, title: ko ? '요청사항 적어 상담 요청' : 'Request a quote with notes', sub: ko ? '행사 내용을 더 적거나 전화로 상담해요' : 'Add details about your event, or call us', testId: 'quote-final-request' },
   ];
 
   return (
