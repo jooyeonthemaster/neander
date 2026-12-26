@@ -1290,20 +1290,20 @@
       "title": "Experiences we've made",
       "more": "See more projects",
       "items": {
-        "jimff": {
-          "title": "Jecheon International Music & Film Festival",
-          "role": "Turning film tastes into scent · 2026",
-          "alt": "Perfume ingredient shelves and a blue backdrop at the AI perfume booth of the JIMFF OST Fair"
+        "jimfflex": {
+          "title": "JIMFFLEX",
+          "role": "AI photo booth for the Jecheon music film festival · 2026",
+          "alt": "The JIMFFLEX booth with a vintage-style camera and a live countdown screen"
         },
-        "seoulWriters": {
-          "title": "Seoul International Writers' Festival",
-          "role": "An exhibition linking books and scent · 2025",
-          "alt": "Book tables and colorful text panels in the AI book perfume exhibition at the Seoul International Writers' Festival"
+        "nhStars": {
+          "title": "NH Investment & Securities THE STARS 100",
+          "role": "AI sommelier and AI face-reading booths · 2026",
+          "alt": "An AI sommelier kiosk beside a table of wines"
         },
-        "acscentId": {
-          "title": "AC'SCENT ID",
-          "role": "A space to find your own scent · 2025",
-          "alt": "Silver hand sculptures holding glass scent flasks at the AC'SCENT ID store"
+        "housingFesta": {
+          "title": "Korea Housing Welfare FESTA",
+          "role": "AI perfumer, fortune and photo booth zone · 2026",
+          "alt": "Kiosk and perfume ingredient racks in the AI zone at Korea Housing Welfare FESTA"
         }
       }
     },
@@ -1423,7 +1423,10 @@
             "Selected for Deep Tech Value-Up Program",
             "AI perfume class for Korea Tourism Organization",
             "Official scent MD for N.Flying 〈into REM〉 concert",
-            "Audience program at the 22nd JIMFF OST Fair"
+            "Audience program at the 22nd JIMFF OST Fair",
+            "AI sommelier and face-reading booths at NH Investment & Securities THE STARS 100",
+            "AI experience zone at 2026 Korea Housing Welfare FESTA",
+            "\"JIMFFLEX\" winter promotional booth for JIMFF"
           ]
         }
       }

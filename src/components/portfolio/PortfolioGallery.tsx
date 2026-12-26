@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { galleryRows } from '@/lib/gallery-rows';
 import type { PortfolioImageMetadata } from '@/types/admin';
 
 interface PortfolioGalleryProps {
   images: string[];
   metadata?: Record<string, PortfolioImageMetadata>;
+  /** Known width/height ratios. Photos missing here are measured once they load. */
+  ratios?: Record<string, number>;
   title: string;
   locale: string;
   heading: string;
@@ -17,8 +20,9 @@ const KIND_LABELS = {
   en: { photo: 'Photo', artwork: 'Artwork', screenshot: 'Screenshot', render: 'Rendering' },
 };
 
-export function PortfolioGallery({ images, metadata, title, locale, heading }: PortfolioGalleryProps) {
+export function PortfolioGallery({ images, metadata, ratios, title, locale, heading }: PortfolioGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const headingId = useId();
@@ -26,6 +30,15 @@ export function PortfolioGallery({ images, metadata, title, locale, heading }: P
   const isKo = locale === 'ko';
   const isOpen = activeIndex !== null;
   const activeImage = activeIndex === null ? null : images[activeIndex];
+
+  const ratioOf = (src: string) => ratios?.[src] ?? measured[src] ?? 4 / 3;
+  const rows = galleryRows(images.map(ratioOf));
+
+  function measure(src: string, img: HTMLImageElement | null) {
+    if (!img?.complete || !img.naturalWidth || ratios?.[src] || measured[src]) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setMeasured((current) => current[src] ? current : { ...current, [src]: ratio });
+  }
 
   function captionFor(src: string, index: number) {
     const item = metadata?.[src];
@@ -70,22 +83,28 @@ export function PortfolioGallery({ images, metadata, title, locale, heading }: P
         <p className="text-xs text-paper/40">{isKo ? '사진을 누르면 크게 볼 수 있습니다.' : 'Select an image to enlarge it.'}</p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
-        {images.map((src, index) => (
-          <figure key={`${src}-${index}`} className="overflow-hidden border border-paper/10 bg-ink-2">
+      {/* Photos in one row share a height; widths follow each photo's own ratio, so nothing is cropped. */}
+      <div className="flex flex-col gap-5">
+        {rows.map((row) => (
+        <div key={row.start} className="flex flex-col gap-5 md:w-[var(--row)] md:flex-row" style={{ '--row': `${Math.min(100, (row.sum / 2) * 100)}%` } as CSSProperties}>
+        {images.slice(row.start, row.end).map((src, offset) => {
+          const index = row.start + offset;
+          return (
+          <figure key={`${src}-${index}`} className="min-w-0 overflow-hidden bg-ink-2 ring-1 ring-paper/10 md:[flex:var(--ratio)_1_0%]" style={{ '--ratio': ratioOf(src) } as CSSProperties}>
             <button
               type="button"
               data-cursor="ZOOM"
               className="group relative block w-full cursor-zoom-in overflow-hidden bg-ink-2 focus-visible:outline-2 focus-visible:-outline-offset-2"
               aria-label={isKo ? `${captionFor(src, index)} 확대 보기` : `Enlarge ${captionFor(src, index)}`}
               aria-haspopup="dialog"
+              style={{ aspectRatio: ratioOf(src) }}
               onClick={(event) => {
                 triggerRef.current = event.currentTarget;
                 setActiveIndex(index);
               }}
             >
               {/* Keep the original aspect ratio, including portrait and artwork images. */}
-              <img src={src} alt={captionFor(src, index)} className="block h-auto w-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
+              <img ref={(img) => measure(src, img)} onLoad={(event) => measure(src, event.currentTarget)} src={src} alt={captionFor(src, index)} className="block h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" loading="lazy" decoding="async" />
               <span className="absolute bottom-3 right-3 rounded-full bg-ink/70 p-2 text-paper transition-colors group-hover:bg-accent group-hover:text-accent-ink lg:hidden" aria-hidden="true">
                 <ZoomIn className="h-4 w-4" />
               </span>
@@ -95,6 +114,9 @@ export function PortfolioGallery({ images, metadata, title, locale, heading }: P
               <span className="min-w-0 flex-1">{captionFor(src, index)}</span>
             </figcaption>
           </figure>
+          );
+        })}
+        </div>
         ))}
       </div>
 

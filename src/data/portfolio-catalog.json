@@ -1,5 +1,628 @@
 [
   {
+    "id": "jemulpo-popup-campus-personal-color-2026",
+    "tags": [
+      "University Event",
+      "Pop-up",
+      "AI Personal Color"
+    ],
+    "services": [
+      "photoBooth",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "인천 상상플랫폼",
+    "is_featured": false,
+    "title_ko": "2026 제물포 팝업 캠퍼스 — AI 퍼스널 컬러 포토부스",
+    "title_en": "2026 Jemulpo Pop-up Campus — AI Personal Color Photo Booth",
+    "description_ko": "대학 연합 행사 「2026 제물포 팝업 캠퍼스」에 재능대학교의 무인 AI 포토부스를 마련했습니다. 퍼스널 컬러, 피부 분석, 아이돌 메이크업 중 하나를 골라 체험합니다.",
+    "description_en": "We set up an unattended AI photo booth for JEI University at the 2026 Jemulpo Pop-up Campus, a joint university event. Visitors choose personal color, skin analysis or idol makeup.",
+    "slug": "jemulpo-popup-campus-personal-color-2026",
+    "category": "offline",
+    "tags_ko": [
+      "대학 행사",
+      "팝업",
+      "AI 퍼스널컬러"
+    ],
+    "tags_en": [
+      "University Event",
+      "Pop-up",
+      "AI Personal Color"
+    ],
+    "client": "재능대학교",
+    "period": "2026.12.25–12.27",
+    "period_ko": "2026.12.25–12.27",
+    "period_en": "December 25–27, 2026",
+    "client_ko": "재능대학교",
+    "client_en": "JEI University",
+    "location_ko": "인천 상상플랫폼",
+    "location_en": "Sangsang Platform, Incheon",
+    "result_ko": "AI 퍼스널 컬러 포토부스 무인 운영",
+    "result_en": "Unattended AI personal color photo booth",
+    "images": [
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-05.webp",
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-03.webp",
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-04.webp",
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-06.webp",
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-07.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-05.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-05.webp": {
+        "caption_ko": "「재능대학교 AI 뷰티 포토부스」 배너와 체험을 기다리는 관람객",
+        "caption_en": "The JEI University AI Beauty Photo Booth banner and visitors waiting for their turn",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-03.webp": {
+        "caption_ko": "포토부스를 체험하는 관람객",
+        "caption_en": "Visitors using the photo booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-04.webp": {
+        "caption_ko": "포토부스 앞의 어린이 관람객",
+        "caption_en": "A young visitor at the photo booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-06.webp": {
+        "caption_ko": "「2026 제물포 팝업 캠퍼스」 전시 벽",
+        "caption_en": "The 2026 Jemulpo Pop-up Campus exhibition wall",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jemulpo-popup-campus-personal-color-2026-07.webp": {
+        "caption_ko": "상상플랫폼 로비의 행사 안내",
+        "caption_en": "Event signage in the Sangsang Platform lobby",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 1,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "jimff-winter-jimfflex-booth-2026",
+    "tags": [
+      "Film Festival",
+      "Winter Festival",
+      "AI Photo Booth"
+    ],
+    "services": [
+      "photoBooth",
+      "spatialDesign",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "제천 문화의거리",
+    "is_featured": true,
+    "title_ko": "제천 겨울왕국 페스티벌 — JIMFF 홍보부스 「JIMFFLEX」",
+    "title_en": "Jecheon Winter Festival — JIMFF Promotional Booth \"JIMFFLEX\"",
+    "description_ko": "제천 겨울왕국 페스티벌에서 제천국제음악영화제 홍보부스 「JIMFFLEX」를 운영하고 있습니다. 레드카펫 위에서 사진을 찍으면 AI가 시상식 의상을 입혀 네 컷으로 인화해 줍니다.",
+    "description_en": "We are running JIMFFLEX, the Jecheon International Music & Film Festival's booth at the Jecheon winter festival. Guests pose on the red carpet, and AI dresses them for an awards night in a printed four-cut.",
+    "slug": "jimff-winter-jimfflex-booth-2026",
+    "category": "offline",
+    "tags_ko": [
+      "영화제",
+      "겨울축제",
+      "AI 포토부스"
+    ],
+    "tags_en": [
+      "Film Festival",
+      "Winter Festival",
+      "AI Photo Booth"
+    ],
+    "client": "제천국제음악영화제",
+    "period": "2026.12.23–2027.01.30",
+    "period_ko": "2026.12.23–2027.01.30",
+    "period_en": "December 23, 2026 – January 30, 2027",
+    "client_ko": "제천국제음악영화제",
+    "client_en": "Jecheon International Music & Film Festival",
+    "location_ko": "제천 문화의거리",
+    "location_en": "Culture Street, Jecheon",
+    "result_ko": "영화관·시상식 콘셉트 홍보부스 · AI 네 컷 · AI 사주·관상 카드",
+    "result_en": "Cinema and awards-night booth · AI four-cut photos · AI saju and face-reading cards",
+    "images": [
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-10.webp",
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-08.webp",
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-11.webp",
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-12.webp",
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-13.webp",
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-02.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-10.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-10.webp": {
+        "caption_ko": "빈티지 카메라 모양 촬영기와 촬영 카운트다운 화면",
+        "caption_en": "The vintage-style booth camera beside the live countdown screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-08.webp": {
+        "caption_ko": "「JIMFFLEX AWARDS」 네 컷 결과물",
+        "caption_en": "\"JIMFFLEX AWARDS\" four-cut photo strip",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-11.webp": {
+        "caption_ko": "「23관」 배너와 레드카펫이 놓인 부스 입구",
+        "caption_en": "Booth entrance with the \"Screen 23\" banner and red carpet",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-12.webp": {
+        "caption_ko": "촬영 인원을 고르는 터치 화면",
+        "caption_en": "Touchscreen for choosing how many people to photograph",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-13.webp": {
+        "caption_ko": "무대 쪽에서 본 촬영기와 관람객",
+        "caption_en": "The booth camera and visitors, seen from the stage",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-02.webp": {
+        "caption_ko": "레드카펫 포토존과 대기 줄",
+        "caption_en": "Red-carpet photo zone and queue",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 2,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "funground-byeollae-photobooth-2026",
+    "tags": [
+      "Youth Space",
+      "AI Photo Booth",
+      "AI Personal Color"
+    ],
+    "services": [
+      "custom"
+    ],
+    "year": 2026,
+    "location": "남양주 별내역 파라곤스퀘어 지하 1층",
+    "is_featured": false,
+    "title_ko": "펀그라운드 별내 — AI 포토부스",
+    "title_en": "Funground Byeollae — AI Photo Booth",
+    "description_ko": "청소년 공간 펀그라운드 별내에서 상설로 쓰는 AI 포토부스입니다. 퍼스널 컬러, 미래 직업, 포춘, 네 컷 사진 같은 체험을 한 기기에서 골라 즐깁니다.",
+    "description_en": "A permanent AI photo booth at Funground Byeollae, a youth space. One unit offers personal color, future careers, fortune, four-cut photos and more.",
+    "slug": "funground-byeollae-photobooth-2026",
+    "category": "offline",
+    "tags_ko": [
+      "청소년 공간",
+      "AI 포토부스",
+      "AI 퍼스널컬러"
+    ],
+    "tags_en": [
+      "Youth Space",
+      "AI Photo Booth",
+      "AI Personal Color"
+    ],
+    "client": "펀그라운드 별내",
+    "period": "2026.12.20–12.21",
+    "period_ko": "2026.12.20–12.21",
+    "period_en": "December 20–21, 2026",
+    "client_ko": "펀그라운드 별내",
+    "client_en": "Funground Byeollae",
+    "location_ko": "남양주 별내역 파라곤스퀘어 지하 1층",
+    "location_en": "B1, Paragon Square, Byeollae Station, Namyangju",
+    "result_ko": "펀그라운드 디자인을 입힌 상설 AI 포토부스",
+    "result_en": "A permanent AI photo booth in Funground's own design",
+    "images": [
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-05.webp",
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-02.webp",
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-03.webp",
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-06.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/funground-byeollae-photobooth-2026-05.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-05.webp": {
+        "caption_ko": "AI 포토부스 정면과 체험 고르기 화면",
+        "caption_en": "Front of the AI photo booth with the experience menu",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-02.webp": {
+        "caption_ko": "「COLOR!」 시작 화면",
+        "caption_en": "The COLOR! start screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-03.webp": {
+        "caption_ko": "공간에 놓인 포토부스와 소품 진열대",
+        "caption_en": "The photo booth in the space, beside the prop racks",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/funground-byeollae-photobooth-2026-06.webp": {
+        "caption_ko": "펀그라운드 로고를 넣은 포토부스 옆면",
+        "caption_en": "Side panel of the booth with the Funground logo",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 3,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "gwanggyo-1999-ai-personal-color-2026",
+    "tags": [
+      "Public Event",
+      "AI Personal Color",
+      "Photo Booth"
+    ],
+    "services": [
+      "photoBooth",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "수원 광교 GH 경기주택도시공사 2층 대강당 로비",
+    "is_featured": false,
+    "title_ko": "19.99 — AI 퍼스널컬러 진단 포토부스",
+    "title_en": "19.99 — AI Personal Color Photo Booths",
+    "description_ko": "「19.99 — 스무살까지 0.01, 가능성은 무한대」 행사에서 AI 퍼스널컬러 포토부스 2대를 운영했습니다. 사진을 찍으면 AI가 어울리는 색을 진단하고 결과 카드를 인화해 줍니다.",
+    "description_en": "We ran two AI personal color photo booths at 19.99, an event with the slogan \"0.01 to twenty, infinite possibilities.\" AI finds each guest's colors from a photo and prints a result card.",
+    "slug": "gwanggyo-1999-ai-personal-color-2026",
+    "category": "offline",
+    "tags_ko": [
+      "공공 행사",
+      "AI 퍼스널컬러",
+      "포토부스"
+    ],
+    "tags_en": [
+      "Public Event",
+      "AI Personal Color",
+      "Photo Booth"
+    ],
+    "client": "에이프로",
+    "period": "2026.12.18",
+    "period_ko": "2026.12.18",
+    "period_en": "December 18, 2026",
+    "client_ko": "에이프로",
+    "client_en": "",
+    "location_ko": "수원 광교 GH 경기주택도시공사 2층 대강당 로비",
+    "location_en": "Main Auditorium Lobby, GH (Gyeonggi Housing & Urban Development Corp.), Gwanggyo, Suwon",
+    "result_ko": "AI 퍼스널컬러 포토부스 2대 운영 · 결과 카드 인화와 QR 저장",
+    "result_en": "Two AI personal color booths with printed cards and QR download",
+    "images": [
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-01.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-02.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-03.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-04.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-05.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-06.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-07.webp",
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-08.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-01.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-01.webp": {
+        "caption_ko": "AI 퍼스널컬러 진단 포토부스 2대 운영 현장",
+        "caption_en": "Two AI personal color booths in operation",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-02.webp": {
+        "caption_ko": "「19.99 AI 퍼스널컬러 진단」 배너와 포토부스",
+        "caption_en": "The \"19.99 AI Personal Color\" banner and booths",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-03.webp": {
+        "caption_ko": "「19.99」 행사 포토월",
+        "caption_en": "The 19.99 event photo wall",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-04.webp": {
+        "caption_ko": "AI가 컬러 천을 대 보며 진단하는 화면",
+        "caption_en": "AI draping colors on screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-05.webp": {
+        "caption_ko": "결과 화면을 확인하는 체험자",
+        "caption_en": "A participant checking the result screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-06.webp": {
+        "caption_ko": "퍼스널컬러 결과와 QR 화면",
+        "caption_en": "Personal color result with QR code",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-07.webp": {
+        "caption_ko": "인화한 퍼스널컬러 결과 카드",
+        "caption_en": "Printed personal color result card",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/gwanggyo-1999-ai-personal-color-2026-08.webp": {
+        "caption_ko": "포토부스 대기 줄",
+        "caption_en": "Visitors lining up for the booth",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 4,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "korea-housing-welfare-festa-2026",
+    "tags": [
+      "Government Event",
+      "AI Experience Zone",
+      "AI Perfumer"
+    ],
+    "services": [
+      "photoBooth",
+      "rental",
+      "acscent",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "서울 양재 aT센터 제2전시장",
+    "is_featured": true,
+    "title_ko": "2026 대한민국 주거복지 FESTA — AI 체험존 3종",
+    "title_en": "2026 Korea Housing Welfare FESTA — Three AI Experiences",
+    "description_ko": "2026 대한민국 주거복지 FESTA에서 AI 체험존 3종을 운영했습니다. 한복 입은 AI 로봇의 토정비결, 가족의 미래를 그리는 AI 포토부스, 우리 집에 맞는 향을 만드는 AI 조향사를 선보였습니다.",
+    "description_en": "We ran three AI experiences at the 2026 Korea Housing Welfare FESTA. Visitors met a fortune-telling AI robot in hanbok, a future-family photo booth and an AI perfumer for the home.",
+    "slug": "korea-housing-welfare-festa-2026",
+    "category": "offline",
+    "tags_ko": [
+      "정부 행사",
+      "AI 체험존",
+      "AI 조향"
+    ],
+    "tags_en": [
+      "Government Event",
+      "AI Experience Zone",
+      "AI Perfumer"
+    ],
+    "client": "2026 대한민국 주거복지 FESTA",
+    "period": "2026.12.16",
+    "period_ko": "2026.12.16",
+    "period_en": "December 16, 2026",
+    "client_ko": "2026 대한민국 주거복지 FESTA",
+    "client_en": "2026 Korea Housing Welfare FESTA",
+    "location_ko": "서울 양재 aT센터 제2전시장",
+    "location_en": "Exhibition Hall 2, aT Center, Yangjae, Seoul",
+    "result_ko": "AI 토정비결 로봇 · AI 포토부스 · AI 조향사 운영",
+    "result_en": "AI fortune robot · AI photo booth · AI perfumer",
+    "images": [
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-01.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-02.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-03.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-04.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-05.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-06.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-07.webp",
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-08.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/korea-housing-welfare-festa-2026-01.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-01.webp": {
+        "caption_ko": "「우리집 향만들기 AI 조향사」 체험",
+        "caption_en": "Visitors at the \"AI perfumer\" home-scent experience",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-02.webp": {
+        "caption_ko": "AI 조향사 키오스크와 향료 선반이 놓인 체험존 전경",
+        "caption_en": "The experience zone with the AI perfumer kiosk and scent shelves",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-03.webp": {
+        "caption_ko": "키오스크 앞에 줄 선 관람객",
+        "caption_en": "Visitors lining up at the kiosks",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-04.webp": {
+        "caption_ko": "향료를 고르는 관람객",
+        "caption_en": "Visitors choosing fragrance oils",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-05.webp": {
+        "caption_ko": "「미래가족 상상하기」 AI 포토부스 체험",
+        "caption_en": "A visitor using the \"Imagine Your Future Family\" AI photo booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-06.webp": {
+        "caption_ko": "「주거복지 AI 토정비결」을 풀어 주는 한복 입은 AI 로봇",
+        "caption_en": "The AI robot in hanbok that gave housing-themed fortune readings",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-07.webp": {
+        "caption_ko": "키오스크에서 결과를 확인하는 관람객",
+        "caption_en": "A visitor checking results on a kiosk",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/korea-housing-welfare-festa-2026-08.webp": {
+        "caption_ko": "「미래가족 상상하기」 AI 포토부스(왼쪽)와 AI 토정비결 로봇(오른쪽)",
+        "caption_en": "The \"Imagine Your Future Family\" AI photo booth (left) and the AI fortune robot (right)",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 5,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "nh-securities-the-stars-100-2026",
+    "tags": [
+      "Corporate Event",
+      "AI Sommelier",
+      "AI Face Reading"
+    ],
+    "services": [
+      "photoBooth",
+      "rental",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "서울 상암 큐브컨벤션센터 디지털큐브",
+    "is_featured": true,
+    "title_ko": "NH투자증권 2026 THE STARS 100 — AI 소믈리에 · AI 관상 포토부스",
+    "title_en": "NH Investment & Securities 2026 THE STARS 100 — AI Sommelier & Face-Reading Booths",
+    "description_ko": "NH투자증권 시상식에서 AI 소믈리에와 AI 관상 포토부스를 운영했습니다. 참석자는 취향에 맞는 와인을 추천받고, 조선 화가가 그린 듯한 관상 감정서를 받아 갔습니다.",
+    "description_en": "We ran an AI sommelier and AI face-reading photo booths at NH Investment & Securities' awards event. Guests got a wine matched to their taste and a face-reading certificate in the style of a Joseon-era painter.",
+    "slug": "nh-securities-the-stars-100-2026",
+    "category": "offline",
+    "tags_ko": [
+      "기업 행사",
+      "AI 소믈리에",
+      "AI 관상"
+    ],
+    "tags_en": [
+      "Corporate Event",
+      "AI Sommelier",
+      "AI Face Reading"
+    ],
+    "client": "NH투자증권",
+    "period": "2026.12.15",
+    "period_ko": "2026.12.15",
+    "period_en": "December 15, 2026",
+    "client_ko": "NH투자증권",
+    "client_en": "NH Investment & Securities",
+    "location_ko": "서울 상암 큐브컨벤션센터 디지털큐브",
+    "location_en": "Digital Cube, Cube Convention Center, Sangam, Seoul",
+    "result_ko": "AI 소믈리에 키오스크 2대 · AI 관상 포토부스 2대 운영",
+    "result_en": "Two AI sommelier kiosks and two AI face-reading booths",
+    "images": [
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-01.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-02.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-03.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-04.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-05.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-06.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-07.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-08.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-09.webp",
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-10.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/nh-securities-the-stars-100-2026-01.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-01.webp": {
+        "caption_ko": "SIP! AI 소믈리에 부스에서 와인을 따라 주는 스태프",
+        "caption_en": "Staff pouring wine at the SIP! AI sommelier booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-02.webp": {
+        "caption_ko": "「THE STARS 100」 배경 앞 와인 테이블과 SIP! 키오스크",
+        "caption_en": "Wine table and SIP! kiosk in front of the THE STARS 100 backdrop",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-03.webp": {
+        "caption_ko": "와인 10종과 SIP! AI 소믈리에 키오스크",
+        "caption_en": "Ten wines and the SIP! AI sommelier kiosk",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-04.webp": {
+        "caption_ko": "어울리는 와인을 골라 주는 AI 소믈리에 화면",
+        "caption_en": "AI sommelier screen recommending a wine",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-05.webp": {
+        "caption_ko": "화면에 뜬 와인 추천 영수증",
+        "caption_en": "Wine recommendation receipt on screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-06.webp": {
+        "caption_ko": "인화한 추천 영수증과 휴대폰으로 받은 결과",
+        "caption_en": "Printed receipt and the result saved to a phone",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-07.webp": {
+        "caption_ko": "FACE! AI 관상 포토부스 2대",
+        "caption_en": "Two FACE! AI face-reading photo booths",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-08.webp": {
+        "caption_ko": "얼굴을 재는 관상 포토부스 체험",
+        "caption_en": "A guest trying the face-reading booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-09.webp": {
+        "caption_ko": "관상 감정서와 QR 받기 화면",
+        "caption_en": "Face-reading certificate and QR download screen",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/nh-securities-the-stars-100-2026-10.webp": {
+        "caption_ko": "관상 포토부스 앞에 모인 시상식 참석자",
+        "caption_en": "Award guests gathered at the face-reading booths",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 6,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
+    "id": "jejin-homme-ai-body-scan-2026",
+    "tags": [
+      "Brand Store",
+      "AI Body Scan",
+      "Long-term Installation"
+    ],
+    "services": [
+      "photoBooth",
+      "custom"
+    ],
+    "year": 2026,
+    "location": "제이진옴므 매장",
+    "is_featured": false,
+    "title_ko": "제이진옴므 — 매장 AI 바디스캔 부스",
+    "title_en": "J-JINHOMME — In-store AI Body Scan Booth",
+    "description_ko": "남성 맞춤 정장 브랜드 제이진옴므의 매장에 빈티지 카메라 모양의 AI 바디스캔 부스를 제작해 설치했습니다. 나무 상자와 삼각대로 만든 외형이 매장 분위기와 어우러지도록 했습니다.",
+    "description_en": "We built and installed an AI body scan booth shaped like a vintage camera in the store of J-JINHOMME, a men's bespoke suit brand. Its wooden box and tripod were made to sit naturally within the store interior.",
+    "slug": "jejin-homme-ai-body-scan-2026",
+    "category": "offline",
+    "tags_ko": [
+      "브랜드 매장",
+      "AI 바디스캔",
+      "장기 설치"
+    ],
+    "tags_en": [
+      "Brand Store",
+      "AI Body Scan",
+      "Long-term Installation"
+    ],
+    "client": "제이진옴므",
+    "period": "2026.07.03–11.25",
+    "period_ko": "2026.07.03–11.25",
+    "period_en": "July 3 – November 25, 2026",
+    "client_ko": "제이진옴므",
+    "client_en": "J-JINHOMME",
+    "location_ko": "제이진옴므 매장",
+    "location_en": "J-JINHOMME store",
+    "result_ko": "빈티지 카메라형 AI 바디스캔 부스 제작 · 매장 설치",
+    "result_en": "Vintage camera-style AI body scan booth, built and installed in store",
+    "images": [
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-01.webp",
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-02.webp",
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-03.webp",
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-04.webp"
+    ],
+    "thumbnail": "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-01.webp",
+    "image_metadata": {
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-01.webp": {
+        "caption_ko": "매장 안 AI 바디스캔 부스",
+        "caption_en": "The AI body scan booth inside the store",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-02.webp": {
+        "caption_ko": "빈티지 카메라 모양의 바디스캔 부스",
+        "caption_en": "The vintage camera-style body scan booth",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-03.webp": {
+        "caption_ko": "제이진옴므 매장 외관",
+        "caption_en": "Exterior of the J-JINHOMME store",
+        "kind": "photo"
+      },
+      "/images/portfolio/archive/jejin-homme-ai-body-scan-2026-04.webp": {
+        "caption_ko": "매장 비스포크 라운지 입구",
+        "caption_en": "Entrance to the store's bespoke lounge",
+        "kind": "photo"
+      }
+    },
+    "is_published": true,
+    "display_order": 7,
+    "created_at": "2026-12-25T09:49:56.500Z",
+    "updated_at": "2026-12-25T09:49:56.500Z"
+  },
+  {
     "id": "ansan-science-festival-2026",
     "tags": [
       "Science Festival",
@@ -15,8 +638,8 @@
     "is_featured": true,
     "title_ko": "2026 안산사이언스밸리 과학축제 — AI 포토부스 〈미래로 가는 타임캡슐〉",
     "title_en": "Ansan Science Valley Science Festival 2026 — AI Photo Booth \"Time Capsule to the Future\"",
-    "description_ko": "2026 안산사이언스밸리 과학축제에서 AI 포토부스를 이틀간 운영했습니다. 가족이 함께 찍은 사진 한 장으로 지금의 모습과 10년·20년·30년 뒤 모습을 AI로 만들어 네 컷 띠지로 인화하고, QR로 휴대폰에도 저장할 수 있게 했습니다.",
-    "description_en": "We ran an AI photo booth for two days at the Ansan Science Valley Science Festival 2026. From a single family photo, AI created four frames — today and 10, 20 and 30 years later — printed as a photo strip and also saved to visitors' phones via QR.",
+    "description_ko": "2026 안산사이언스밸리 과학축제에서 이틀간 AI 포토부스를 운영했습니다. 가족사진 한 장으로 10년·20년·30년 뒤 모습을 만들어 네 컷으로 인화해 주었습니다.",
+    "description_en": "We ran an AI photo booth for two days at the Ansan Science Valley Science Festival 2026. One family photo became a four-frame strip showing today and 10, 20 and 30 years later.",
     "slug": "ansan-science-festival-2026",
     "category": "offline",
     "tags_ko": [
@@ -63,7 +686,7 @@
       }
     },
     "is_published": true,
-    "display_order": 1,
+    "display_order": 8,
     "created_at": "2026-11-13T11:34:58.000Z",
     "updated_at": "2026-11-13T11:34:58.000Z"
   },
@@ -83,8 +706,8 @@
     "is_featured": true,
     "title_ko": "2026 소원성취페스타 — 한복 입은 AI 사주 포토부스",
     "title_en": "Sowon Seongchwi Festa 2026 — AI Saju Photo Booth in Hanbok",
-    "description_ko": "서울시 민간축제 지원 사업인 2026 소원성취페스타(MAKE A WISH)에 AI 사주 포토부스를 선보였습니다. 포토부스에 한복을 입혀 공원 정자에 설치했고, 방문객이 화면에서 소원을 고르고 사진을 찍으면 사주 풀이가 담긴 결과 카드가 출력되고 휴대폰으로도 결과를 받아볼 수 있게 했습니다.",
-    "description_en": "For Sowon Seongchwi Festa 2026 (MAKE A WISH), a private festival supported by the Seoul Metropolitan Government, we presented an AI saju photo booth dressed in hanbok and set inside a park pavilion. Visitors chose a wish on screen and took a photo, then received a printed result card with their fortune reading and a copy on their phone.",
+    "description_ko": "2026 소원성취페스타의 공원 정자에 한복 입은 AI 사주 포토부스를 선보였습니다. 소원을 고르고 사진을 찍으면 사주 풀이가 담긴 결과 카드가 나왔습니다.",
+    "description_en": "We presented an AI saju photo booth dressed in hanbok in a park pavilion at Sowon Seongchwi Festa 2026. Visitors chose a wish, took a photo and received a fortune card.",
     "slug": "sowon-festa-saju-photobooth-2026",
     "category": "offline",
     "tags_ko": [
@@ -161,7 +784,7 @@
       }
     },
     "is_published": true,
-    "display_order": 2,
+    "display_order": 9,
     "created_at": "2026-11-13T11:34:58.000Z",
     "updated_at": "2026-11-13T11:34:58.000Z"
   },
@@ -180,8 +803,8 @@
     "is_featured": false,
     "title_ko": "전북대학교 전공탐색 박람회 — AI 체험존 웹 프로그램 3종",
     "title_en": "JBNU Major Exploration Fair — Three Web-Based AI Experiences",
-    "description_ko": "2026학년도 2학기 전북대학교 전공탐색 박람회의 AI 체험존에 쓰인 웹 체험 프로그램을 만들었습니다. 학생이 화면에서 AI 퍼스널컬러, AI 캐리커처, AI 미래직업 탐색 중 하나를 골라 바로 체험하고, 결과는 QR로 휴대폰에 저장할 수 있습니다.",
-    "description_en": "We built the web-based programs for the AI experience zone at Jeonbuk National University's Major Exploration Fair (fall semester 2026). Students picked AI Personal Color, AI Caricature or AI Future Career Explorer on screen, tried it right away, and saved their results to their phones via QR.",
+    "description_ko": "전북대학교 전공탐색 박람회의 AI 체험존 웹 프로그램을 만들었습니다. 학생은 AI 퍼스널컬러, AI 캐리커처, AI 미래직업 탐색 중 하나를 골라 체험하고 결과를 휴대폰에 저장합니다.",
+    "description_en": "We built the web programs for the AI experience zone at Jeonbuk National University's Major Exploration Fair. Students try AI Personal Color, Caricature or Future Career and save the result to their phones.",
     "slug": "jbnu-major-fair-2026",
     "category": "online",
     "tags_ko": [
@@ -234,7 +857,7 @@
       }
     },
     "is_published": true,
-    "display_order": 3,
+    "display_order": 10,
     "created_at": "2026-11-13T11:34:58.000Z",
     "updated_at": "2026-11-13T11:34:58.000Z"
   },
@@ -254,8 +877,8 @@
     "is_featured": false,
     "title_ko": "은평구진로직업체험지원센터 AI 페스티벌 — AI 체험 부스 3종",
     "title_en": "Eunpyeong Career Experience Center AI Festival — Three AI Experience Booths",
-    "description_ko": "제8회 인공지능과 청소년의 만남 「AI 페스티벌」에서 AI 조향사, AI 퍼스널컬러 진단, AI 타로 세 부스를 운영했습니다. 초등학생부터 청소년과 가족이 키오스크로 AI 분석을 받고, AI 조향사 부스에서는 분석 결과에 맞춘 나만의 향수를 직접 만들어 가져갔습니다.",
-    "description_en": "At the 8th \"AI Festival\" connecting AI and young people, we ran three booths: AI Perfumer, AI Personal Color and AI Tarot. Children, teens and families received AI analyses at kiosks, and at the AI Perfumer booth they blended and took home their own perfume based on the results.",
+    "description_ko": "청소년을 위한 「AI 페스티벌」에서 AI 조향사, AI 퍼스널컬러 진단, AI 타로 세 부스를 운영했습니다. AI 조향사 부스에서는 분석 결과에 맞춘 향수를 직접 만들어 가져갔습니다.",
+    "description_en": "We ran three booths at a youth \"AI Festival\": AI Perfumer, AI Personal Color and AI Tarot. At the AI Perfumer booth, visitors blended and took home a perfume based on their results.",
     "slug": "eunpyeong-ai-festival-2026",
     "category": "offline",
     "tags_ko": [
@@ -326,7 +949,7 @@
       }
     },
     "is_published": true,
-    "display_order": 4,
+    "display_order": 11,
     "created_at": "2026-11-13T11:34:58.000Z",
     "updated_at": "2026-11-13T11:34:58.000Z"
   },
@@ -346,8 +969,8 @@
     "is_featured": false,
     "title_ko": "K-WAVE DANCE FESTIVAL 2026 — AI 조향사 · AI 포토부스",
     "title_en": "K-WAVE DANCE FESTIVAL 2026 — AI Perfumer & AI Photo Booth",
-    "description_ko": "서울 이태원로 일대에서 열린 2026 K-WAVE DANCE FESTIVAL에서 AI 조향사와 AI 포토부스 두 부스를 운영했습니다. 생년월일로 사주 오행을 읽어 나에게 맞는 향을 처방하고 현장에서 조향하는 체험과, 사진 한 장으로 K-POP 아이돌 컨셉 포토를 만드는 체험을 한국어·영어·일본어·중국어로 제공했습니다.",
-    "description_en": "At the 2026 K-WAVE DANCE FESTIVAL on Itaewon-ro in Seoul, we ran two booths: an AI Perfumer and an AI Photo Booth. Visitors had their saju (Korean astrology) read from their birth date to receive and blend a personal scent, or turned a single photo into a K-pop idol concept portrait, in Korean, English, Japanese and Chinese.",
+    "description_ko": "2026 K-WAVE DANCE FESTIVAL에서 AI 조향사와 AI 포토부스를 4개 국어로 운영했습니다. 방문객은 사주로 찾은 나만의 향을 만들거나, 사진 한 장으로 K-POP 아이돌 컨셉 포토를 만들었습니다.",
+    "description_en": "We ran an AI Perfumer and an AI Photo Booth in four languages at the 2026 K-WAVE DANCE FESTIVAL. Visitors blended a scent based on their saju or turned a photo into a K-pop idol portrait.",
     "slug": "kwave-dance-festival-2026",
     "category": "offline",
     "tags_ko": [
@@ -436,7 +1059,7 @@
       }
     },
     "is_published": true,
-    "display_order": 5,
+    "display_order": 12,
     "created_at": "2026-10-07T09:35:02.000Z",
     "updated_at": "2026-10-07T09:35:02.000Z"
   },
@@ -456,8 +1079,8 @@
     "is_featured": true,
     "title_ko": "제천국제음악영화제 2026 — OST페어 체험 프로그램",
     "title_en": "JIMFF 2026 — OST Fair Experience Program",
-    "description_ko": "제22회 제천국제음악영화제 OST페어의 관객 체험 프로그램을 개발하고 운영했습니다. AI 조향 체험, 영화제 게임 짐프러너, 디퓨저 키캡 키링을 통해 영화제의 이야기를 참여형 콘텐츠와 굿즈로 연결했습니다.",
-    "description_en": "We developed and operated audience experiences for the OST Fair at the 22nd Jecheon International Music & Film Festival. AI perfume blending, the JIMFF Runner game and diffuser keycap keyrings connected the festival with hands-on experiences and merchandise.",
+    "description_ko": "제22회 제천국제음악영화제 OST페어의 관객 체험을 개발하고 운영했습니다. AI 조향, 영화제 게임 짐프러너, 디퓨저 키캡 키링으로 영화제를 직접 즐기게 했습니다.",
+    "description_en": "We developed and ran audience experiences for the OST Fair at the 22nd Jecheon International Music & Film Festival: AI perfume blending, the JIMFF Runner game and diffuser keycap keyrings.",
     "slug": "jimff-2026-ost-fair",
     "category": "offline",
     "tags_ko": [
@@ -600,7 +1223,7 @@
       }
     },
     "is_published": true,
-    "display_order": 6,
+    "display_order": 13,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -621,8 +1244,8 @@
     "is_featured": true,
     "title_ko": "평택 AI 페스타 — 체험 콘텐츠 4종",
     "title_en": "Pyeongtaek AI Festa — Four Interactive Experiences",
-    "description_ko": "평택아트센터 AI 페스타에서 AI 조향사, 뮤직비디오 메이커, AI 포토부스, 미래가족 상상 콘텐츠를 선보였습니다. 방문객이 키오스크를 직접 조작하고 결과물을 받아볼 수 있도록 체험 부스를 구성하고 현장에서 운영했습니다.",
-    "description_en": "At the AI Festa at Pyeongtaek Art Center, we presented an AI Perfumer, Music Video Maker, AI Photo Booth and Future Family experience. Visitors used the kiosks themselves and received their results through booths we set up and operated on site.",
+    "description_ko": "평택아트센터 AI 페스타에서 AI 체험 4종을 운영했습니다. 방문객은 AI 조향사, 뮤직비디오 메이커, AI 포토부스, 미래가족 상상을 직접 체험하고 결과물을 받았습니다.",
+    "description_en": "We ran four AI experiences at the AI Festa at Pyeongtaek Art Center. Visitors tried an AI Perfumer, Music Video Maker, AI Photo Booth and Future Family, and received their results.",
     "slug": "pyeongtaek-ai-festa-2026",
     "category": "offline",
     "tags_ko": [
@@ -735,7 +1358,7 @@
       }
     },
     "is_published": true,
-    "display_order": 7,
+    "display_order": 14,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -755,8 +1378,8 @@
     "is_featured": true,
     "title_ko": "엔플라잉 〈into REM〉 — 공식 향 MD",
     "title_en": "N.Flying 〈into REM〉 — Official Fragrance Merchandise",
-    "description_ko": "FNC엔터테인먼트와 함께 엔플라잉 〈into REM〉 공연을 위한 향 MD를 제작했습니다. 서울·대구·부산·광주 공연별로 향을 달리 구성하고, 룸스프레이와 포토카드를 함께 담은 필로우 사쉐 키링으로 제작했습니다.",
-    "description_en": "We produced fragrance merchandise with FNC Entertainment for N.Flying’s 〈into REM〉 concerts. Different scents were prepared for the Seoul, Daegu, Busan and Gwangju shows, with room sprays and pillow sachet keyrings packaged with photo cards.",
+    "description_ko": "FNC엔터테인먼트와 함께 엔플라잉 〈into REM〉 공연의 향 MD를 제작했습니다. 서울·대구·부산·광주 공연마다 다른 향으로 룸스프레이와 사쉐 키링을 만들었습니다.",
+    "description_en": "We produced fragrance merchandise with FNC Entertainment for N.Flying’s 〈into REM〉 concerts. Room sprays and sachet keyrings carried a different scent for Seoul, Daegu, Busan and Gwangju.",
     "slug": "nflying-into-the-rem-md-2026",
     "category": "ip",
     "tags_ko": [
@@ -797,7 +1420,7 @@
       }
     },
     "is_published": true,
-    "display_order": 8,
+    "display_order": 15,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -817,8 +1440,8 @@
     "is_featured": false,
     "title_ko": "종로 열린 책마루 — 독서 취향과 향 체험",
     "title_en": "Jongno Open Book Maru — Reading Taste and Fragrance",
-    "description_ko": "종로 열린 책마루의 야외도서관에서 독서 취향과 향을 연결하는 AI 체험 콘텐츠를 운영했습니다. 책과 차를 추천받는 체험과 향 레시피를 출력하는 조향 키오스크를 통해 독서 공간에 참여 프로그램을 더했습니다.",
-    "description_en": "We operated AI experiences connecting reading preferences and scent at the Jongno Open Book Maru outdoor library. Book and tea recommendations and a perfume kiosk that prints scent recipes added participatory activities to the reading space.",
+    "description_ko": "종로 열린 책마루 야외도서관에서 독서 취향과 향을 잇는 AI 체험을 운영했습니다. 방문객은 책과 차를 추천받고, 조향 키오스크에서 향 레시피를 출력했습니다.",
+    "description_en": "We ran AI experiences linking reading and scent at the Jongno Open Book Maru outdoor library. Visitors got book and tea recommendations and printed scent recipes at a perfume kiosk.",
     "slug": "jongno-open-book-maru-2026",
     "category": "offline",
     "tags_ko": [
@@ -871,7 +1494,7 @@
       }
     },
     "is_published": true,
-    "display_order": 9,
+    "display_order": 16,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -891,8 +1514,8 @@
     "is_featured": false,
     "title_ko": "코리아그랜드세일 — AI 맞춤 향수 체험",
     "title_en": "Korea Grand Sale — AI Custom Perfume Experience",
-    "description_ko": "코리아그랜드세일 플레이라운지 북촌에서 이미지 분석과 맞춤 향수 만들기를 결합한 체험을 운영했습니다. 참가자가 추천받은 향을 직접 시향하고 조향해 개인의 향수로 완성하는 프로그램을 선보였습니다.",
-    "description_en": "At Korea Grand Sale’s Play Lounge Bukchon, we ran an experience combining image analysis and custom perfume making. Participants sampled the recommended scents and blended them into a perfume of their own.",
+    "description_ko": "코리아그랜드세일 플레이라운지 북촌에서 맞춤 향수 체험을 운영했습니다. 참가자는 이미지 분석으로 추천받은 향을 맡아 보고 직접 조향해 향수로 완성했습니다.",
+    "description_en": "We ran a custom perfume experience at Korea Grand Sale’s Play Lounge Bukchon. Participants sampled scents recommended through image analysis and blended their own perfume.",
     "slug": "korea-grand-sale-2026",
     "category": "offline",
     "tags_ko": [
@@ -945,7 +1568,7 @@
       }
     },
     "is_published": true,
-    "display_order": 10,
+    "display_order": 17,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -966,8 +1589,8 @@
     "is_featured": false,
     "title_ko": "흑석 팝업 테스트베드 — 향수·미디어아트 체험",
     "title_en": "Heukseok Pop-up Testbed — Fragrance and Media Art",
-    "description_ko": "흑석역 팝업 테스트베드에서 향수 전시와 조향 체험을 운영했습니다. 향료 오르간에서 향을 고르는 과정에 AI 향 추천과 미디어아트 전시를 연결해, 방문객이 보고 맡고 만드는 공간을 구성했습니다.",
-    "description_en": "We operated a fragrance exhibition and perfume blending experience at the Heukseok Station pop-up testbed. A fragrance organ, AI scent recommendations and media art formed a space where visitors could look, smell and make.",
+    "description_ko": "흑석역 팝업 테스트베드에서 향수 전시와 조향 체험을 운영했습니다. AI 향 추천과 미디어아트를 더해 보고 맡고 만드는 공간으로 구성했습니다.",
+    "description_en": "We ran a fragrance exhibition and perfume blending at the Heukseok Station pop-up testbed. AI scent recommendations and media art made it a space to look, smell and make.",
     "slug": "heukseok-popup-testbed-2025",
     "category": "offline",
     "tags_ko": [
@@ -1116,7 +1739,7 @@
       }
     },
     "is_published": true,
-    "display_order": 11,
+    "display_order": 18,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1372,7 +1995,7 @@
       }
     },
     "is_published": true,
-    "display_order": 12,
+    "display_order": 19,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1393,8 +2016,8 @@
     "is_featured": true,
     "title_ko": "서울국제작가축제 — AI 북퍼퓸 전시",
     "title_en": "Seoul International Writers’ Festival — AI Book Perfume",
-    "description_ko": "2025 서울국제작가축제에서 책의 이야기를 향으로 만나는 전시를 제작했습니다. 참가 도서 29종의 향수와 책 시향지를 만들고, 이미지 기반 책·향 추천, 음성 내레이션, 필사 연동 인터랙션을 전시 공간에 구성했습니다.",
-    "description_en": "For the 2025 Seoul International Writers’ Festival, we created an exhibition that brought books into scent. Perfumes and scent strips for 29 books were combined with image-based book and scent recommendations, voice narration and handwriting-linked interactions.",
+    "description_ko": "2025 서울국제작가축제에서 책의 이야기를 향으로 만나는 전시를 제작했습니다. 참가 도서 29종의 향수를 만들고 책·향 추천과 음성 내레이션을 더했습니다.",
+    "description_en": "We created an exhibition that turned books into scent for the 2025 Seoul International Writers’ Festival. Perfumes for 29 books came with book and scent recommendations and voice narration.",
     "slug": "seoul-writers-festival",
     "category": "offline",
     "tags_ko": [
@@ -1543,7 +2166,7 @@
       }
     },
     "is_published": true,
-    "display_order": 13,
+    "display_order": 20,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1635,7 +2258,7 @@
       }
     },
     "is_published": true,
-    "display_order": 14,
+    "display_order": 21,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1709,7 +2332,7 @@
       }
     },
     "is_published": true,
-    "display_order": 15,
+    "display_order": 22,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1729,8 +2352,8 @@
     "is_featured": false,
     "title_ko": "제천국제음악영화제 2025 — AI 조향사 부스",
     "title_en": "JIMFF 2025 — AI Perfumer Booth",
-    "description_ko": "제21회 제천국제음악영화제에서 AI 조향사 부스를 운영했습니다. 관람객의 이미지에 어울리는 향을 추천하고 현장에서 향수를 조향했으며, 영화의 분위기를 향으로 표현한 시향지를 함께 선보였습니다.",
-    "description_en": "We operated an AI Perfumer booth at the 21st Jecheon International Music & Film Festival. Visitors received image-based scent recommendations and blended perfumes on site, alongside scent strips expressing the mood of films.",
+    "description_ko": "제21회 제천국제음악영화제에서 AI 조향사 부스를 운영했습니다. 관람객의 이미지에 어울리는 향수를 현장에서 조향하고, 영화의 분위기를 담은 시향지를 선보였습니다.",
+    "description_en": "We ran an AI Perfumer booth at the 21st Jecheon International Music & Film Festival. Visitors blended image-based perfumes on site, alongside scent strips capturing the mood of films.",
     "slug": "jecheon-music-film-festival",
     "category": "offline",
     "tags_ko": [
@@ -1879,7 +2502,7 @@
       }
     },
     "is_published": true,
-    "display_order": 16,
+    "display_order": 23,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1971,7 +2594,7 @@
       }
     },
     "is_published": true,
-    "display_order": 17,
+    "display_order": 24,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -1991,8 +2614,8 @@
     "is_featured": false,
     "title_ko": "하현상 — 앨범 향수·조향 이벤트",
     "title_en": "Ha Hyun-sang — Album Fragrance and Perfume Experiences",
-    "description_ko": "하현상의 EP 〈Elegy〉 수록곡 6곡을 각각의 향으로 표현한 컬렉션을 제작했습니다. 음악의 이야기와 감정을 향수와 시향 경험에 담아 앨범 발매 기념 팝업으로 선보였습니다. 하현상 관련 조향·미디어아트 체험 자료도 함께 소개합니다.",
-    "description_en": "We created a fragrance collection interpreting the six tracks on Ha Hyun-sang’s EP 〈Elegy〉, presenting the music’s stories and emotions through perfumes at an album-release pop-up. The archive also includes related perfume-blending and media-art experiences.",
+    "description_ko": "하현상의 EP 〈Elegy〉 수록곡 6곡을 각각의 향으로 표현한 컬렉션을 제작했습니다. 음악의 이야기와 감정을 향수에 담아 앨범 발매 기념 팝업에서 선보였습니다.",
+    "description_en": "We created a fragrance collection for the six tracks on Ha Hyun-sang’s EP 〈Elegy〉. The perfumes carried the music’s stories and emotions at an album-release pop-up.",
     "slug": "hahyunsang-elegy-2024",
     "category": "ip",
     "tags_ko": [
@@ -2069,7 +2692,7 @@
       }
     },
     "is_published": true,
-    "display_order": 18,
+    "display_order": 25,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2090,8 +2713,8 @@
     "is_featured": false,
     "title_ko": "TIMESLIP × EPSON — 향과 영상의 전시",
     "title_en": "TIMESLIP × EPSON — Scent and Projection Exhibition",
-    "description_ko": "TIMESLIP 전시에서 EPSON과 AC’SCENT가 함께한 향·영상 경험을 선보였습니다. 투사 영상과 시향 요소를 하나의 동선에 배치해 관람객이 시각과 후각으로 공간을 경험하도록 구성했습니다.",
-    "description_en": "At TIMESLIP, EPSON and AC’SCENT presented an experience combining projection and scent. Projected images and scent elements were arranged within one visitor journey, inviting people to explore the space through sight and smell.",
+    "description_ko": "TIMESLIP 전시에서 EPSON과 AC’SCENT가 함께한 향·영상 경험을 선보였습니다. 투사 영상과 향을 한 동선에 배치해 눈과 코로 공간을 경험하게 했습니다.",
+    "description_en": "EPSON and AC’SCENT combined projection and scent at the TIMESLIP exhibition. One visitor journey invited people to explore the space through sight and smell.",
     "slug": "timeslip-epson-2024",
     "category": "offline",
     "tags_ko": [
@@ -2144,7 +2767,7 @@
       }
     },
     "is_published": true,
-    "display_order": 19,
+    "display_order": 26,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2200,7 +2823,7 @@
       }
     },
     "is_published": true,
-    "display_order": 20,
+    "display_order": 27,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2221,8 +2844,8 @@
     "is_featured": false,
     "title_ko": "아테리어 — 카페폭포 〈일상의 폭포〉 전시",
     "title_en": "ARTERIOR — 〈Everyday Waterfall〉 at Cafe Pokpo",
-    "description_ko": "카페폭포의 일상적인 공간에 작품을 배치하는 〈일상의 폭포〉 전시를 기획했습니다. 벽면 작품 구성과 디지털 전시 요소, 안내물 제작을 통해 카페 방문과 작품 감상이 함께 이루어지도록 연출했습니다.",
-    "description_en": "We planned 〈Everyday Waterfall〉 as an exhibition within Cafe Pokpo. Wall-mounted works, digital exhibition elements and visitor graphics brought the café experience and art viewing into the same space.",
+    "description_ko": "카페폭포에 작품을 배치하는 〈일상의 폭포〉 전시를 기획했습니다. 벽면 작품과 디지털 전시, 안내물로 카페에서 자연스럽게 작품을 감상하도록 연출했습니다.",
+    "description_en": "We planned 〈Everyday Waterfall〉, an exhibition within Cafe Pokpo. Wall-mounted works, digital elements and visitor graphics brought art into the café visit.",
     "slug": "arterior-daily-waterfall-2023",
     "category": "offline",
     "tags_ko": [
@@ -2305,7 +2928,7 @@
       }
     },
     "is_published": true,
-    "display_order": 21,
+    "display_order": 28,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2403,7 +3026,7 @@
       }
     },
     "is_published": true,
-    "display_order": 22,
+    "display_order": 29,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2513,7 +3136,7 @@
       }
     },
     "is_published": true,
-    "display_order": 23,
+    "display_order": 30,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2599,7 +3222,7 @@
       }
     },
     "is_published": true,
-    "display_order": 24,
+    "display_order": 31,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2697,7 +3320,7 @@
       }
     },
     "is_published": true,
-    "display_order": 25,
+    "display_order": 32,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2759,7 +3382,7 @@
       }
     },
     "is_published": true,
-    "display_order": 26,
+    "display_order": 33,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2821,7 +3444,7 @@
       }
     },
     "is_published": true,
-    "display_order": 27,
+    "display_order": 34,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2877,7 +3500,7 @@
       }
     },
     "is_published": true,
-    "display_order": 28,
+    "display_order": 35,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -2945,7 +3568,7 @@
       }
     },
     "is_published": true,
-    "display_order": 29,
+    "display_order": 36,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3007,7 +3630,7 @@
       }
     },
     "is_published": true,
-    "display_order": 30,
+    "display_order": 37,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3087,7 +3710,7 @@
       }
     },
     "is_published": true,
-    "display_order": 32,
+    "display_order": 38,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3197,7 +3820,7 @@
       }
     },
     "is_published": true,
-    "display_order": 33,
+    "display_order": 39,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3289,7 +3912,7 @@
       }
     },
     "is_published": true,
-    "display_order": 34,
+    "display_order": 40,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3309,8 +3932,8 @@
     "is_featured": false,
     "title_ko": "AC’SCENT — 향수·패키지 디자인",
     "title_en": "AC’SCENT — Perfume and Packaging Design",
-    "description_ko": "AC’SCENT 향수 제품의 병, 라벨, 단상자와 쇼핑백을 연결하는 패키지 구성을 제작했습니다. 다양한 제품 규격과 굿즈 조합을 고려해 매장 체험 이후에도 브랜드 경험이 이어지도록 디자인했습니다.",
-    "description_en": "We developed packaging connecting AC’SCENT’s perfume bottles, labels, boxes and shopping bags. Different product sizes and merchandise combinations were considered so the brand experience could continue beyond the store visit.",
+    "description_ko": "AC’SCENT 향수의 병, 라벨, 단상자, 쇼핑백을 하나로 잇는 패키지를 제작했습니다. 매장 체험 이후에도 브랜드 경험이 이어지도록 디자인했습니다.",
+    "description_en": "We designed packaging that connects AC’SCENT’s perfume bottles, labels, boxes and shopping bags, so the brand experience continues beyond the store visit.",
     "slug": "acscent-packaging-design",
     "category": "service",
     "tags_ko": [
@@ -3453,7 +4076,7 @@
       }
     },
     "is_published": true,
-    "display_order": 35,
+    "display_order": 41,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3473,8 +4096,8 @@
     "is_featured": false,
     "title_ko": "생일공방 — 팬 이벤트 향수·디퓨저·굿즈",
     "title_en": "Birthday Workshop — Fan-event Fragrance and Goods",
-    "description_ko": "팬 이벤트 주최팀과 함께 향수, 레코드 모티프 디퓨저, 키링과 인쇄 굿즈를 제작했습니다. 행사별 테마를 향과 패키지, 포토카드·시향지·안내물에 연결해 기념품과 매장 경험을 함께 구성했습니다.",
-    "description_en": "Working with fan-event organizers, we produced perfumes, record-inspired diffusers, keyrings and printed goods. Each event’s theme was carried through scent, packaging, photo cards, scent strips and venue materials.",
+    "description_ko": "팬 이벤트 주최팀과 함께 향수, 레코드 모티프 디퓨저, 키링, 인쇄 굿즈를 제작했습니다. 행사별 테마를 향과 패키지에 담았습니다.",
+    "description_en": "We produced perfumes, record-inspired diffusers, keyrings and printed goods with fan-event organizers. Each event’s theme was carried through scent and packaging.",
     "slug": "acscent-fandom-goods",
     "category": "ip",
     "tags_ko": [
@@ -3575,7 +4198,7 @@
       }
     },
     "is_published": true,
-    "display_order": 36,
+    "display_order": 42,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3596,8 +4219,8 @@
     "is_featured": true,
     "title_ko": "AC’SCENT ID — 맞춤 조향 공간",
     "title_en": "AC’SCENT ID — Personal Fragrance Space",
-    "description_ko": "AC’SCENT ID는 이미지 기반 맞춤 조향과 향 탐색을 위해 만든 매장입니다. 향료 진열, 체험 도구, 디지털 분석 화면과 제품 구성을 연결해 방문객이 자신의 취향을 향수로 완성하도록 설계했습니다.",
-    "description_en": "We created AC’SCENT ID as a space for image-based custom perfume blending and scent discovery. Fragrance displays, blending tools, digital analysis screens and product formats guide visitors from their preferences to a finished perfume.",
+    "description_ko": "AC’SCENT ID는 이미지로 나에게 맞는 향을 찾아 직접 조향하는 매장입니다. 향료 진열과 체험 도구, 디지털 분석 화면을 연결해 취향을 향수로 완성하게 했습니다.",
+    "description_en": "AC’SCENT ID is a store for finding your scent from an image and blending it yourself. Fragrance displays, tools and digital analysis screens guide visitors to a finished perfume.",
     "slug": "acscent-id",
     "category": "service",
     "tags_ko": [
@@ -3740,7 +4363,7 @@
       }
     },
     "is_published": true,
-    "display_order": 37,
+    "display_order": 43,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3875,7 +4498,7 @@
       }
     },
     "is_published": true,
-    "display_order": 38,
+    "display_order": 44,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -3943,7 +4566,7 @@
       }
     },
     "is_published": true,
-    "display_order": 39,
+    "display_order": 45,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4017,7 +4640,7 @@
       }
     },
     "is_published": true,
-    "display_order": 40,
+    "display_order": 46,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4037,8 +4660,8 @@
     "is_featured": false,
     "title_ko": "크래커스 스튜디오 — 사계절 사쉐 4종",
     "title_en": "Crackers Studio — Four Seasonal Sachets",
-    "description_ko": "크래커스 스튜디오의 사계절 테마 사쉐 제작 프로젝트입니다. Sweet Nap, After Rainwood, Sunset Coastline, Caramel Ember의 향 제품 구성과 파우치 인쇄 도안, 제작 사양을 함께 정리했습니다.",
-    "description_en": "A four-season sachet project for Crackers Studio. Sweet Nap, After Rainwood, Sunset Coastline and Caramel Ember were developed through coordinated fragrance formats, pouch print artwork and production specifications.",
+    "description_ko": "크래커스 스튜디오의 사계절 테마 사쉐 4종 제작 프로젝트입니다. 향 제품 구성과 파우치 인쇄 도안, 제작 사양을 함께 정리했습니다.",
+    "description_en": "A four-season sachet project for Crackers Studio, covering fragrance formats, pouch print artwork and production specifications.",
     "slug": "crackers-studio-sachets-2025",
     "category": "ip",
     "tags_ko": [
@@ -4091,7 +4714,7 @@
       }
     },
     "is_published": true,
-    "display_order": 41,
+    "display_order": 47,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4153,7 +4776,7 @@
       }
     },
     "is_published": true,
-    "display_order": 42,
+    "display_order": 48,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4173,8 +4796,8 @@
     "is_featured": false,
     "title_ko": "이화52번가 — AC’SCENT 52 브랜딩·패키지",
     "title_en": "Ewha 52 Street — AC’SCENT 52 Branding and Packaging",
-    "description_ko": "이화52번가를 위한 AC’SCENT 52 전용 로고와 멀티 퍼퓸 패키지를 디자인했습니다. ‘CUSTOM MADE · EWHA 52 STREET’의 문구와 지역의 이름을 제품 구성에 담아 공동 브랜딩을 표현했습니다.",
-    "description_en": "We designed an AC’SCENT 52 logo and multi-perfume packaging for Ewha 52 Street. The “CUSTOM MADE · EWHA 52 STREET” identity brought the district’s name into a co-branded product format.",
+    "description_ko": "이화52번가를 위한 AC’SCENT 52 전용 로고와 퍼퓸 패키지를 디자인했습니다. 지역의 이름을 제품에 담아 공동 브랜딩을 표현했습니다.",
+    "description_en": "We designed an AC’SCENT 52 logo and perfume packaging for Ewha 52 Street, bringing the district’s name into a co-branded product.",
     "slug": "ewha-52-perfume-packaging",
     "category": "ip",
     "tags_ko": [
@@ -4215,7 +4838,7 @@
       }
     },
     "is_published": true,
-    "display_order": 44,
+    "display_order": 49,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4283,7 +4906,7 @@
       }
     },
     "is_published": true,
-    "display_order": 45,
+    "display_order": 50,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4339,7 +4962,7 @@
       }
     },
     "is_published": true,
-    "display_order": 46,
+    "display_order": 51,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4461,7 +5084,7 @@
       }
     },
     "is_published": true,
-    "display_order": 47,
+    "display_order": 52,
     "created_at": "2026-09-23T10:04:34.426Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   },
@@ -4513,7 +5136,7 @@
       }
     },
     "is_published": true,
-    "display_order": 48,
+    "display_order": 53,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2026-09-23T10:04:34.426Z"
   }

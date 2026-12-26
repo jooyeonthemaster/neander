@@ -5,11 +5,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { services } from '@/data/services';
 import { fetchPublishedPortfolio } from '@/lib/firebase/rest';
 import { PortfolioGallery } from '@/components/portfolio/PortfolioGallery';
+import imageRatios from '@/data/portfolio-image-ratios.json';
 import type { PortfolioImageMetadata, PortfolioItem } from '@/types/admin';
 import caseStudyCopy from '@/data/portfolio-case-studies.json';
 import Image from 'next/image';
 import { Reveal } from '@/components/fx';
-import { Title } from '@/components/site/Title';
 import { Btn } from '@/components/site/ui';
 import { Link } from '@/i18n/navigation';
 import { DEFAULT_OG_IMAGE, localeAlternates, localePath } from '@/lib/seo';
@@ -20,12 +20,25 @@ import { coreService, priceFrom, type CoreServiceKey } from '@/data/site';
 
 // 사례에 쓴 서비스 → 자세한 안내 페이지 (구매 의도 검색어용 랜딩·개발 의뢰).
 // 포트폴리오 상세로 바로 들어온 방문 96회 중 서비스·견적·문의로 넘어간 경우가 5회뿐이라 (2026-11 방문 분석)
-// 사례 아래에 같은 구성의 안내와 견적으로 가는 길을 둔다.
+// 사례 아래에 견적 · 문의 단추와 안내 글 하나를 둔다 (2026-12-26 사용자 요청: 글과 링크가 너무 많아 숨 막힘).
 const SERVICE_GUIDE: Partial<Record<ServiceKey, { href: string; ko: string; en: string }>> = {
   acscent: { href: '/insights/event-ai-perfume-experience', ko: 'AI 향수 만들기 체험 — 비용·진행 안내', en: 'AI perfume-making experience — cost & process' },
   photoBooth: { href: '/insights/ai-photo-booth-rental', ko: 'AI 포토부스 대여 — 가격·진행 안내', en: 'AI photo booth rental — pricing & process' },
   custom: { href: '/development', ko: '맞춤 AI 콘텐츠 개발 의뢰 안내', en: 'Custom AI content development' },
 };
+// 사례 주제 → 그 말을 검색하는 담당자용 안내 (제목·태그로 고른다)
+const TOPIC_GUIDE: { match: RegExp; href: string; ko: string; en: string }[] = [
+  { match: /퍼스널 ?컬러|personal color/i, href: '/insights/ai-personal-color-booth', ko: 'AI 퍼스널 컬러 부스 — 가격·운영 안내', en: 'AI personal color booth — pricing & setup' },
+  { match: /사주|관상|토정비결|타로|saju|face[- ]reading|fortune|tarot/i, href: '/insights/ai-fortune-kiosk-rental', ko: 'AI 사주·운세 체험 대여 — 가격·진행 안내', en: 'AI fortune experience rental — pricing & process' },
+  { match: /기업 행사|시상식|송년회|corporate event/i, href: '/insights/corporate-year-end-event-ai-booth', ko: '송년회·시상식 AI 체험 부스 — 구성·비용 안내', en: 'AI booths for corporate events — setup & costs' },
+];
+/** "2026.12.25–12.27" → "2026-12-25/2026-12-27" (구조화 데이터용). 날짜까지 적힌 기간만 바꾼다 */
+function isoPeriod(period?: string): string | undefined {
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})(?:\s*–\s*(?:(\d{4})\.)?(\d{2})\.(\d{2}))?$/.exec(period ?? '');
+  if (!m) return undefined;
+  const start = `${m[1]}-${m[2]}-${m[3]}`;
+  return m[5] ? `${start}/${m[4] ?? m[1]}-${m[5]}-${m[6]}` : start;
+}
 const isServiceKey = (k: string): k is ServiceKey => k in SERVICE_TEXT;
 
 /* 「한눈에 보기」의 같은 구성 시작가 — 온라인 견적 시작가(startingPrice)와 같은 값.
@@ -58,10 +71,15 @@ interface CaseStudy {
   location: string;
   services: string[];
   result: string | null;
+  /** 줄이기 전의 긴 소개 — 「자세히 보기」 안에만 둔다 */
+  overview: string | null;
   story: { objective: string; execution: string; outcome: string } | null;
+  period?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-type CaseCopy = Partial<Pick<PortfolioItem,
+type CaseCopy = { overview_ko?: string; overview_en?: string } & Partial<Pick<PortfolioItem,
   'objective_ko' | 'objective_en' | 'execution_ko' | 'execution_en' | 'outcome_ko' | 'outcome_en'>>;
 
 // 목적 → 실행 → 결과. 관리자 화면(Firestore)에 입력한 값이 있으면 우선하고, 없으면 저장소 문구를 쓴다.
@@ -75,6 +93,11 @@ function caseStory(item: PortfolioItem, locale: string): CaseStudy['story'] {
   };
   const story = { objective: pick('objective'), execution: pick('execution'), outcome: pick('outcome') };
   return story.objective && story.execution && story.outcome ? story : null;
+}
+
+function caseOverview(slug: string, locale: string): string | null {
+  const copy = (caseStudyCopy as Record<string, CaseCopy>)[slug];
+  return (locale === 'ko' ? copy?.overview_ko : copy?.overview_en || copy?.overview_ko) || null;
 }
 
 // The shared loader supplies the reviewed catalog and published CMS updates.
@@ -96,7 +119,11 @@ async function getCaseStudies(locale: string): Promise<CaseStudy[]> {
       location: (locale === 'ko' ? item.location_ko : item.location_en) || item.location || '',
       services: item.services ?? [],
       result: result || null,
+      overview: caseOverview(item.slug, locale),
       story: caseStory(item, locale),
+      period: item.period,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
     };
   });
 }
@@ -147,6 +174,12 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
   // 축제·페스타·영화제 사례에서는 축제 체험 부스 안내로도 잇는다 (축제부스·체험부스 검색어용 랜딩)
   const isFestival = project.category === 'offline' && /축제|페스타|페스티벌|영화제|festival|festa/i.test(`${project.title} ${project.tags.join(' ')}`);
 
+  const topicGuide = TOPIC_GUIDE.find((g) => g.match.test(`${project.title} ${project.tags.join(' ')}`));
+  // 안내 글은 하나만: 주제 → 축제 → 쓴 서비스 순서
+  const guide = topicGuide
+    ?? (isFestival ? { href: '/insights/festival-experience-booth', ko: '축제 체험 부스 — 구성·비용 안내', en: 'Festival experience booths — setup and costs' } : undefined)
+    ?? usedForQuote.map((k) => SERVICE_GUIDE[k]).find(Boolean);
+
   // Find next project for navigation
   const nextProject =
     studies.length > 1 ? studies[(currentIndex + 1) % studies.length] : null;
@@ -180,7 +213,6 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
   // 상품 페이지로 들어온 방문의 견적 · 연락 비율이 가장 높다). 클릭은 portfolio_glance:product|quote 로 남는다
   const linkClass = 'underline decoration-paper/30 underline-offset-4 transition-colors hover:text-paper hover:decoration-accent';
   const glance: { label: string; value: ReactNode }[] = [
-    ...(story && project.result ? [{ label: lang === 'ko' ? '결과 · 규모' : 'Outcome', value: project.result }] : []),
     ...(priced.length && project.category === 'offline'
       ? [{
           label: lang === 'ko' ? '같은 구성 비용' : 'Same setup from',
@@ -211,9 +243,34 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
     ],
   };
 
+  // 사례 글: 무엇을 · 언제 · 어디서 했는지와 사진 설명을 검색엔진 · AI 가 읽는 형태로 준다. 화면에 있는 값만 쓴다
+  const pageUrl = `${SITE_URL}${localePath(`/portfolio/${project.slug}`, locale)}`;
+  const absolute = (src: string) => (src.startsWith('http') ? src : `${SITE_URL}${src}`);
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: project.title,
+    description: project.description,
+    inLanguage: lang,
+    mainEntityOfPage: pageUrl,
+    image: project.images.map((src) => {
+      const meta = project.imageMetadata?.[src];
+      const caption = (lang === 'ko' ? meta?.caption_ko : meta?.caption_en) || undefined;
+      return { '@type': 'ImageObject', url: absolute(src), caption };
+    }),
+    datePublished: project.createdAt || undefined,
+    dateModified: project.updatedAt || undefined,
+    temporalCoverage: isoPeriod(project.period),
+    contentLocation: project.location ? { '@type': 'Place', name: project.location } : undefined,
+    keywords: project.tags.join(', ') || undefined,
+    author: { '@type': 'Organization', name: 'NEANDER', url: SITE_URL },
+    publisher: { '@type': 'Organization', name: 'NEANDER', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.png` } },
+  };
+
   return (
     <>
       <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={articleJsonLd} />
       {/* ── 첫 화면: 대표 사진 + 제목 + 프로젝트 정보 ── */}
       <section className="under-header relative isolate flex min-h-[min(54rem,100svh)] flex-col justify-end overflow-hidden bg-ink" aria-labelledby="case-study-title">
         <div className="absolute inset-0 -z-10" aria-hidden="true">
@@ -249,45 +306,20 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
         </dl>
       </section>
 
-      {/* ── 소개 · 목적 → 실행 → 결과 ───────────────────── */}
+      {/* ── 짧은 소개 → 사진 → 자세히 보기(접힘) ───────────── */}
       <section className="bg-ink">
         <div className="wrap section-y">
           <Reveal>
-            <p className="max-w-5xl whitespace-pre-line text-[clamp(1.25rem,2.3vw,2.1rem)] font-semibold leading-[1.55] tracking-[-0.03em] text-paper">
+            <p className="max-w-4xl whitespace-pre-line text-[clamp(1.15rem,1.8vw,1.65rem)] font-semibold leading-[1.65] tracking-[-0.03em] text-paper">
               {project.description}
             </p>
           </Reveal>
 
-          {/* 한눈에 보기 — 결과·규모는 사례 서술이 있으면 아래 결과 상자가 숨어 보이지 않던 값이다 */}
-          {(glance.length > 0) && (
+          {project.result && (
             <Reveal delay={60}>
-              <dl className="mt-10 max-w-5xl border-y border-paper/15 py-5 text-[0.98rem] leading-relaxed" data-testid="case-glance" data-cta-area="portfolio_glance">
-                {glance.map((g) => (
-                  <div key={g.label} className="grid gap-x-6 gap-y-1 py-1.5 sm:grid-cols-[9rem_1fr]">
-                    <dt className="t-label !text-[0.64rem] pt-1 text-paper/50">{g.label}</dt>
-                    <dd className="text-paper/85">{g.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-          )}
-
-          {story ? (
-            <ol className="mt-14 grid gap-px border border-paper/15 bg-paper/15 md:grid-cols-3 lg:mt-20">
-              {(['objective', 'execution', 'outcome'] as const).map((step, i) => (
-                <Reveal as="li" key={step} delay={i * 90} className={step === 'outcome' ? 'bg-paper p-7 text-ink lg:p-9' : 'bg-ink p-7 lg:p-9'}>
-                  <h2 className={step === 'outcome' ? 't-label flex items-center gap-3 text-ink/60' : 't-label flex items-center gap-3 text-paper/55'}>
-                    <span className={step === 'outcome' ? 'text-ink' : 'text-accent'}>{String(i + 1).padStart(2, '0')}</span>
-                    {t(`detail.${step}`)}
-                  </h2>
-                  <p className={step === 'outcome' ? 'mt-5 text-[1.05rem] font-semibold leading-[1.75] tracking-[-0.01em]' : 'mt-5 text-[1.02rem] leading-[1.75] text-paper/75'}>{story[step]}</p>
-                </Reveal>
-              ))}
-            </ol>
-          ) : project.result && (
-            <Reveal delay={120} className="mt-14 bg-paper p-7 text-ink lg:mt-20 lg:p-10">
-              <h2 className="t-label text-ink/55">{t('detail.result')}</h2>
-              <p className="mt-4 text-[clamp(1.25rem,2.2vw,2rem)] font-bold leading-snug tracking-[-0.03em]">{project.result}</p>
+              <p className="mt-5 max-w-4xl text-[0.95rem] leading-relaxed text-paper/60">
+                <span className="sr-only">{t('detail.result')}: </span>{project.result}
+              </p>
             </Reveal>
           )}
 
@@ -296,66 +328,65 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
             <PortfolioGallery
               images={project.images}
               metadata={project.imageMetadata}
+              ratios={Object.fromEntries(Object.entries(imageRatios).filter(([src]) => project.images.includes(src)))}
               title={project.title}
               locale={locale}
               heading={t('detail.gallery')}
             />
           </div>
+
+          {/* 자세히 보기 — 목적 · 실행 · 결과와 비용 조건. 접혀 있어도 HTML 에는 그대로 있다 */}
+          {(project.overview || story || glance.length > 0) && (
+            <details data-cta-area="portfolio_more" className="group mt-12 border-y border-paper/15 lg:mt-16">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-[1.02rem] font-semibold text-paper transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+                {lang === 'ko' ? '자세히 보기' : 'More details'}
+                <span aria-hidden="true" className="text-xl font-normal transition-transform duration-300 group-open:rotate-45">+</span>
+              </summary>
+              <dl className="max-w-4xl space-y-6 pb-9 pt-3 text-[0.98rem] leading-[1.75]" data-testid="case-glance" data-cta-area="portfolio_glance">
+                {[
+                  ...(project.overview ? [{ label: lang === 'ko' ? '소개' : 'Overview', value: project.overview as ReactNode }] : []),
+                  ...(story ? (['objective', 'execution', 'outcome'] as const).map((step) => ({ label: t(`detail.${step}`), value: story[step] as ReactNode })) : []),
+                  ...glance,
+                ].map((row) => (
+                  <div key={row.label} className="grid gap-x-6 gap-y-1 sm:grid-cols-[9rem_1fr]">
+                    <dt className="text-[0.9rem] text-paper/55">{row.label}</dt>
+                    <dd className="text-paper/85">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
         </div>
       </section>
 
-      {/* ── 이 프로젝트에 쓴 서비스 → 안내 · 견적 ─────────
+      {/* ── 견적 · 문의 ─────────────────────────────────
           포트폴리오 상세는 끝까지 읽는 비율이 가장 높은데(스크롤 중앙값 87%) 절반이 그대로 나간다.
-          그래서 읽고 난 자리에 같은 구성의 견적으로 가는 길을 크게 둔다. */}
+          그래서 읽고 난 자리에 견적 · 문의 단추 두 개와 안내 글 하나만 둔다. */}
       {usedForQuote.length > 0 && (
-        <section aria-labelledby="used-services-title" className="border-t border-paper/10 bg-ink">
-          <div className="wrap section-y">
-            <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-              <div>
-                <Reveal><p className="t-label text-paper/55"><span className="mr-4 text-accent">→</span>SERVICES USED</p></Reveal>
-                <Title id="used-services-title" en={['SAME SETUP,', 'YOUR EVENT.']} ko={lang === 'ko' ? '이 프로젝트에 쓴 서비스' : undefined} className="mt-6" />
-              </div>
-              <Reveal delay={120} className="max-w-md text-[1.05rem] leading-relaxed text-paper/60 lg:text-right">
-                {lang === 'ko' ? '비슷한 행사를 준비 중이라면 같은 구성으로 금액을 바로 확인해 보세요.' : 'Planning something similar? Check the price for the same setup right away.'}
-              </Reveal>
-            </div>
-            <ul className="mt-12 border-t border-paper/15">
-              {usedForQuote.map((key, i) => {
-                const guide = SERVICE_GUIDE[key];
-                return (
-                  <Reveal as="li" key={key} delay={i * 70} className="grid items-center gap-x-10 gap-y-4 border-b border-paper/15 py-7 lg:grid-cols-[minmax(0,18rem)_1fr_auto]">
-                    <h3 className="text-[1.4rem] font-bold tracking-[-0.03em] text-paper">{SERVICE_TEXT[key].name[lang]}</h3>
-                    <p className="text-[0.95rem] leading-relaxed text-paper/60">{SERVICE_TEXT[key].summary[lang]}</p>
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <Link href={{ pathname: '/quote', query: { item: key } }} className="inline-flex min-h-11 items-center gap-2.5 bg-paper px-5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-accent">
-                        {lang === 'ko' ? '이 구성으로 견적 내기' : 'Get a quote for this'} <span aria-hidden="true" className="font-display">→</span>
-                      </Link>
-                      {guide && (
-                        <Link href={guide.href} className="text-sm font-medium text-paper/70 underline decoration-paper/30 underline-offset-4 transition-colors hover:text-paper hover:decoration-paper">{guide[lang]}</Link>
-                      )}
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </ul>
-            {isFestival && (
-              <p className="mt-7 text-[0.95rem] text-paper/60">
-                {lang === 'ko' ? '축제에 체험 부스를 준비 중이라면 ' : 'Planning booths for a festival? '}
-                <Link href="/insights/festival-experience-booth" className="font-semibold text-paper underline decoration-paper/40 underline-offset-4 hover:decoration-accent">
-                  {lang === 'ko' ? '축제 체험 부스 — 구성·비용 안내 →' : 'Festival experience booths — setup and costs →'}
-                </Link>
-              </p>
-            )}
-            <div className="mt-10 flex flex-wrap gap-3" data-cta-area="portfolio_detail">
-              <Btn href={firstQuoteKey ? { pathname: '/quote', query: { item: firstQuoteKey } } : '/quote'} variant="fill" arrow>{lang === 'ko' ? '온라인 견적으로 금액 보기' : 'See the price online'}</Btn>
-              <Btn href="/contact">{t('detail.ctaTitle')}</Btn>
+        <section aria-labelledby="case-cta-title" className="border-t border-paper/10 bg-ink">
+          <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-8 py-[clamp(3rem,6vw,5rem)]">
+            <Reveal>
+              <h2 id="case-cta-title" className="t-kr-title text-[clamp(1.4rem,2.4vw,2.1rem)] text-paper">{t('detail.ctaTitle')}</h2>
+              {priced.length > 0 && project.category === 'offline' && (
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-paper/60">
+                  {priced.map((k) => `${SERVICE_TEXT[k].name[lang]} ${priceFrom(k, lang)}`).join(' · ')}
+                  {lang === 'ko' ? ' (VAT 별도)' : ' (excl. VAT)'}
+                </p>
+              )}
+              {guide && (
+                <Link href={guide.href} className="mt-3 inline-flex min-h-11 items-center text-[0.95rem] text-paper/70 underline decoration-paper/30 underline-offset-4 transition-colors hover:text-paper hover:decoration-accent">{guide[lang]}</Link>
+              )}
+            </Reveal>
+            <div className="flex flex-wrap gap-3" data-cta-area="portfolio_detail">
+              <Btn href={{ pathname: '/quote', query: { item: firstQuoteKey } }} variant="fill" arrow>{lang === 'ko' ? '견적 보기' : 'See the price'}</Btn>
+              <Btn href="/contact">{lang === 'ko' ? '문의하기' : 'Contact us'}</Btn>
             </div>
           </div>
         </section>
       )}
 
       {/* ── 다음 프로젝트 ──────────────────────────────── */}
-      <section className="border-t border-paper/10 bg-ink">
+      <section className="border-t border-paper/10 bg-ink" data-cta-area="portfolio_next">
         {nextProject && (
           <Link href={`/portfolio/${nextProject.slug}`} data-cursor="NEXT" className="group relative isolate block overflow-hidden">
             {nextImage && (

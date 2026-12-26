@@ -324,6 +324,7 @@ export const LANDINGS: Insight[] = [
         { type: 'h2', text: '운영 사례' },
         { type: 'gallery', images: [PIC.epPerf.ko, PIC.jimffBooth.ko, PIC.kgs2.ko, PIC.tvw1.ko, PIC.ptBooth.ko, PIC.jcBooth.ko] },
         { type: 'links', items: [
+          { text: '2026 대한민국 주거복지 FESTA (서울 양재 aT센터) — 우리집 향만들기 AI 조향사', href: '/portfolio/korea-housing-welfare-festa-2026' },
           { text: '은평구진로직업체험지원센터 AI 페스티벌 2026 — 맞춤 향수 100인분', href: '/portfolio/eunpyeong-ai-festival-2026' },
           { text: '제천국제음악영화제 2026 — OST페어 체험 프로그램', href: '/portfolio/jimff-2026-ost-fair' },
           { text: '종로문화재단 종로 열린 책마루 — 독서 취향과 향 체험', href: '/portfolio/jongno-open-book-maru-2026' },
@@ -445,6 +446,8 @@ export const LANDINGS: Insight[] = [
         ] },
         { type: 'h2', text: '운영 사례' },
         { type: 'links', items: [
+          { text: 'NH투자증권 시상식 2026 THE STARS 100 (서울 상암) — AI 관상 포토부스 2대', href: '/portfolio/nh-securities-the-stars-100-2026' },
+          { text: '2026 대한민국 주거복지 FESTA (서울 양재 aT센터) — AI 토정비결 로봇', href: '/portfolio/korea-housing-welfare-festa-2026' },
           { text: '2026 소원성취페스타 (금천 오미생태공원) — 한복을 입힌 AI 사주 포토부스', href: '/portfolio/sowon-festa-saju-photobooth-2026' },
           { text: '평택 AI 페스타 2026 (평택아트센터) — 방문객이 직접 조작하는 AI 체험 4종', href: '/portfolio/pyeongtaek-ai-festa-2026' },
         ] },
@@ -539,6 +542,7 @@ export const LANDINGS: Insight[] = [
         { type: 'callout', title: '연말은 일찍', text: `보유 장비가 포토부스 ${PHOTO_BOOTH.maxBooths}대, 키오스크 ${KIOSK.maxKiosks}대라 행사가 몰리는 연말에는 일정을 일찍 잡아 주세요.` },
         { type: 'h2', text: '기업·기관 행사 사례' },
         { type: 'links', items: [
+          { text: 'NH투자증권 시상식 2026 THE STARS 100 (서울 상암) — AI 소믈리에·AI 관상 포토부스', href: '/portfolio/nh-securities-the-stars-100-2026' },
           { text: '한국엡손 원데이클래스 — AI로 만드는 나만의 향수', href: '/portfolio/epson-oneday-class-2025' },
           { text: '한국관광공사 — AI 조향 클래스 프로그램·교안', href: '/portfolio/kto-ai-perfume-class-2026' },
           { text: '휴리즈 HUREASE — 브랜드 런칭 공간·운영', href: '/portfolio/hurease-launch-2025' },
@@ -616,6 +620,7 @@ export const LANDINGS: Insight[] = [
         { type: 'p', text: `키오스크만 빌리면 운송비가 더 낮습니다(경상 +${man(KIOSK.travel.gyeongsang)}). AI 향수 만들기는 조향 팀 출장비가 따로 있습니다. ${NO_ISLANDS_KO}` },
         { type: 'h2', text: '축제 운영 사례' },
         { type: 'links', items: [
+          { text: '제천 겨울왕국 페스티벌 (제천 문화의거리) — JIMFF 홍보부스 「JIMFFLEX」, AI 포토부스', href: '/portfolio/jimff-winter-jimfflex-booth-2026' },
           { text: '2026 안산사이언스밸리 과학축제 (한양대 ERICA) — AI 포토부스 〈미래로 가는 타임캡슐〉, 이틀간 316팀·약 860명', href: '/portfolio/ansan-science-festival-2026' },
           { text: '2026 소원성취페스타 (금천 오미생태공원) — 한복을 입힌 AI 사주 포토부스', href: '/portfolio/sowon-festa-saju-photobooth-2026' },
           { text: 'K-WAVE DANCE FESTIVAL 2026 (서울 이태원) — AI 조향사·AI 포토부스, 4개 언어 운영', href: '/portfolio/kwave-dance-festival-2026' },
@@ -645,6 +650,7 @@ export const LANDINGS: Insight[] = [
         { type: 'p', text: `On-site staff is ${krw(COMMON.staffPerDay)} per person per day. ${POWER_EN} ${NO_ISLANDS_EN}` },
         { type: 'h2', text: 'Festival work' },
         { type: 'links', items: [
+          { text: 'Jecheon winter festival — JIMFF promotional booth "JIMFFLEX" with an AI photo booth', href: '/portfolio/jimff-winter-jimfflex-booth-2026' },
           { text: 'Ansan Science Valley Science Festival 2026 — AI photo booth, 316 groups in two days', href: '/portfolio/ansan-science-festival-2026' },
           { text: 'Sowon Seongchwi Festa 2026 — AI saju photo booth dressed in hanbok', href: '/portfolio/sowon-festa-saju-photobooth-2026' },
           { text: 'K-WAVE DANCE FESTIVAL 2026 — AI perfumer and AI photo booth, in four languages', href: '/portfolio/kwave-dance-festival-2026' },
@@ -877,6 +883,9 @@ export const LANDINGS: Insight[] = [
         { type: 'h2', text: '운영 사례' },
         { type: 'gallery', cols: 2, images: [PIC.jbnu.ko, PIC.epHall.ko] },
         { type: 'links', items: [
+          { text: '「19.99」 행사 (수원 광교 GH) — AI 퍼스널컬러 포토부스 2대, 결과 카드 인화', href: '/portfolio/gwanggyo-1999-ai-personal-color-2026' },
+          { text: '2026 제물포 팝업 캠퍼스 (인천 상상플랫폼) — AI 퍼스널 컬러 포토부스 무인 운영', href: '/portfolio/jemulpo-popup-campus-personal-color-2026' },
+          { text: '펀그라운드 별내 — AI 포토부스 (AI 퍼스널 컬러 포함)', href: '/portfolio/funground-byeollae-photobooth-2026' },
           { text: '은평구진로직업체험지원센터 AI 페스티벌 2026 — AI 퍼스널컬러 진단 부스', href: '/portfolio/eunpyeong-ai-festival-2026' },
           { text: '전북대학교 전공탐색 박람회 — AI 퍼스널컬러·캐리커처·미래직업 체험', href: '/portfolio/jbnu-major-fair-2026' },
           { text: 'AI 퍼스널 컬러 진단 — 체험 소개', href: '/services/ai-personal-color' },

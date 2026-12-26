@@ -112,7 +112,7 @@ export function HomeHero() {
               className="absolute inset-0 transition-opacity duration-700 ease-out"
               style={{ opacity: preview === i ? 1 : 0 }}
             >
-              <Image src={s.image} alt={SERVICE_TEXT[s.key].name[lang]} fill sizes="100vw" loading="lazy" className="object-cover" />
+              <Image src={s.image} alt={SERVICE_TEXT[s.key].name[lang]} fill sizes="100vw" loading="lazy" style={{ objectPosition: s.focus }} className="object-cover" />
             </div>
           ))}
         </motion.div>
@@ -195,7 +195,7 @@ export function HomeHero() {
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-paper transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
                 <span className="t-label relative text-accent max-lg:hidden">{s.no}</span>
                 <span className="relative block aspect-[16/10] w-full shrink-0 sm:aspect-[4/3] overflow-hidden bg-paper/10 lg:aspect-square lg:w-[4.5rem]">
-                  <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 72px, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none" />
+                  <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 72px, 33vw" style={{ objectPosition: s.focus }} className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none" />
                 </span>
                 <span className="relative min-w-0 flex-1">
                   <span className="block font-display text-[1.05rem] font-extrabold uppercase leading-tight tracking-[-0.005em] text-paper max-lg:hidden lg:text-[1.35rem]">{s.en.join(' ')}</span>

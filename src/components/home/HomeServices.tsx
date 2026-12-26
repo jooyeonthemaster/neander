@@ -58,6 +58,7 @@ export function HomeServices() {
                 alt={`${name} — ${s.caption[lang]}`}
                 fill
                 sizes="(min-width: 1024px) 55vw, 100vw"
+                style={{ objectPosition: s.focus }}
                 className={cn('-z-20 object-cover transition-[transform,filter] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]', isOpen ? 'scale-100 lg:brightness-100' : 'scale-110 lg:brightness-[0.55] lg:saturate-[0.6]')}
               />
               <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/50 via-ink/20 to-ink/95" aria-hidden="true" />

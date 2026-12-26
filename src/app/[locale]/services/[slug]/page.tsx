@@ -27,7 +27,7 @@ import { serviceJsonLd, serviceLanding, serviceSearchDescription, serviceSearchT
 import { JsonLd } from '@/components/seo/JsonLd';
 import { GuideCards } from '@/components/services/GuideCards';
 import { guidesForExperience } from '@/data/event-guides';
-import { EXPERIENCE_PHOTOS } from '@/data/experience-photos';
+import { EXPERIENCE_PHOTOS, PROGRAM_CASES } from '@/data/experience-photos';
 import { fetchPublishedPortfolio } from '@/lib/firebase/rest';
 import type { PortfolioItem } from '@/types/admin';
 import { coreService, type CoreServiceKey } from '@/data/site';
@@ -49,15 +49,17 @@ import { ProductPricing } from '@/components/services/ProductPricing';
    ───────────────────────────────────────────────────────── */
 
 // 이 체험을 실제로 운영한 행사 사례 (최대 3건).
-// 서비스 카드 사진의 출처 사례(EXPERIENCE_PHOTOS)를 먼저, AI 향수·AI 포토부스는 같은 서비스를 쓴 행사 사례를 더한다.
+// 그 프로그램을 운영한 사례(PROGRAM_CASES, 없으면 카드 사진의 출처 EXPERIENCE_PHOTOS)를 먼저, AI 향수·AI 포토부스는 같은 서비스를 쓴 행사 사례를 더한다.
 // 사례 ↔ 서비스를 서로 이어 검색엔진이 실적을 함께 읽고, 방문자도 실제 현장을 볼 수 있게 한다.
 async function operatedCases(slug: string, serviceKey: string | null): Promise<PortfolioItem[]> {
   const portfolio = await fetchPublishedPortfolio();
   const picked: PortfolioItem[] = [];
-  const exact = EXPERIENCE_PHOTOS[slug]?.portfolioSlug;
-  const exactItem = exact ? portfolio.find((p) => p.slug === exact) : undefined;
-  if (exactItem) picked.push(exactItem);
-  if (serviceKey === 'acscent' || serviceKey === 'photoBooth') {
+  const photoCase = EXPERIENCE_PHOTOS[slug]?.portfolioSlug;
+  for (const caseSlug of PROGRAM_CASES[slug] ?? (photoCase ? [photoCase] : [])) {
+    const item = portfolio.find((p) => p.slug === caseSlug);
+    if (item && picked.length < 3) picked.push(item);
+  }
+  if (serviceKey === 'acscent' || (serviceKey === 'photoBooth' && !PROGRAM_CASES[slug])) {
     for (const p of portfolio) {
       if (picked.length >= 3) break;
       if (p.category === 'offline' && p.services?.includes(serviceKey) && !picked.includes(p)) picked.push(p);
@@ -132,6 +134,8 @@ export default async function ExperienceDetailPage({ params }: Props) {
 
   const quoteService = serviceForExperience(slug, exp.pillar);
   const cases = await operatedCases(slug, quoteService);
+  // 다른 포토부스 행사로 채운 목록이면 제목을 「AI 포토부스 운영 사례」로 쓴다 — 그 프로그램을 운영한 것처럼 보이지 않게
+  const filledCases = quoteService === 'photoBooth' && !PROGRAM_CASES[slug] && cases.some((c) => c.slug !== EXPERIENCE_PHOTOS[slug]?.portfolioSlug);
 
   /* -- Strings -------------------------------------------- */
   const name = t(exp.nameKey);
@@ -411,14 +415,14 @@ export default async function ExperienceDetailPage({ params }: Props) {
 
       {/* ── CASES ──────────────────────────────────────── */}
       {cases.length > 0 && (
-        <section aria-labelledby="operated-cases-title" className="border-t border-paper/10 bg-ink">
+        <section aria-labelledby="operated-cases-title" data-cta-area="service_cases" className="border-t border-paper/10 bg-ink">
           <div className="wrap section-y">
             <SectionHead
               id="operated-cases-title"
               no={next()}
               label="CASES"
               en={['FROM', 'THE FIELD.']}
-              ko={ko ? `${name} 운영 사례` : undefined}
+              ko={ko ? `${filledCases ? 'AI 포토부스' : name} 운영 사례` : undefined}
               aside={<ArrowLink href="/portfolio">{ko ? '전체 프로젝트' : 'ALL PROJECTS'}</ArrowLink>}
             />
             <ul className="mt-12 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

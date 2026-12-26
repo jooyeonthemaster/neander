@@ -24,7 +24,7 @@ export async function GET() {
   const cases = portfolio
     .filter((p) => p.category === 'offline')
     .slice(0, 20)
-    .map((p) => `- [${p.title_ko}](${SITE_URL}/portfolio/${p.slug})${p.client_ko || p.client ? ` — ${p.client_ko || p.client}` : ''}${p.year ? `, ${p.year}` : ''}`);
+    .map((p) => `- [${p.title_ko}](${SITE_URL}/portfolio/${p.slug})${p.client_ko || p.client ? ` — ${p.client_ko || p.client}` : ''}${p.period_ko || p.period || p.year ? `, ${p.period_ko || p.period || p.year}` : ''}${p.location_ko || p.location ? `, ${p.location_ko || p.location}` : ''}${p.result_ko ? `. ${p.result_ko}` : ''}`);
 
   const guides = INSIGHTS.map((i) => `- [${i.ko.title}](${SITE_URL}/insights/${i.slug}): ${i.ko.description}`);
 

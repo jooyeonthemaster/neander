@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { BOOTH_PROGRAMS } from '@/data/product-lines';
 import { ROBOT_FLOWS } from '@/data/program-previews';
-import { SAJU_ROBOT_CASE, SAJU_ROBOT_IMAGES, SAJU_ROBOT_PATH, SAJU_ROBOT_PROGRAM, sajuRobotCopy } from '@/data/saju-robot-page';
+import { SAJU_ROBOT_CASE, SAJU_ROBOT_CASE_2, SAJU_ROBOT_IMAGES, SAJU_ROBOT_PATH, SAJU_ROBOT_PROGRAM, sajuRobotCopy } from '@/data/saju-robot-page';
 import { priceFrom } from '@/data/site';
 import { SITE_URL } from '@/lib/constants';
 import { startingPrice } from '@/lib/quote/engine';
@@ -166,7 +166,7 @@ export async function SajuRobotPage({ locale }: { locale: string }) {
       </section>
 
       {/* ── ON SITE ────────────────────────────────────── */}
-      <section className="border-t border-paper/10 bg-ink">
+      <section data-cta-area="service_cases" className="border-t border-paper/10 bg-ink">
         <div className="wrap section-y">
           <SectionHead
             no={next()}
@@ -182,6 +182,24 @@ export async function SajuRobotPage({ locale }: { locale: string }) {
                   <figure>
                     <div className="relative aspect-[4/3] overflow-hidden bg-ink-2">
                       <Image src={g.src} alt={g.alt} fill sizes="(min-width: 1024px) 31vw, 48vw" className="object-cover" />
+                    </div>
+                    <figcaption className="mt-2.5 text-[13px] text-paper/55 sm:text-[0.92rem]">{g.alt}</figcaption>
+                  </figure>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <h3 className="t-kr-title text-[1.35rem] text-paper">{ko ? '2026 대한민국 주거복지 FESTA 현장' : '2026 Korea Housing Welfare FESTA'}</h3>
+            <ArrowLink href={`/portfolio/${SAJU_ROBOT_CASE_2}`}>{ko ? '운영 사례 자세히' : 'SEE THE PROJECT'}</ArrowLink>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+            {copy.gallery2.map((g, i) => (
+              <li key={g.src}>
+                <Reveal variant="clip" delay={i * 90}>
+                  <figure>
+                    <div className="relative aspect-[4/3] overflow-hidden bg-ink-2">
+                      <Image src={g.src} alt={g.alt} fill sizes="48vw" className="object-cover" />
                     </div>
                     <figcaption className="mt-2.5 text-[13px] text-paper/55 sm:text-[0.92rem]">{g.alt}</figcaption>
                   </figure>

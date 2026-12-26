@@ -17,10 +17,10 @@ import { ArrowLink, SectionLabel } from '@/components/site/ui';
    「들고 가는 AI」라서 손님이 만든 향수 · 받은 결과 카드 · 현장 부스 사진을 섞는다 (모두 포트폴리오에 실린 실제 사진) */
 const P = '/images/portfolio';
 const PHOTOS = [
-  `${P}/archive/sowon-festa-saju-photobooth-2026-04.webp`, `${P}/archive/eunpyeong-ai-festival-2026-01.webp`, `${P}/korea-grand-sale-2026-1.webp`,
-  `${P}/archive/acscent-packaging-design-01.webp`, `${P}/archive/jimff-2026-ost-fair-03.webp`, `${P}/archive/ansan-science-festival-2026-01.webp`,
-  `${P}/tourism-venture-week-2025-1.webp`, `${P}/archive/acscent-saju-collection-2026-01.webp`, `${P}/archive/eunpyeong-ai-festival-2026-03.webp`,
-  `${P}/korea-grand-sale-2026-2.webp`, `${P}/archive/pyeongtaek-ai-festa-2026-03.webp`, `${P}/archive/jecheon-music-film-festival-02.webp`,
+  `${P}/archive/sowon-festa-saju-photobooth-2026-04.webp`, `${P}/archive/jimff-winter-jimfflex-booth-2026-01.webp`, `${P}/korea-grand-sale-2026-1.webp`,
+  `${P}/archive/acscent-packaging-design-01.webp`, `${P}/archive/jimff-2026-ost-fair-03.webp`, `${P}/archive/nh-securities-the-stars-100-2026-03.webp`,
+  `${P}/archive/gwanggyo-1999-ai-personal-color-2026-07.webp`, `${P}/archive/acscent-saju-collection-2026-01.webp`, `${P}/archive/eunpyeong-ai-festival-2026-03.webp`,
+  `${P}/archive/korea-housing-welfare-festa-2026-04.webp`, `${P}/archive/pyeongtaek-ai-festa-2026-03.webp`, `${P}/archive/nh-securities-the-stars-100-2026-06.webp`,
 ];
 const COLUMNS = [0, 1, 2].map((c) => PHOTOS.filter((_, i) => i % 3 === c));
 

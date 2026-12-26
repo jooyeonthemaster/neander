@@ -23,6 +23,8 @@ export const SAJU_ROBOT_IMAGES = {
   touch: '/images/services/saju-robot/robot-touch.webp',
 };
 export const SAJU_ROBOT_CASE = 'sowon-festa-saju-photobooth-2026';
+/** 로봇을 운영한 두 번째 행사 — 현장 사진 구역 아래에 사진 2장과 사례 링크로 보여 준다 */
+export const SAJU_ROBOT_CASE_2 = 'korea-housing-welfare-festa-2026';
 
 const AR = '/images/portfolio/archive/sowon-festa-saju-photobooth-2026-';
 
@@ -104,6 +106,10 @@ export function sajuRobotCopy(lang: Lang) {
       { src: `${AR}04.webp`, ko: '출력된 사주 카드', en: 'A printed saju card' },
       { src: `${AR}06.webp`, ko: '밤까지 이어진 체험 줄', en: 'Guests lining up into the night' },
       { src: `${AR}07.webp`, ko: 'QR로 휴대폰에 받은 결과', en: 'The result saved to a phone by QR' },
+    ].map((g) => ({ src: g.src, alt: ko ? g.ko : g.en })),
+    gallery2: [
+      { src: `/images/portfolio/archive/${SAJU_ROBOT_CASE_2}-06.webp`, ko: '「주거복지 AI 토정비결」을 풀어 주는 한복 입은 AI 로봇', en: 'The AI robot in hanbok that gave housing-themed fortune readings' },
+      { src: `/images/portfolio/archive/${SAJU_ROBOT_CASE_2}-08.webp`, ko: 'AI 토정비결 로봇(오른쪽)과 「미래가족 상상하기」 AI 포토부스(왼쪽)', en: 'The AI fortune robot (right) beside the "Imagine Your Future Family" AI photo booth (left)' },
     ].map((g) => ({ src: g.src, alt: ko ? g.ko : g.en })),
     spec: ko
       ? [

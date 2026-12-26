@@ -143,6 +143,24 @@ export const timelineData: TimelineEntry[] = [
         icon: '🎬',
         image: '/images/portfolio/jimff-2026-ost-fair-1.webp',
       },
+      {
+        titleKey: 'nhStars',
+        descriptionKey: 'nhStarsDesc',
+        icon: '🍷',
+        image: '/images/portfolio/archive/nh-securities-the-stars-100-2026-03.webp',
+      },
+      {
+        titleKey: 'housingFesta',
+        descriptionKey: 'housingFestaDesc',
+        icon: '🏠',
+        image: '/images/portfolio/archive/korea-housing-welfare-festa-2026-02.webp',
+      },
+      {
+        titleKey: 'jimfflex',
+        descriptionKey: 'jimfflexDesc',
+        icon: '📷',
+        image: '/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-10.webp',
+      },
     ],
   },
 ];

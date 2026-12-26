@@ -80,4 +80,28 @@ export const EXPERIENCE_PHOTOS: Partial<Record<string, ExperiencePhoto>> = {
     eventEn: 'JBNU Major Exploration Fair 2026',
     portfolioSlug: 'jbnu-major-fair-2026',
   },
+  // NH투자증권 시상식: 'SIP! AI 소믈리에' 키오스크와 와인 10종
+  'ai-sommelier': {
+    src: '/images/services/experiences/ai-sommelier.webp',
+    eventKo: 'NH투자증권 THE STARS 100 2026',
+    eventEn: 'NH Investment & Securities THE STARS 100 2026',
+    portfolioSlug: 'nh-securities-the-stars-100-2026',
+  },
+  // NH투자증권 시상식: 'FACE! AI 관상' 포토부스 2대
+  'ai-face-reading': {
+    src: '/images/services/experiences/ai-face-reading.webp',
+    eventKo: 'NH투자증권 THE STARS 100 2026',
+    eventEn: 'NH Investment & Securities THE STARS 100 2026',
+    portfolioSlug: 'nh-securities-the-stars-100-2026',
+  },
+};
+
+/** 프로그램 상세 「운영 사례」에 먼저 보여 줄 행사 (순서대로, 최대 3건) — 그 프로그램을 실제로 운영한 사례만 적는다.
+    여기 적은 포토부스 프로그램은 다른 포토부스 사례로 채우지 않는다. 없는 프로그램은 위 사진의 출처 사례를 먼저 쓴다. */
+export const PROGRAM_CASES: Partial<Record<string, string[]>> = {
+  'ai-personal-color': ['gwanggyo-1999-ai-personal-color-2026', 'jemulpo-popup-campus-personal-color-2026', 'eunpyeong-ai-festival-2026'],
+  'ai-face-reading': ['nh-securities-the-stars-100-2026'],
+  'ai-fortune-robot': ['sowon-festa-saju-photobooth-2026', 'korea-housing-welfare-festa-2026', 'jimff-winter-jimfflex-booth-2026'],
+  'ai-future-family': ['korea-housing-welfare-festa-2026', 'pyeongtaek-ai-festa-2026'],
+  'ai-scent-soulmate': ['korea-housing-welfare-festa-2026', 'korea-grand-sale-2026'],
 };

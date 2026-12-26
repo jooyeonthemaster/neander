@@ -33,9 +33,9 @@ function SceneBackdrop({ src, tag, alt, className, tagClassName }: { src: string
 
 // 대표 작업 — slug는 포트폴리오 데이터(src/data/portfolio-catalog.json)의 slug와 같다
 const WORK = [
-  { key: 'jimff', slug: 'jimff-2026-ost-fair', image: '/images/portfolio/jimff-2026-ost-fair-1.webp' },
-  { key: 'seoulWriters', slug: 'seoul-writers-festival', image: '/images/portfolio/seoul-writers-festival-1.webp' },
-  { key: 'acscentId', slug: 'acscent-id', image: '/images/portfolio/acscent-id-1.webp' },
+  { key: 'jimfflex', slug: 'jimff-winter-jimfflex-booth-2026', image: '/images/portfolio/archive/jimff-winter-jimfflex-booth-2026-10.webp' },
+  { key: 'nhStars', slug: 'nh-securities-the-stars-100-2026', image: '/images/portfolio/archive/nh-securities-the-stars-100-2026-03.webp' },
+  { key: 'housingFesta', slug: 'korea-housing-welfare-festa-2026', image: '/images/portfolio/archive/korea-housing-welfare-festa-2026-02.webp' },
 ] as const;
 
 // 운영 기기 — 이미지는 실제 기기 사진(안산 과학축제 포토부스 · JIMFF 키오스크)을 바탕으로 Seedream 5.5 로 만든 연출 컷 (2026-11-21).
@@ -174,7 +174,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       {/* ── 대표 작업 ──────────────────────────────────── */}
-      <section aria-labelledby="work-title" className="border-t border-paper/10 bg-ink">
+      <section aria-labelledby="work-title" data-cta-area="about_work" className="border-t border-paper/10 bg-ink">
         <div className="wrap section-y">
           <SectionHead id="work-title" no="04" label={t('work.label')} en={['FROM', 'THE FIELD.']} ko={ko ? t('work.title') : undefined} aside={<ArrowLink href="/portfolio">{t('work.more')}</ArrowLink>} />
           <ul className="mt-14 grid gap-x-5 gap-y-10 md:grid-cols-3">

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useFirestorePortfolio, type DisplayPortfolio } from '@/hooks/useFirestorePortfolio';
-import { HOME_WORK_PRIORITY } from '@/data/site';
+import { HOME_WORK_IMAGE, HOME_WORK_PRIORITY } from '@/data/site';
 import { Reveal } from '@/components/fx';
 import { Title } from '@/components/site/Title';
 import { ArrowLink, SectionLabel } from '@/components/site/ui';
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 /* ─────────────────────────────────────────────────────────
    홈 「FROM THE FIELD」 — 운영 사례 6건.
-   기업·기관 방문자가 많이 본 사례(HOME_WORK_PRIORITY)를 먼저 올리고, 모자라면 관리자가 '대표'로 표시한 사례로 채운다.
+   최근 사례와 많이 본 사례(HOME_WORK_PRIORITY)를 먼저 올리고, 모자라면 관리자가 '대표'로 표시한 사례로 채운다.
    ───────────────────────────────────────────────────────── */
 
 function pick(projects: DisplayPortfolio[]): DisplayPortfolio[] {
@@ -38,7 +38,7 @@ export function HomeWork() {
   if (items.length === 0) return null;
 
   return (
-    <section id="work" className="relative bg-ink">
+    <section id="work" data-cta-area="home_work" className="relative bg-ink">
       <div className="wrap section-y">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -52,6 +52,7 @@ export function HomeWork() {
           {items.map((p, i) => {
             const title = ko ? p.title_ko : p.title_en || p.title_ko;
             const client = (ko ? p.client_ko : p.client_en) || p.client;
+            const image = HOME_WORK_IMAGE[p.slug] ?? p.thumbnail;
             return (
               <li key={p.slug} className={cn(i === 0 && 'sm:col-span-2 lg:row-span-2')}>
                 <Reveal variant="clip" delay={(i % 3) * 90} className="h-full">
@@ -60,9 +61,9 @@ export function HomeWork() {
                     data-cursor="VIEW"
                     className={cn('group relative block h-full w-full overflow-hidden bg-ink-2', i === 0 ? 'aspect-[4/3] lg:aspect-auto lg:min-h-[38rem]' : 'aspect-[4/3]')}
                   >
-                    {p.thumbnail && (
+                    {image && (
                       <Image
-                        src={p.thumbnail}
+                        src={image}
                         alt={title}
                         fill
                         sizes={i === 0 ? '(min-width: 1024px) 62vw, 100vw' : '(min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw'}

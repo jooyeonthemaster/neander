@@ -105,7 +105,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
             { label: 'Hours', value: `${COMMON.baseHours} hours per day as standard` },
           ],
       lineupSub: ko ? '같은 부스에 행사에 맞는 테마를 담습니다.' : 'One booth, themed for your event.',
-      caseSlugs: ['pyeongtaek-ai-festa-2026', 'ansan-science-festival-2026', 'kwave-dance-festival-2026', 'sowon-festa-saju-photobooth-2026'],
+      caseSlugs: ['nh-securities-the-stars-100-2026', 'jimff-winter-jimfflex-booth-2026', 'ansan-science-festival-2026', 'kwave-dance-festival-2026', 'sowon-festa-saju-photobooth-2026', 'pyeongtaek-ai-festa-2026'],
       guideSlugs: ['ai-photo-booth-rental', 'ai-photo-booth-vs-kiosk', 'festival-experience-booth'],
       faq: ko
         ? [
@@ -172,7 +172,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
           { label: 'Long-term', value: `${p(KIOSK.monthlyPerKiosk)} per kiosk per month · monthly content refresh` },
         ],
     lineupSub: ko ? '준비된 체험을 그대로 운영합니다. 대마다 다른 체험을 넣을 수 있습니다.' : 'Run a ready-made experience as-is — a different one on each kiosk.',
-    caseSlugs: ['eunpyeong-ai-festival-2026', 'pyeongtaek-ai-festa-2026', 'jimff-2026-ost-fair'],
+    caseSlugs: ['nh-securities-the-stars-100-2026', 'korea-housing-welfare-festa-2026', 'eunpyeong-ai-festival-2026', 'pyeongtaek-ai-festa-2026', 'jimff-2026-ost-fair'],
     guideSlugs: ['ai-fortune-kiosk-rental', 'ai-photo-booth-vs-kiosk', 'ai-personal-color-booth'],
     faq: ko
       ? [

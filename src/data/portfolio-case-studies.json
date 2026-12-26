@@ -1,5 +1,63 @@
 {
+  "jemulpo-popup-campus-personal-color-2026": {
+    "objective_ko": "「2026 제물포 팝업 캠퍼스」를 찾은 관람객이 안내 인력 없이도 바로 해 볼 수 있는 체험을 준비했습니다.",
+    "execution_ko": "흰색 AI 포토부스 1대를 운영 첫날 오전에 설치하고 무인 운영으로 구성했습니다. 관람객은 첫 화면에서 퍼스널 컬러, 피부 분석, 아이돌 메이크업 가운데 하나를 고르고 안내에 따라 얼굴을 찍습니다.",
+    "outcome_ko": "운영 인력 없이 관람객이 직접 골라 체험하는 AI 뷰티 포토부스를 마련했습니다.",
+    "objective_en": "We prepared an experience that visitors to the 2026 Jemulpo Pop-up Campus could try right away, with no staff on site.",
+    "execution_en": "We installed one white AI photo booth on the first morning, set up to run unattended. Visitors pick personal color, skin analysis or idol makeup on the first screen, then follow the guide to take a photo.",
+    "outcome_en": "Provided a self-service AI beauty photo booth with no on-site staff."
+  },
+  "jimff-winter-jimfflex-booth-2026": {
+    "objective_ko": "겨울 축제를 찾은 시민과 관광객에게 제천국제음악영화제를 알리고, 영화제의 분위기를 직접 체험하게 하고자 했습니다.",
+    "execution_ko": "제천 문화의거리의 빈 상가를 레드카펫과 붉은 커튼, 티켓 박스가 있는 영화관·시상식 공간으로 꾸몄습니다. AI 포토부스에서 시상식 의상을 입은 「JIMFFLEX AWARDS」 네 컷과 AI 사주·관상 결과 카드를 인화합니다.",
+    "outcome_ko": "2027년 1월 30일까지 영화제 홍보와 AI 체험을 한 공간에서 운영합니다.",
+    "objective_en": "The Jecheon International Music & Film Festival wanted to introduce itself to winter festival visitors and let them feel the festival mood first-hand.",
+    "execution_en": "We turned a vacant shop on Jecheon Culture Street into a cinema and awards-night set with a red carpet, red curtains and a ticket box. The AI photo booth prints \"JIMFFLEX AWARDS\" four-cuts with AI-styled awards-night outfits, plus AI saju and face-reading cards.",
+    "outcome_en": "The booth combines festival promotion and AI experiences in one space through January 30, 2027."
+  },
+  "funground-byeollae-photobooth-2026": {
+    "objective_ko": "행사 때만 빌리는 부스가 아니라 청소년 공간에 계속 두고 쓰는 AI 포토부스가 필요했습니다.",
+    "execution_ko": "기기 본체에 펀그라운드 디자인을 랩핑하고, 시작 화면과 결과 카드에도 펀그라운드 로고를 넣었습니다. 부스는 별내역 파라곤스퀘어 지하 1층에 있습니다.",
+    "outcome_ko": "AI 퍼스널 컬러 「COLOR!」 등 여러 체험을 한 기기에서 즐기는 펀그라운드 전용 포토부스를 완성했습니다.",
+    "objective_en": "The youth space needed an AI photo booth to keep and use permanently, not a rental for a single event.",
+    "execution_en": "We wrapped the unit in Funground graphics and added the logo to the start screen and result card. The booth is on the B1 floor of Paragon Square at Byeollae Station.",
+    "outcome_en": "Completed a dedicated Funground photo booth that brings COLOR! AI personal color and other programs together in one unit."
+  },
+  "gwanggyo-1999-ai-personal-color-2026": {
+    "objective_ko": "「19.99」 행사 참가자가 행사장 로비에서 바로 즐기고 결과물을 가져갈 수 있는 체험을 마련하고자 했습니다.",
+    "execution_ko": "GH 경기주택도시공사 2층 대강당 앞 로비에 AI 포토부스 2대를 설치했습니다. 화면과 결과 카드는 행사 로고와 색에 맞췄고, AI가 컬러 천을 대 보듯 색을 비교해 퍼스널컬러를 진단합니다.",
+    "outcome_ko": "포토부스 2대로 AI 퍼스널컬러 진단을 운영하고, 결과 카드 인화와 QR 저장을 함께 제공했습니다.",
+    "objective_en": "We prepared an experience that 19.99 guests could enjoy in the lobby and take home.",
+    "execution_en": "We set up two AI photo booths in the lobby outside the main auditorium at GH in Gwanggyo. Screens and result cards matched the event logo and colors, and AI compared colors like fabric drapes to diagnose each guest.",
+    "outcome_en": "Ran AI personal color analysis on two booths, with printed result cards and QR download."
+  },
+  "korea-housing-welfare-festa-2026": {
+    "objective_ko": "주거복지라는 주제를 관람객이 직접 참여하는 AI 체험으로 쉽게 만나게 하고자 했습니다.",
+    "execution_ko": "한복 입은 AI 로봇이 주거복지를 주제로 한 토정비결을 풀어 주고, AI 포토부스는 가족의 미래 모습을 사진으로 만듭니다. 키오스크 질문에 답하면 AI가 우리 집에 어울리는 향 조합을 추천하고, 조향팀이 그 조합으로 룸스프레이를 만들어 줍니다.",
+    "outcome_ko": "양재 aT센터에서 AI 로봇, AI 포토부스, AI 조향 체험을 한 체험존으로 운영했습니다.",
+    "objective_en": "The FESTA wanted visitors to approach the topic of housing welfare through hands-on AI experiences.",
+    "execution_en": "An AI robot in hanbok gave housing-themed fortune readings, and an AI photo booth pictured families in the future. After a few kiosk questions, visitors received a scent blend for their home, which our perfumers made into a room spray.",
+    "outcome_en": "Ran an AI robot, AI photo booth and AI perfumer as one experience zone at aT Center in Yangjae, Seoul."
+  },
+  "nh-securities-the-stars-100-2026": {
+    "objective_ko": "시상식 참석자가 리셉션과 만찬 시간에 가볍게 즐기고 기념으로 가져갈 수 있는 체험을 준비했습니다.",
+    "execution_ko": "AI 소믈리에 키오스크 2대는 참석자가 고른 맛 취향에 맞춰 와인 10종 중 하나를 추천하고 스태프가 그 와인을 따라 주었습니다. AI 관상 포토부스 2대는 조선 화가 콘셉트의 관상 감정서를 인화했습니다.",
+    "outcome_ko": "시상식장에서 AI 소믈리에와 AI 관상 체험을 운영하고, 결과를 인화물과 QR로 제공했습니다.",
+    "objective_en": "The program gave award guests something light to enjoy around the reception and dinner, with a keepsake to take home.",
+    "execution_en": "Two AI sommelier kiosks recommended one of ten wines based on each guest's taste, and our staff poured it. Two AI face-reading booths printed certificates in the style of a Joseon-era painter.",
+    "outcome_en": "Ran the AI sommelier and AI face-reading experiences at the awards venue, with results as prints and QR downloads."
+  },
+  "jejin-homme-ai-body-scan-2026": {
+    "objective_ko": "맞춤 정장 매장에 어울리는 모습의 AI 바디스캔 기기가 필요했습니다.",
+    "execution_ko": "빈티지 카메라를 본뜬 나무 상자에 화면과 카메라, 조명을 넣고 삼각대 위에 올렸습니다.",
+    "outcome_ko": "AI 바디스캔 부스를 제작해 제이진옴므 매장에 설치했습니다.",
+    "objective_en": "The bespoke suit store needed an AI body scan unit that suited its interior.",
+    "execution_en": "We fitted a screen, camera and lights into a wooden box modeled on a vintage camera and mounted it on a tripod.",
+    "outcome_en": "Built the AI body scan booth and installed it in the J-JINHOMME store."
+  },
   "kwave-dance-festival-2026": {
+    "overview_ko": "서울 이태원로 일대에서 열린 2026 K-WAVE DANCE FESTIVAL에서 AI 조향사와 AI 포토부스 두 부스를 운영했습니다. 생년월일로 사주 오행을 읽어 나에게 맞는 향을 처방하고 현장에서 조향하는 체험과, 사진 한 장으로 K-POP 아이돌 컨셉 포토를 만드는 체험을 한국어·영어·일본어·중국어로 제공했습니다.",
+    "overview_en": "At the 2026 K-WAVE DANCE FESTIVAL on Itaewon-ro in Seoul, we ran two booths: an AI Perfumer and an AI Photo Booth. Visitors had their saju (Korean astrology) read from their birth date to receive and blend a personal scent, or turned a single photo into a K-pop idol concept portrait, in Korean, English, Japanese and Chinese.",
     "objective_ko": "이틀간 이태원로 일대에서 열린 2026 K-WAVE DANCE FESTIVAL에서 국내외 관람객이 K-컬처를 직접 체험하고 결과물을 가져갈 수 있는 부스를 선보이고자 했습니다.",
     "execution_ko": "사주 오행을 분석해 부족한 기운을 채우는 향을 처방하고 현장에서 조향하는 AI 조향사와, 사진 한 장으로 음방 엔딩요정·앨범 재킷·무대 직캠·뮤비 스틸컷 네 가지 아이돌 컨셉 포토를 만드는 AI 포토부스를 운영했습니다. 두 체험 모두 한국어·영어·일본어·중국어로 이용할 수 있게 구성했습니다.",
     "outcome_ko": "10월 3일과 4일 이틀간 낮부터 저녁까지 두 부스를 현장 운영하며 방문객에게 맞춤 향수와 아이돌 컨셉 포토를 제공했습니다.",
@@ -24,6 +82,8 @@
     "outcome_en": "Planned four AI experiences and ran the booths on site, giving visitors their experience outputs."
   },
   "nflying-into-the-rem-md-2026": {
+    "overview_ko": "FNC엔터테인먼트와 함께 엔플라잉 〈into REM〉 공연을 위한 향 MD를 제작했습니다. 서울·대구·부산·광주 공연별로 향을 달리 구성하고, 룸스프레이와 포토카드를 함께 담은 필로우 사쉐 키링으로 제작했습니다.",
+    "overview_en": "We produced fragrance merchandise with FNC Entertainment for N.Flying’s 〈into REM〉 concerts. Different scents were prepared for the Seoul, Daegu, Busan and Gwangju shows, with room sprays and pillow sachet keyrings packaged with photo cards.",
     "objective_ko": "FNC엔터테인먼트는 엔플라잉 〈into REM〉 공연의 분위기를 팬이 간직할 수 있는 공식 향 MD로 전하고자 했습니다.",
     "execution_ko": "서울·대구·부산·광주 공연별로 향을 달리 구성하고, 룸스프레이와 포토카드를 담은 필로우 사쉐 키링을 제작했습니다.",
     "outcome_ko": "공연별 향 구성의 룸스프레이·사쉐 키링 공식 MD를 1·2차에 걸쳐 제작·납품했습니다.",
@@ -64,6 +124,8 @@
     "outcome_en": "Planned the launch space, produced experience zones, scent strips and signage, and operated the event."
   },
   "seoul-writers-festival": {
+    "overview_ko": "2025 서울국제작가축제에서 책의 이야기를 향으로 만나는 전시를 제작했습니다. 참가 도서 29종의 향수와 책 시향지를 만들고, 이미지 기반 책·향 추천, 음성 내레이션, 필사 연동 인터랙션을 전시 공간에 구성했습니다.",
+    "overview_en": "For the 2025 Seoul International Writers’ Festival, we created an exhibition that brought books into scent. Perfumes and scent strips for 29 books were combined with image-based book and scent recommendations, voice narration and handwriting-linked interactions.",
     "objective_ko": "2025 서울국제작가축제는 참가 도서의 이야기를 관객이 새로운 감각으로 만나는 전시를 원했습니다.",
     "execution_ko": "참가 도서 29종의 향수와 책 시향지를 만들고, 이미지 기반 책·향 추천, 음성 내레이션, 필사 연동 인터랙션을 구성했습니다.",
     "outcome_ko": "도서 29종의 향수와 시향지, 책·향·미디어 인터랙션을 갖춘 AI 북퍼퓸 전시를 제작했습니다.",
@@ -104,6 +166,8 @@
     "outcome_en": "Ran the branded one-day class, with participants completing their own custom perfumes."
   },
   "hahyunsang-elegy-2024": {
+    "overview_ko": "하현상의 EP 〈Elegy〉 수록곡 6곡을 각각의 향으로 표현한 컬렉션을 제작했습니다. 음악의 이야기와 감정을 향수와 시향 경험에 담아 앨범 발매 기념 팝업으로 선보였습니다. 하현상 관련 조향·미디어아트 체험 자료도 함께 소개합니다.",
+    "overview_en": "We created a fragrance collection interpreting the six tracks on Ha Hyun-sang’s EP 〈Elegy〉, presenting the music’s stories and emotions through perfumes at an album-release pop-up. The archive also includes related perfume-blending and media-art experiences.",
     "objective_ko": "하현상의 EP 〈Elegy〉 발매를 기념해 수록곡의 이야기와 감정을 향으로 전하고자 했습니다.",
     "execution_ko": "수록곡 6곡을 각각의 향으로 표현한 향수 컬렉션을 제작하고, 시향 경험을 담은 앨범 발매 기념 팝업을 구성했습니다.",
     "outcome_ko": "향수 6종 컬렉션과 발매 기념 팝업을 선보였고, 관련 조향·미디어아트 체험도 운영했습니다.",
@@ -280,6 +344,8 @@
     "outcome_en": "Produced the Coming-of-Age Day perfume gifts with boxes, photo cards and stickers."
   },
   "crackers-studio-sachets-2025": {
+    "overview_ko": "크래커스 스튜디오의 사계절 테마 사쉐 제작 프로젝트입니다. Sweet Nap, After Rainwood, Sunset Coastline, Caramel Ember의 향 제품 구성과 파우치 인쇄 도안, 제작 사양을 함께 정리했습니다.",
+    "overview_en": "A four-season sachet project for Crackers Studio. Sweet Nap, After Rainwood, Sunset Coastline and Caramel Ember were developed through coordinated fragrance formats, pouch print artwork and production specifications.",
     "objective_ko": "크래커스 스튜디오는 사계절을 테마로 한 자체 사쉐 제품을 만들고자 했습니다.",
     "execution_ko": "Sweet Nap, After Rainwood, Sunset Coastline, Caramel Ember의 향 구성과 파우치 인쇄 도안, 제작 사양을 정리했습니다.",
     "outcome_ko": "걸이용 사쉐 4종을 파우치 디자인과 함께 제작했습니다.",
@@ -296,6 +362,8 @@
     "outcome_en": "Produced and delivered the campaign's character clicker diffusers with labels and stickers."
   },
   "ewha-52-perfume-packaging": {
+    "overview_ko": "이화52번가를 위한 AC’SCENT 52 전용 로고와 멀티 퍼퓸 패키지를 디자인했습니다. ‘CUSTOM MADE · EWHA 52 STREET’의 문구와 지역의 이름을 제품 구성에 담아 공동 브랜딩을 표현했습니다.",
+    "overview_en": "We designed an AC’SCENT 52 logo and multi-perfume packaging for Ewha 52 Street. The “CUSTOM MADE · EWHA 52 STREET” identity brought the district’s name into a co-branded product format.",
     "objective_ko": "이화52번가는 지역의 이름을 담은 공동 브랜딩 향수 제품을 만들고자 했습니다.",
     "execution_ko": "AC’SCENT 52 전용 로고를 만들고, ‘CUSTOM MADE · EWHA 52 STREET’ 문구를 담은 멀티 퍼퓸 패키지를 디자인했습니다.",
     "outcome_ko": "전용 로고와 50ml 퍼퓸 패키지 디자인을 완성했습니다.",
@@ -334,5 +402,21 @@
     "objective_en": "The 2025 Ansan Science Valley Science Festival introduces science and technology to visitors through hands-on content.",
     "execution_en": "We took part in the science festival held at Hanyang University ERICA.",
     "outcome_en": "Archived our participation in the science festival."
+  },
+  "ansan-science-festival-2026": {
+    "overview_ko": "2026 안산사이언스밸리 과학축제에서 AI 포토부스를 이틀간 운영했습니다. 가족이 함께 찍은 사진 한 장으로 지금의 모습과 10년·20년·30년 뒤 모습을 AI로 만들어 네 컷 띠지로 인화하고, QR로 휴대폰에도 저장할 수 있게 했습니다.",
+    "overview_en": "We ran an AI photo booth for two days at the Ansan Science Valley Science Festival 2026. From a single family photo, AI created four frames — today and 10, 20 and 30 years later — printed as a photo strip and also saved to visitors' phones via QR."
+  },
+  "sowon-festa-saju-photobooth-2026": {
+    "overview_ko": "서울시 민간축제 지원 사업인 2026 소원성취페스타(MAKE A WISH)에 AI 사주 포토부스를 선보였습니다. 포토부스에 한복을 입혀 공원 정자에 설치했고, 방문객이 화면에서 소원을 고르고 사진을 찍으면 사주 풀이가 담긴 결과 카드가 출력되고 휴대폰으로도 결과를 받아볼 수 있게 했습니다.",
+    "overview_en": "For Sowon Seongchwi Festa 2026 (MAKE A WISH), a private festival supported by the Seoul Metropolitan Government, we presented an AI saju photo booth dressed in hanbok and set inside a park pavilion. Visitors chose a wish on screen and took a photo, then received a printed result card with their fortune reading and a copy on their phone."
+  },
+  "jbnu-major-fair-2026": {
+    "overview_ko": "2026학년도 2학기 전북대학교 전공탐색 박람회의 AI 체험존에 쓰인 웹 체험 프로그램을 만들었습니다. 학생이 화면에서 AI 퍼스널컬러, AI 캐리커처, AI 미래직업 탐색 중 하나를 골라 바로 체험하고, 결과는 QR로 휴대폰에 저장할 수 있습니다.",
+    "overview_en": "We built the web-based programs for the AI experience zone at Jeonbuk National University's Major Exploration Fair (fall semester 2026). Students picked AI Personal Color, AI Caricature or AI Future Career Explorer on screen, tried it right away, and saved their results to their phones via QR."
+  },
+  "eunpyeong-ai-festival-2026": {
+    "overview_ko": "제8회 인공지능과 청소년의 만남 「AI 페스티벌」에서 AI 조향사, AI 퍼스널컬러 진단, AI 타로 세 부스를 운영했습니다. 초등학생부터 청소년과 가족이 키오스크로 AI 분석을 받고, AI 조향사 부스에서는 분석 결과에 맞춘 나만의 향수를 직접 만들어 가져갔습니다.",
+    "overview_en": "At the 8th \"AI Festival\" connecting AI and young people, we ran three booths: AI Perfumer, AI Personal Color and AI Tarot. Children, teens and families received AI analyses at kiosks, and at the AI Perfumer booth they blended and took home their own perfume based on the results."
   }
 }

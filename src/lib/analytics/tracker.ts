@@ -455,8 +455,14 @@ function handleScroll() {
 }
 
 function handleClick(e: MouseEvent) {
-  const anchor = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
-  if (!anchor) return
+  const target = e.target as Element | null
+  const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+  if (!anchor) {
+    // 접힌 글을 펼친 것 (2026-12-27 — 사례 상세 「자세히 보기」). 누르는 순간에는 아직 open 이 바뀌기 전이다
+    const details = target?.closest?.('summary')?.closest('details')
+    if (details && !details.open && details.dataset.ctaArea) trackEvent('click_cta', `${details.dataset.ctaArea}:open`)
+    return
+  }
   const href = anchor.getAttribute('href') ?? ''
   if (href.startsWith('tel:')) {
     trackEvent('click_tel', href.slice(4))
@@ -479,7 +485,9 @@ function handleClick(e: MouseEvent) {
       // product: 주력 3종 상품 페이지 (2026-12-01 — 사례 상세 · 안내 글 · 견적 아래 가격표에서 상품 페이지로 보낸 링크)
       const kind = /^\/(?:en\/)?quote(?:\/|$)/.test(url.pathname) ? 'quote'
         : /^\/(?:en\/)?contact(?:\/|$)/.test(url.pathname) ? 'contact'
-        : /^\/(?:en\/)?services\/(?:ai-photo-booth|ai-kiosk|ai-scent-soulmate)(?:\/|$)/.test(url.pathname) ? 'product' : null
+        : /^\/(?:en\/)?services\/(?:ai-photo-booth|ai-kiosk|ai-scent-soulmate)(?:\/|$)/.test(url.pathname) ? 'product'
+        // case: 사례 상세 (2026-12-27 — 홈 · 회사 소개 · 체험 상세의 사례 카드). 어느 사례인지는 바로 뒤 페이지뷰로 안다
+        : /^\/(?:en\/)?portfolio\/[^/]+/.test(url.pathname) ? 'case' : null
       if (kind) trackEvent('click_cta', `${area}:${kind}`)
     }
   } catch {
