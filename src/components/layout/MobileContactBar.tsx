@@ -15,7 +15,8 @@ import { CONTACT, KAKAO_CHANNEL_CHAT_URL } from '@/lib/constants';
    견적·문의 화면과 체험 데모처럼 자체 버튼이 있는 화면에서는 숨긴다.
    ───────────────────────────────────────────────────────── */
 
-const HIDDEN_PREFIXES = ['/quote', '/contact', '/demo', '/formula-lab'];
+// /booth — 포토부스 손님 결과(QR, 2026-12-29): 바가 아래쪽 「저장」 단추를 가린다
+const HIDDEN_PREFIXES = ['/quote', '/contact', '/demo', '/formula-lab', '/booth'];
 
 export default function MobileContactBar() {
   const locale = useLocale();
