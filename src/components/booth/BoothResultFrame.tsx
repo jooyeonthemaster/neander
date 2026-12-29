@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/navigation';
+import BoothResultIframe from './BoothResultIframe';
 
 /* ─────────────────────────────────────────────────────────
    AI 포토부스 손님 결과 페이지 (2026-12-29)
@@ -27,13 +28,8 @@ export function passQuery(query: Record<string, string | string[] | undefined>):
 export default function BoothResultFrame({ src, title }: { src: string; title: string }) {
   return (
     <section className="bg-ink">
-      {/* 머리글(고정, 64 · 80px) 아래 화면 한 칸 — 결과는 이 안에서 내려 보고, 끝까지 내리면 바닥글로 이어진다 */}
-      <iframe
-        src={src}
-        title={title}
-        allow="web-share; clipboard-write; fullscreen; autoplay"
-        className="block h-[calc(100svh-4rem)] w-full border-0 bg-ink lg:h-[calc(100svh-5rem)]"
-      />
+      {/* 결과 페이지가 알려 준 높이로 늘어난다 — 페이지 하나처럼 내려가면 바로 아래 바닥글(BoothResultIframe) */}
+      <BoothResultIframe src={src} title={title} origin={ACSCENT_ORIGIN} />
       <p className="px-6 py-6 text-center text-[0.8rem] leading-relaxed text-paper/45 break-keep">
         AI 포토부스 결과는 네안데르가 운영해요.{' '}
         <Link href="/" className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">
