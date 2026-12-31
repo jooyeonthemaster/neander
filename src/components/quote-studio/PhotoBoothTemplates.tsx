@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check as CheckIcon, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Sparkles } from 'lucide-react';
+import { Check as CheckIcon, ChevronLeft, ChevronRight, Minus, Plus, Sparkles } from 'lucide-react';
 import { CUSTOM_DEV, CUSTOM_DEV_TEXT, PHOTO_BOOTH, type Lang } from '@/lib/quote/catalog';
 import type { PhotoBoothOptions } from '@/lib/quote/engine';
 import { getPhotoBoothTemplates, PHOTO_BOOTH_TEMPLATES } from '@/lib/quote/photo-booth-templates';
@@ -10,6 +10,7 @@ import Image from 'next/image';
 import { QUOTE_BOOTH_TEMPLATES } from '@/data/product-lines';
 import { getBoothPrint } from '@/data/booth-prints';
 import { getProgramScreen } from '@/data/program-previews';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { cn } from '@/lib/utils';
 import { Check, Field, HoverInfo, PriceTag, Stepper, type Price } from './QuoteControls';
 import { PhotoBoothTemplateArt } from './PhotoBoothTemplateArt';
@@ -210,7 +211,7 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
       </div>
       {(expanded || visible.length < publicTemplates.length) && <button type="button" data-testid="booth-templates-expand" aria-expanded={expanded} aria-controls={gridId} onClick={() => setExpanded(!expanded)}
         className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-50 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-        {expanded ? L('템플릿 접기', 'Show fewer templates') : L(`다른 템플릿 ${publicTemplates.length - visible.length}종 더 보기`, `Explore ${publicTemplates.length - visible.length} more templates`)}<ChevronDown size={14} aria-hidden="true" className={cn('transition-transform motion-reduce:transition-none', expanded && 'rotate-180')} />
+        {expanded ? L('템플릿 접기', 'Show fewer templates') : L(`다른 템플릿 ${publicTemplates.length - visible.length}종 더 보기`, `Explore ${publicTemplates.length - visible.length} more templates`)}<FoldChevron open={expanded} />
       </button>}
       <div data-testid="booth-template-selection" aria-live="polite" aria-atomic="true" className="mt-3 rounded-xl bg-teal-50/70 px-3.5 py-3 text-xs leading-relaxed text-teal-800">
         <p className="font-semibold">{selected.length ? L(`기존 템플릿 ${selected.length}종 선택 · ${extraCount > 0 ? `추가 ${price(extraCount * PHOTO_BOOTH.extraStyle, lang)}` : '추가 비용 없음'}`, `${selected.length} existing templates selected · ${extraCount > 0 ? `+ ${price(extraCount * PHOTO_BOOTH.extraStyle, lang)}` : 'no extra cost'}`) : ''}</p>

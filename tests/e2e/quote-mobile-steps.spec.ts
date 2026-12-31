@@ -564,3 +564,42 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     if (motion === 'reduce') expect(between).toBeLessThanOrEqual(2); else expect(between).toBeGreaterThan(2);
   });
 }
+
+test('everything that folds uses the same arrow, and links to other sheets point right', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  // 접히는 칸은 모두 같은 화살표(FoldChevron) 하나를 쓴다 — ＋ 가 ×로 도는 모양은 쓰지 않는다
+  const folds = () => page.evaluate(() => [...document.querySelectorAll('main details > summary, main button[aria-expanded][aria-controls]')]
+    .filter((element) => !element.closest('[role="combobox"]') && !element.matches('[aria-haspopup], [data-testid="quote-cart"], [data-testid="event-info-edit"]') && element.getClientRects().length > 0)
+    .map((element) => ({ text: element.textContent!.trim().slice(0, 24), size: element.querySelector('[data-fold-icon]')?.getBoundingClientRect().width ?? null }))
+    .filter((entry) => entry.size === null || Math.abs(entry.size - 16) > 0.5));
+  for (const n of [1, 2, 3, 4]) {
+    await stage(page, n);
+    if (n === 4) expect(await folds()).toEqual([]);
+    if (n < 4) await page.getByTestId('quote-next').click();
+  }
+  await leaveMobileOptions(page);
+  await stage(page, 5);
+  expect(await folds()).toEqual([]);
+  expect(await page.evaluate(() => document.body.innerText.includes('›'))).toBe(false);
+
+  const optional = page.getByTestId('quote-optional-fields');
+  await expect(optional.locator('input').first()).toBeHidden();
+  await optional.locator('summary').tap();
+  await expect(optional.locator('input').first()).toBeVisible();
+  await expect.poll(() => optional.locator('[data-fold-icon]').evaluate((icon) => getComputedStyle(icon).rotate)).toBe('180deg');
+
+  const consent = page.getByTestId('marketing-consent-more');
+  const detail = page.locator(`[id="${await consent.getAttribute('aria-controls')}"]`);
+  await expect(detail).toBeHidden();
+  await consent.tap();
+  await expect(detail).toBeVisible();
+
+  // 장바구니 창은 길게 내려도 닫기 버튼이 남는다
+  await page.getByTestId('quote-mobile-final-summary').getByRole('button').tap();
+  const sheet = page.getByTestId('quote-summary-sheet');
+  await page.waitForTimeout(400);
+  await sheet.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(page.getByTestId('quote-sheet-close')).toBeInViewport();
+  await page.getByTestId('quote-sheet-close').tap();
+});

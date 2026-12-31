@@ -1,5 +1,6 @@
 'use client';
 
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
@@ -781,8 +782,8 @@ function ExperimentStep({ answers, onUpdate }: DemoStepProps) {
 
   return (
     <div className="demo-science-experiment mx-auto max-w-lg space-y-4 text-left">
-      <details className="demo-science-briefing">
-      <summary>{topic.label} · {LEVELS[levelId].label} 과정 — 실험 안내</summary>
+      <details className="demo-science-briefing quote-fold group">
+      <summary>{topic.label} · {LEVELS[levelId].label} 과정 — 실험 안내<FoldChevron className="text-current" /></summary>
       <div className="flex items-start gap-3 rounded-2xl border p-4" style={{ borderColor: `${topic.color}55`, backgroundColor: `${topic.color}12` }}>
         <span className="text-3xl leading-none">{topic.emoji}</span>
         <div>

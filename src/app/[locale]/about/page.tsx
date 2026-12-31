@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -218,13 +219,11 @@ export default async function AboutPage({ params }: Props) {
             ))}
           </ol>
           {/* 전체 연혁은 처음에는 접어 둔다 (JS 없이 열리고 닫힌다) */}
-          <details className="group mt-7">
+          <details className="quote-fold group mt-7">
             <summary className="t-label inline-flex min-h-11 cursor-pointer list-none items-center gap-3 text-paper/70 transition-colors hover:text-paper [&::-webkit-details-marker]:hidden">
               <span className="group-open:hidden">{t('story.showAll')}</span>
               <span className="hidden group-open:inline">{t('story.hideAll')}</span>
-              <svg className="h-4 w-4 transition-transform duration-500 group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" />
-              </svg>
+              <FoldChevron className="text-current" />
             </summary>
             <div className="mt-4 border-t border-paper/15">
               {timelineData.map((entry) => (

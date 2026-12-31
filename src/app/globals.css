@@ -482,7 +482,7 @@ body {
     :is(.quote-mobile-stage, [data-quote-bottom-bar]) button:not(:disabled) { transition-property: color, background-color, border-color, opacity, scale; transition-duration: 160ms; }
     :is(.quote-mobile-stage, [data-quote-bottom-bar]) button:not(:disabled):active { scale: 0.97; }
   }
-  /* 접힌 칸(이름 · 회사 · 연락처, 상세 금액, 안내사항)이 부드럽게 열린다 — 지원하지 않는 브라우저는 예전처럼 바로 열린다 */
+  /* 접힌 칸(<details>)이 부드럽게 열린다 — 지원하지 않는 브라우저는 예전처럼 바로 열린다 */
   @supports selector(::details-content) {
     .quote-fold { interpolate-size: allow-keywords; }
     .quote-fold::details-content { height: 0; overflow: clip; overflow-clip-margin: 6px; opacity: 0; transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, content-visibility 280ms allow-discrete; }

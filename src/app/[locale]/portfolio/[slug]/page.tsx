@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -346,10 +347,10 @@ export default async function PortfolioCaseStudyPage({ params }: Props) {
 
           {/* 자세히 보기 — 목적 · 실행 · 결과와 비용 조건. 접혀 있어도 HTML 에는 그대로 있다 */}
           {(project.overview || story || glance.length > 0) && (
-            <details data-cta-area="portfolio_more" className="group mt-12 border-y border-paper/15 lg:mt-16">
+            <details data-cta-area="portfolio_more" className="quote-fold group mt-12 border-y border-paper/15 lg:mt-16">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-[1.02rem] font-semibold text-paper transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
                 {lang === 'ko' ? '자세히 보기' : 'More details'}
-                <span aria-hidden="true" className="text-xl font-normal transition-transform duration-300 group-open:rotate-45">+</span>
+                <FoldChevron className="text-current" />
               </summary>
               <dl className="max-w-4xl space-y-6 pb-9 pt-3 text-[0.98rem] leading-[1.75]" data-testid="case-glance" data-cta-area="portfolio_glance">
                 {[

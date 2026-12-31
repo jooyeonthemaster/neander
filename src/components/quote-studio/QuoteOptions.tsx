@@ -4,12 +4,13 @@ import { Children, isValidElement, useId, useState, type ComponentProps, type Re
 import { Select } from '@/components/ui/Select';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ChevronDown, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { getExperienceImage } from '@/data/experience-images';
 import {
   CUSTOM_DEV, CUSTOM_DEV_TEXT, KIOSK, PERFUME, PHOTO_BOOTH, type Lang,
 } from '@/lib/quote/catalog';
 import { eventDeviceCost, getPerfumeStaffing, kioskRoom, monthlyDeviceCost, perfumeGuestCost, perfumeHoursSuggestion, type QuoteInput, type QuoteItem } from '@/lib/quote/engine';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { cn } from '@/lib/utils';
 import { Bubble, Check, Field, formatPriceAmount, inputClass, Segmented, Stepper, type Price } from './QuoteControls';
 import { QUOTE_COPY } from './copy';
@@ -45,7 +46,7 @@ function MoreOptions({ title, count = 0, lang, children }: MoreOptionsProps) {
             {count > 0 && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">{lang === 'ko' ? `${count}개 선택` : `${count} selected`}</span>}
           </span>
         </span>
-        <ChevronDown size={18} aria-hidden="true" className={cn('shrink-0 text-slate-400 transition-transform duration-300 motion-reduce:transition-none', open && 'rotate-180')} />
+        <FoldChevron open={open} />
       </button>
       <div inert={!open} aria-hidden={!open}>
         <AnimatePresence initial={false}>

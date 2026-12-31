@@ -5,6 +5,7 @@
    결과 화면 공통 레이아웃과 점수 바·레이더·정보 카드·가공 사진
    ───────────────────────────────────────────────────────── */
 
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { Children, createContext, useContext, useEffect, useState } from 'react';
 import type { DemoResultStatus } from '@/lib/demo-generation';
 import { motion } from 'motion/react';
@@ -65,7 +66,7 @@ export function ResultShell({
 
       {context && parts.length > coreCount ? <>
         <div className="demo-result-core">{parts.slice(0, coreCount)}</div>
-        <details className="demo-result-details"><summary>자세히 보기</summary><div>{parts.slice(coreCount)}</div></details>
+        <details className="demo-result-details quote-fold group"><summary>자세히 보기<FoldChevron className="text-current" /></summary><div>{parts.slice(coreCount)}</div></details>
       </> : children}
 
       {!context && <div className="demo-result-footer flex flex-col items-center gap-3 pt-2">

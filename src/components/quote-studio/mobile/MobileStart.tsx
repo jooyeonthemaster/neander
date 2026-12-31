@@ -82,7 +82,7 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
           <button type="button" data-testid="quote-mobile-more" onClick={() => { trackEvent('click_cta', 'quote_mobile:more'); setMoreOpen(true); }}
             className="flex h-[7.25rem] short:h-[6.25rem] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-slate-300 bg-white px-3 text-center">
             <span className="text-sm font-bold text-slate-900">{ko ? '다른 행사 더 보기' : 'More event types'}</span>
-            <span className="text-[11.5px] text-slate-500">{ko ? `${more.length}개` : `${more.length} more`} <span aria-hidden="true">›</span></span>
+            <span className="inline-flex items-center gap-0.5 text-[11.5px] text-slate-500">{ko ? `${more.length}개` : `${more.length} more`}<ChevronRight className="size-3.5" aria-hidden="true" /></span>
           </button>
         )}
       </div>

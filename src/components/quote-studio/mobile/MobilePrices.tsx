@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { coreService, priceFrom, type CoreServiceKey } from '@/data/site';
 import { COMMON, KIOSK, PERFUME, REGIONS, REGION_NOTE, SERVICE_TEXT, type Lang, type RegionKey } from '@/lib/quote/catalog';
 import { formatPrice } from '@/lib/quote/format';
 import { BoothStaffSplit, rowsFor, type PriceRow } from '@/components/services/pricing-rows';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { cn } from '@/lib/utils';
 
 /* 휴대폰 견적의 가격 안내 (2026-12-30 모바일 단계 개편)
@@ -23,10 +23,10 @@ function Row({ row }: { row: PriceRow }) {
   const long = (row.note?.length ?? 0) > 42;
   if (long) {
     return (
-      <details className="group border-b border-slate-100 py-3">
+      <details className="quote-fold group border-b border-slate-100 py-3">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
           <span className="text-sm text-slate-700">{row.label}</span>
-          <span className="flex shrink-0 items-center gap-2"><b className="text-sm font-semibold tabular-nums text-slate-900">{row.value}</b><ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" /></span>
+          <span className="flex shrink-0 items-center gap-2"><b className="text-sm font-semibold tabular-nums text-slate-900">{row.value}</b><FoldChevron /></span>
         </summary>
         <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600 [word-break:keep-all]">{row.note}</p>
       </details>

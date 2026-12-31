@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { cn } from '@/lib/utils';
 
 /* 질문을 누르면 답이 펼쳐지는 목록. 접힌 답도 HTML 에 그대로 들어 있어 검색엔진·AI 가 읽는다. */
@@ -33,10 +34,7 @@ export function Faq({ items, className, defaultOpen = 0 }: { items: FaqItem[]; c
               className="group flex w-full items-baseline justify-between gap-8 py-6 text-left lg:py-7"
             >
               <span className={cn('text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold leading-snug tracking-[-0.025em] transition-colors duration-300', on ? 'text-paper' : 'text-paper/75 group-hover:text-paper')}>{item.q}</span>
-              <span aria-hidden="true" className="relative mt-1 h-4 w-4 shrink-0">
-                <span className="absolute left-0 top-1/2 h-px w-4 bg-paper" />
-                <span className={cn('absolute left-0 top-1/2 h-px w-4 bg-paper transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', on ? 'rotate-0' : 'rotate-90')} />
-              </span>
+              <FoldChevron open={on} className="self-center text-paper/70" />
             </button>
             <motion.div
               id={panelId}

@@ -100,14 +100,14 @@ export function Modal({
       {isOpen && (
         // data-lenis-prevent: 사이트의 부드러운 스크롤(Lenis)이 휠을 가져가면 팝업 대신 뒤 페이지가 움직인다.
         // 팝업 위의 휠은 브라우저에 맡겨 팝업 안이 스크롤되게 한다 (MobileMenu · DemoModal 과 같은 방식).
-        <div className={cn('fixed inset-0 z-50 flex items-center justify-center p-4', overlayClassName)} data-lenis-prevent>
+        <div className={cn('fixed inset-0 z-50 flex items-center justify-center p-4 max-lg:items-end max-lg:p-0', overlayClassName)} data-lenis-prevent>
           {/* Overlay */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -126,13 +126,16 @@ export function Modal({
             className={cn(
               'relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl',
               'outline-none max-h-[85vh] overflow-y-auto overscroll-contain',
-              className
+              className,
+              // 휴대폰에서는 다른 창(MobileSheet)처럼 아래에서 올라온다
+              'max-lg:max-h-[88svh] max-lg:max-w-none max-lg:rounded-b-none max-lg:rounded-t-[24px] max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom,0px)+20px)] max-lg:pt-2.5'
             )}
           >
+            <span aria-hidden="true" className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-slate-200 lg:hidden" />
             {/* Header with optional title and close button */}
             <div className="flex items-start justify-between mb-4">
               {title && (
-                <h2 className="text-lg font-semibold text-slate-900 pr-8">
+                <h2 className="text-lg font-bold leading-snug text-slate-900 pr-8">
                   {title}
                 </h2>
               )}
@@ -140,7 +143,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 className={cn(
-                  'rounded-lg p-1.5 text-slate-400 hover:text-slate-600',
+                  'flex size-11 shrink-0 items-center justify-center rounded-full -mr-2 -mt-1 text-slate-500',
                   'hover:bg-slate-100 transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400',
                   !title && 'ml-auto'

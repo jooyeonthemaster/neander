@@ -10,7 +10,7 @@
 }
 .experience-venue[data-program='ai-science-kiosk'] .demo-science-progress strong { font-size: 16px; }
 .experience-venue[data-program='ai-science-kiosk'] .demo-science-progress :is(span, small) { font-size: 13px; line-height: 1.45; }
-.experience-venue[data-program='ai-science-kiosk'] .demo-science-briefing summary { cursor: pointer; color: var(--venue-muted); font-size: 14px; }
+.experience-venue[data-program='ai-science-kiosk'] .demo-science-briefing summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; color: var(--venue-muted); font-size: 14px; }
 .experience-venue[data-program='ai-product-experience'] .product-chat-completion { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--venue-muted); }
 .experience-venue[data-program='ai-product-experience'] .product-chat-completion [data-done='true'] { color: var(--venue-ink); font-weight: 700; }
 .experience-venue[data-program='ai-product-experience'] .product-chat-history-dock { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--venue-line); }

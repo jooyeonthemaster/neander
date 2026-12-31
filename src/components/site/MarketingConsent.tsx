@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEventHandler } from 'react';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { FoldChevron } from '@/components/ui/FoldChevron';
 import { cn } from '@/lib/utils';
 
 /**
@@ -12,15 +13,13 @@ import { cn } from '@/lib/utils';
 export const MARKETING_COPY = {
   ko: {
     label: '제안 메일 수신 동의 (선택)',
-    more: '광고성 · 자세히',
-    less: '접기',
+    more: '광고성 안내',
     detail: (years: number) =>
       `새 체험과 행사 제안 등 광고성 정보를 이메일로 보내 드립니다. 이름·이메일·회사명을 이 목적으로 쓰며, 수신을 거부하실 때까지 최대 ${years}년간 보관합니다. 동의하지 않아도 요청하신 자료는 그대로 받으실 수 있습니다.`,
   },
   en: {
     label: 'Receive proposals by email (optional)',
-    more: 'Ads · details',
-    less: 'Close',
+    more: 'About ads',
     detail: (years: number) =>
       `We will email you promotional information such as new experiences and event proposals. We use your name, email and company for this until you opt out, for up to ${years} year${years > 1 ? 's' : ''}. You will get what you requested either way.`,
   },
@@ -33,7 +32,7 @@ interface MarketingConsentProps {
   checked?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
   className?: string;
-  /** 휴대폰 견적 마지막 단계 — 한 줄만 보이고 설명은 「자세히」로 펼친다 */
+  /** 휴대폰 견적 마지막 단계 — 한 줄만 보이고 설명은 「광고성 안내」로 펼친다 */
   compact?: boolean;
 }
 
@@ -49,9 +48,11 @@ export function MarketingConsent({ lang, years, checked, onChange, className, co
           <span className="font-semibold leading-snug text-slate-700">{c.label}</span>
         </label>
         <button type="button" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen((v) => !v)} data-testid="marketing-consent-more"
-          className="min-h-9 shrink-0 whitespace-nowrap text-slate-500 underline underline-offset-2">{open ? c.less : c.more}</button>
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-slate-500">{c.more}<FoldChevron open={open} /></button>
       </div>
-      <p id={detailId} hidden={!open} className="pb-2 pl-7 leading-relaxed">{c.detail(years)}</p>
+      <div id={detailId} className={cn('grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', open ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0')}>
+        <div className="min-h-0 overflow-hidden"><p className="pb-2 pl-7 leading-relaxed">{c.detail(years)}</p></div>
+      </div>
     </div>
   );
   return (
