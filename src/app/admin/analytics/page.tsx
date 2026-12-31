@@ -17,7 +17,7 @@ import Heatmap from './components/Heatmap'
 import { BarList, BarListCard, type BarListItem } from './components/BarList'
 import { cityName, countryName, formatNumber, formatPercent, langName, pageName, regionName } from './components/format'
 import { downloadCsv } from './components/csv'
-import { useAnalyticsReport, VISITOR_FILTERS, type DrillTarget, type VisitorFilter } from './useAnalyticsReport'
+import { BOOTH_FILTERS, useAnalyticsReport, VISITOR_FILTERS, type BoothFilter, type DrillTarget, type VisitorFilter } from './useAnalyticsReport'
 import { emptyQuoteStats, splitSourceKey, type Counter, type StatMap, type Summary } from '@/lib/analytics/aggregate'
 import QuoteFunnel from './components/QuoteFunnel'
 import {
@@ -239,8 +239,9 @@ export default function AdminAnalyticsPage() {
   const [anchor, setAnchor] = useState(todayKey)
   const [rangeEnd, setRangeEnd] = useState(todayKey)
   const [visitorFilter, setVisitorFilter] = useState<VisitorFilter>('external')
+  const [boothFilter, setBoothFilter] = useState<BoothFilter>('include')
   const [reloadKey, setReloadKey] = useState(0)
-  const { report, loading, error, progress } = useAnalyticsReport(mode, anchor, rangeEnd, visitorFilter, reloadKey)
+  const { report, loading, error, progress } = useAnalyticsReport(mode, anchor, rangeEnd, visitorFilter, boothFilter, reloadKey)
 
   const today = todayKey()
   const period = periodOf(mode, anchor, rangeEnd)
@@ -458,9 +459,29 @@ export default function AdminAnalyticsPage() {
           ))}
         </div>
 
+        <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1" role="group" aria-label="부스 QR 방문 처리">
+          {BOOTH_FILTERS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => setBoothFilter(item.value)}
+              aria-pressed={boothFilter === item.value}
+              title={item.hint}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                boothFilter === item.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         {report && <span className="text-xs text-gray-400">증감: {report.comparison.label}</span>}
         {report && visitorFilter === 'external' && report.internalSessions > 0 && (
           <span className="text-xs text-gray-400">내부 방문 {report.internalSessions}회 제외됨</span>
+        )}
+        {report && boothFilter === 'exclude' && report.booth.sessions > 0 && (
+          <span className="text-xs text-gray-400">부스 QR 방문 {report.booth.sessions}회 제외됨</span>
         )}
         {progress && (
           <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
@@ -495,6 +516,16 @@ export default function AdminAnalyticsPage() {
               description="방문이 어떤 경로로 시작됐는지와 그 방문의 질 (채널 이름에 마우스를 올리면 설명)"
             >
               <StatTable rows={channelRows(summary)} total={summary.sessions} header="채널" limit={CHANNELS.length} />
+              {report.booth.sessions > 0 && (
+                <p className="mt-4 border-t border-gray-100 pt-3 text-sm text-gray-600">
+                  부스에서 홈으로 넘어간 손님{' '}
+                  <strong className="font-semibold text-gray-900">{formatNumber(report.booth.crossed)}회</strong>
+                  <span className="text-gray-500">
+                    {' '}· 부스 QR 방문 {formatNumber(report.booth.sessions)}회의{' '}
+                    {formatPercent(report.booth.crossed / report.booth.sessions)}
+                  </span>
+                </p>
+              )}
             </BarListCard>
             <BarListCard title="유입 소스 성과" description="구체적으로 어느 사이트·앱에서 들어왔는지">
               <StatTable rows={sourceRows(summary)} total={summary.sessions} header="소스" limit={8} />
@@ -604,6 +635,7 @@ export default function AdminAnalyticsPage() {
             <li>방문자는 브라우저마다 만드는 무작위 ID로 구분합니다. 이름·이메일·IP 같은 개인 정보는 저장하지 않습니다.</li>
             <li>30분 넘게 활동이 없으면 다음 활동부터 새 방문으로 셉니다. 유입 경로는 방문의 첫 페이지 기준입니다.</li>
             <li>카카오톡·인스타그램 앱 안에서 연 링크는 리퍼러가 없어도 해당 앱에서 온 소셜 유입으로 분류합니다.</li>
+            <li>포토부스 인화지·화면의 QR(/booth/…)로 시작한 방문은 어느 앱으로 열었든 「부스 QR」로 분류합니다. 「부스 QR 제외」를 누르면 홈페이지 성과만 볼 수 있습니다.</li>
             <li>체류시간은 화면을 실제로 보고 있던 시간만 더하고, 한 페이지당 최대 30분까지 셉니다.</li>
             <li>이탈은 한 페이지만 10초 미만 보고 아무 행동 없이 떠난 방문입니다.</li>
             <li>방문 기록(개별 여정)은 7일 이하 기간을 볼 때만 표시됩니다. 더 긴 기간은 저장된 일별 요약으로 계산합니다.</li>

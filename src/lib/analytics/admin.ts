@@ -35,16 +35,28 @@ import {
 export interface DaySummaries {
   external: Summary
   internal: Summary
+  /** 부스 QR 방문을 뺀 요약. 부스 QR 이 없던 날은 위 요약과 같은 객체다 */
+  externalNoBooth: Summary
+  internalNoBooth: Summary
 }
 
 export function emptyDaySummaries(): DaySummaries {
-  return { external: emptySummary(), internal: emptySummary() }
+  const external = emptySummary()
+  const internal = emptySummary()
+  return { external, internal, externalNoBooth: external, internalNoBooth: internal }
 }
 
 /** 원본 이벤트를 외부·내부로 나눠 요약한다 */
 export function summarizeDay(events: AnalyticsEvent[]): DaySummaries {
   const { external, internal } = splitInternal(events)
-  return { external: summarize(external), internal: summarize(internal) }
+  const both = (list: AnalyticsEvent[]) => {
+    const all = summarize(list)
+    const rest = list.filter((e) => e.channel !== 'booth')
+    return { all, noBooth: rest.length === list.length ? all : summarize(rest) }
+  }
+  const ext = both(external)
+  const int = both(internal)
+  return { external: ext.all, internal: int.all, externalNoBooth: ext.noBooth, internalNoBooth: int.noBooth }
 }
 import { dayEnd, dayKeyOf, dayStart, daysBetween, todayKey } from './period'
 import { normalizeStoredOrigin, type Channel } from './sources'
@@ -63,17 +75,21 @@ const TEAM_VISITOR_IDS = new Set(['wTfORm98OOP30JCu', 'R4wbBF0nwSyXkugi'])
 
 function toEvent(snapshot: QueryDocumentSnapshot<DocumentData>): AnalyticsEvent {
   const data = snapshot.data()
-  const ts = data.ts instanceof Timestamp ? data.ts.toDate() : new Date()
+  return eventFromData(snapshot.id, data, data.ts instanceof Timestamp ? data.ts.toDate() : new Date())
+}
+
+/** 문서 내용 → 이벤트. 소급 스크립트(scripts/analytics-booth-backfill.ts)도 같은 규칙으로 요약하려고 따로 둔다 */
+export function eventFromData(id: string, data: DocumentData, ts: Date): AnalyticsEvent {
   const origin = normalizeStoredOrigin((data.channel ?? 'direct') as Channel, data.source ?? 'direct')
   return {
-    id: snapshot.id,
+    id,
     type: data.type === 'event' ? 'event' : 'pageview',
     name: data.name ?? null,
     label: data.label ?? null,
     path: data.path ?? '/',
     locale: data.locale ?? null,
-    vid: data.vid ?? snapshot.id,
-    sid: data.sid ?? snapshot.id,
+    vid: data.vid ?? id,
+    sid: data.sid ?? id,
     new_visitor: data.new_visitor === true,
     entry: data.entry === true,
     internal: data.internal === true || TEAM_VISITOR_IDS.has(data.vid),
@@ -149,6 +165,37 @@ interface DailyDoc {
   data: string
   /** 내부(팀) 방문 요약 (JSON) */
   internalData?: string
+  /** 부스 QR 을 뺀 요약 (JSON). 부스 QR 이 없던 날은 넣지 않는다 */
+  noBoothData?: string
+  internalNoBoothData?: string
+}
+
+/** 하루치 요약을 저장할 문서로 만든다 */
+export function dailyDocOf(day: string, summaries: DaySummaries, events: number, now: number) {
+  const { external, internal, externalNoBooth, internalNoBooth } = summaries
+  return {
+    date: day,
+    v: SUMMARY_VERSION,
+    final: isFinal(day, now),
+    events,
+    computed_at: new Date(now).toISOString(),
+    data: JSON.stringify(external),
+    internalData: JSON.stringify(internal),
+    ...(externalNoBooth !== external ? { noBoothData: JSON.stringify(externalNoBooth) } : {}),
+    ...(internalNoBooth !== internal ? { internalNoBoothData: JSON.stringify(internalNoBooth) } : {}),
+  }
+}
+
+/** 저장할 크기로 줄인다. 부스 QR 이 없던 날은 두 요약이 같은 객체인 것을 유지한다 */
+export function compactDay(day: DaySummaries): DaySummaries {
+  const external = compactSummary(day.external)
+  const internal = compactSummary(day.internal)
+  return {
+    external,
+    internal,
+    externalNoBooth: day.externalNoBooth === day.external ? external : compactSummary(day.externalNoBooth),
+    internalNoBooth: day.internalNoBooth === day.internal ? internal : compactSummary(day.internalNoBooth),
+  }
 }
 
 function isFinal(day: string, now: number): boolean {
@@ -191,9 +238,13 @@ export async function loadDailySummaries(
     const data = snapshot.data() as DailyDoc
     if (data.v !== SUMMARY_VERSION || !data.final) continue
     try {
+      const external = JSON.parse(data.data) as Summary
+      const internal = data.internalData ? (JSON.parse(data.internalData) as Summary) : emptySummary()
       result.set(data.date, {
-        external: JSON.parse(data.data) as Summary,
-        internal: data.internalData ? (JSON.parse(data.internalData) as Summary) : emptySummary(),
+        external,
+        internal,
+        externalNoBooth: data.noBoothData ? (JSON.parse(data.noBoothData) as Summary) : external,
+        internalNoBooth: data.internalNoBoothData ? (JSON.parse(data.internalNoBoothData) as Summary) : internal,
       })
     } catch {
       // 손상된 요약은 다시 계산한다
@@ -218,19 +269,9 @@ export async function loadDailySummaries(
     const batch = writeBatch(db)
     for (const day of run) {
       const dayEvents = byDay.get(day) ?? []
-      const summaries = dayEvents.length ? summarizeDay(dayEvents) : emptyDaySummaries()
-      const external = compactSummary(summaries.external)
-      const internal = compactSummary(summaries.internal)
-      result.set(day, { external, internal })
-      batch.set(doc(db, DAILY_COLLECTION, day), {
-        date: day,
-        v: SUMMARY_VERSION,
-        final: isFinal(day, now),
-        events: dayEvents.length,
-        computed_at: new Date(now).toISOString(),
-        data: JSON.stringify(external),
-        internalData: JSON.stringify(internal),
-      })
+      const summaries = compactDay(dayEvents.length ? summarizeDay(dayEvents) : emptyDaySummaries())
+      result.set(day, summaries)
+      batch.set(doc(db, DAILY_COLLECTION, day), dailyDocOf(day, summaries, dayEvents.length, now))
     }
     try {
       await batch.commit()

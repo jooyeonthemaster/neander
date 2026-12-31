@@ -51,15 +51,25 @@ export const VISITOR_FILTERS: { value: VisitorFilter; label: string; hint: strin
   { value: 'internal', label: '내부만', hint: '내부 기기로 표시된 방문만' },
 ]
 
+/** 부스 QR 손님은 결과만 받으러 온 방문이라, 홈페이지 성과를 볼 때는 빼고 볼 수 있게 한다 */
+export type BoothFilter = 'include' | 'exclude'
+
+export const BOOTH_FILTERS: { value: BoothFilter; label: string; hint: string }[] = [
+  { value: 'include', label: '부스 QR 포함', hint: '포토부스 QR 로 결과를 받으러 온 방문까지 포함한 수치 (기본)' },
+  { value: 'exclude', label: '부스 QR 제외', hint: '포토부스 QR 방문을 뺀 홈페이지 성과' },
+]
+
 /** 하루치 요약에서 보고 싶은 쪽을 고른다 */
-function pickSummary(day: DaySummaries, filter: VisitorFilter): Summary {
-  if (filter === 'external') return day.external
-  if (filter === 'internal') return day.internal
-  return mergeSummaries([day.external, day.internal])
+function pickSummary(day: DaySummaries, filter: VisitorFilter, booth: BoothFilter): Summary {
+  const external = booth === 'exclude' ? day.externalNoBooth : day.external
+  const internal = booth === 'exclude' ? day.internalNoBooth : day.internal
+  if (filter === 'external') return external
+  if (filter === 'internal') return internal
+  return mergeSummaries([external, internal])
 }
 
-function pickDays(days: Map<string, DaySummaries>, filter: VisitorFilter): Map<string, Summary> {
-  return new Map([...days].map(([key, value]) => [key, pickSummary(value, filter)]))
+function pickDays(days: Map<string, DaySummaries>, filter: VisitorFilter, booth: BoothFilter): Map<string, Summary> {
+  return new Map([...days].map(([key, value]) => [key, pickSummary(value, filter, booth)]))
 }
 
 export interface DrillTarget {
@@ -98,6 +108,8 @@ export interface Report {
   sessions: SessionRecord[] | null
   /** 내부(팀) 방문 수 - 기본 화면에서 빠진 양을 알려주기 위해 따로 센다 */
   internalSessions: number
+  /** 부스 QR 방문 수와, 그중 부스 밖 페이지까지 간 방문 수. 부스 QR 을 빼고 볼 때도 센다 */
+  booth: { sessions: number; crossed: number }
   /** 오늘이 포함되어 실시간으로 갱신되는 중인지 */
   live: boolean
   /** 최근 30분 안에 페이지를 본 방문자 수 (오늘이 포함될 때만) */
@@ -243,13 +255,14 @@ function summarizeByDay(events: AnalyticsEvent[]): Map<string, DaySummaries> {
   return new Map([...byDay].map(([day, list]) => [day, summarizeDay(list)]))
 }
 
-async function loadPrevious(comparison: Comparison, filter: VisitorFilter): Promise<Summary> {
+async function loadPrevious(comparison: Comparison, filter: VisitorFilter, booth: BoothFilter): Promise<Summary> {
   if (comparison.until) {
-    const { external, internal } = splitInternal(await fetchEvents(dayStart(comparison.start), comparison.until))
+    const events = await fetchEvents(dayStart(comparison.start), comparison.until)
+    const { external, internal } = splitInternal(booth === 'exclude' ? events.filter((e) => e.channel !== 'booth') : events)
     return summarize(filter === 'internal' ? internal : filter === 'all' ? [...external, ...internal] : external)
   }
   const days = await loadDailySummaries(comparison.start, comparison.end)
-  return mergeSummaries([...days.values()].map((day) => pickSummary(day, filter)))
+  return mergeSummaries([...days.values()].map((day) => pickSummary(day, filter, booth)))
 }
 
 /**
@@ -262,9 +275,10 @@ export function useAnalyticsReport(
   anchor: string,
   rangeEnd: string,
   visitorFilter: VisitorFilter,
+  boothFilter: BoothFilter,
   reloadKey: number
 ) {
-  const requestKey = `${mode}|${anchor}|${rangeEnd}|${visitorFilter}|${reloadKey}`
+  const requestKey = `${mode}|${anchor}|${rangeEnd}|${visitorFilter}|${boothFilter}|${reloadKey}`
   // 결과마다 어떤 요청의 것인지 기록해 두고, 새 요청이 끝나기 전에는 이전 화면을 그대로 보여준다
   const [result, setResult] = useState<{ key: string; report: Report | null; error: string | null }>({
     key: '',
@@ -301,7 +315,13 @@ export function useAnalyticsReport(
       liveEvents: AnalyticsEvent[]
     ): Report {
       const keys = daysBetween(period.start, period.end)
-      const days = pickDays(dayMap, visitorFilter)
+      const days = pickDays(dayMap, visitorFilter, boothFilter)
+      const withBooth = boothFilter === 'include' ? days : pickDays(dayMap, visitorFilter, 'include')
+      const booth = { sessions: 0, crossed: 0 }
+      for (const key of keys) {
+        booth.sessions += withBooth.get(key)?.channels.booth?.ss ?? 0
+        booth.crossed += withBooth.get(key)?.boothCrossed ?? 0
+      }
       const internalSessions = keys.reduce((sum, key) => sum + (dayMap.get(key)?.internal.sessions ?? 0), 0)
       return {
         period,
@@ -314,13 +334,14 @@ export function useAnalyticsReport(
         heatmap: buildHeatmap(period, days),
         sessions,
         internalSessions,
+        booth,
         live,
         activeNow: live ? activeVisitors(liveEvents) : null,
       }
     }
 
     async function run() {
-      const previousPromise = loadPrevious(comparison, visitorFilter)
+      const previousPromise = loadPrevious(comparison, visitorFilter, boothFilter)
       // 아래에서 await 할 때 오류가 전달된다. 그 전에 실패해도 처리되지 않은 거부로 남지 않게 한다
       previousPromise.catch(() => {})
 
@@ -333,8 +354,11 @@ export function useAnalyticsReport(
 
         const render = (todayEvents: AnalyticsEvent[]) => {
           const events = [...past, ...todayEvents]
-          const shown =
-            visitorFilter === 'all' ? events : events.filter((e) => e.internal === (visitorFilter === 'internal'))
+          const shown = events.filter(
+            (e) =>
+              (visitorFilter === 'all' || e.internal === (visitorFilter === 'internal')) &&
+              (boothFilter === 'include' || e.channel !== 'booth')
+          )
           const sessions = groupSessions(shown).sort((a, b) => b.start.getTime() - a.start.getTime())
           publish(build(summarizeByDay(events), sessions, previous, todayEvents))
         }
@@ -374,7 +398,7 @@ export function useAnalyticsReport(
       cancelled = true
       unsubscribe?.()
     }
-  }, [mode, anchor, rangeEnd, visitorFilter, requestKey])
+  }, [mode, anchor, rangeEnd, visitorFilter, boothFilter, requestKey])
 
   return {
     report: result.report,

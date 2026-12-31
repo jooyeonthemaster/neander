@@ -4,7 +4,7 @@
 // 관리자 화면이 저장된 키를 한글 이름으로 보여줄 때 함께 쓴다.
 // ============================================================
 
-export const CHANNELS = ['direct', 'search', 'social', 'ai', 'email', 'referral', 'campaign'] as const
+export const CHANNELS = ['direct', 'search', 'social', 'ai', 'email', 'referral', 'campaign', 'booth'] as const
 export type Channel = (typeof CHANNELS)[number]
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
@@ -15,6 +15,7 @@ export const CHANNEL_LABELS: Record<Channel, string> = {
   email: '이메일',
   referral: '외부 사이트',
   campaign: '캠페인(UTM)',
+  booth: '부스 QR',
 }
 
 export const CHANNEL_DESCRIPTIONS: Record<Channel, string> = {
@@ -25,6 +26,7 @@ export const CHANNEL_DESCRIPTIONS: Record<Channel, string> = {
   email: '웹메일에서 누른 링크',
   referral: '그 밖의 다른 웹사이트',
   campaign: 'utm_source 등 캠페인 태그가 붙은 링크',
+  booth: '포토부스 인화지 · 화면의 QR 로 결과를 받으러 온 손님',
 }
 
 interface SourceRule {
@@ -115,6 +117,8 @@ const UTM_SOURCE_ALIASES: Record<string, string> = {
 const EXTRA_SOURCE_LABELS: Record<string, string> = {
   direct: '직접 입력·북마크',
   unknown: '알 수 없음',
+  'booth-photo': '부스 사진 QR',
+  'booth-video': '부스 영상 QR',
   ...IN_APP_LABELS,
 }
 
@@ -199,8 +203,19 @@ export function normalizeStoredOrigin(channel: Channel, source: string): { chann
   return aiRule ? { channel: 'ai', source: aiRule.key } : { channel, source }
 }
 
+/** 포토부스 손님 결과 페이지(/booth/photo · /booth/video)인지. 언어 접두(/en)가 붙어 있어도 알아본다 */
+export function isBoothPath(path: string | null | undefined): boolean {
+  return /^\/(?:(?:ko|en)\/)?booth\//.test(path ?? '')
+}
+
+/** 부스 결과 페이지로 시작한 방문의 소스. 부스 페이지가 아니면 null */
+export function boothSourceOf(landing: string | null | undefined): 'booth-photo' | 'booth-video' | null {
+  if (!isBoothPath(landing)) return null
+  return /\/booth\/video(?:\/|$)/.test(landing ?? '') ? 'booth-video' : 'booth-photo'
+}
+
 /**
- * 세션 시작 정보(리퍼러·UTM)와 인앱 브라우저 여부로 유입 채널과 소스를 정한다.
+ * 세션 시작 정보(첫 페이지·리퍼러·UTM)와 인앱 브라우저 여부로 유입 채널과 소스를 정한다.
  * @param ownHosts 사이트 자신의 호스트 (여기서 온 리퍼러는 내부 이동으로 보고 직접 유입 처리)
  */
 export function classifyOrigin(
@@ -214,6 +229,20 @@ export function classifyOrigin(
 
   const utmSource = clean(origin.utm.source, 60)?.toLowerCase() ?? null
   const utmMedium = clean(origin.utm.medium, 60)?.toLowerCase() ?? null
+
+  // 부스 QR 은 카메라(리퍼러 없음)로도, 카카오톡·네이버 앱으로도 열린다 → 무엇으로 열었든 첫 페이지 경로로 먼저 가른다
+  const boothSource = boothSourceOf(origin.landing)
+  if (boothSource) {
+    return {
+      channel: 'booth',
+      source: boothSource,
+      medium: utmMedium,
+      campaign: clean(origin.utm.campaign, 100),
+      keyword: null,
+      referrer: refHost,
+    }
+  }
+
   if (utmSource || utmMedium) {
     // ChatGPT·Perplexity 등은 답변 속 링크에 utm_source=chatgpt.com 처럼 자기 도메인을 붙인다 → 캠페인이 아니라 AI 유입
     const aiRule = utmSource ? aiRuleForHost(utmSource) : null

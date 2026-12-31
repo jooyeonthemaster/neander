@@ -4,7 +4,7 @@
 // 순수 함수만 두어 관리자 화면과 테스트에서 그대로 쓸 수 있게 한다.
 // ============================================================
 
-import type { Channel, DeviceType } from './sources'
+import { isBoothPath, type Channel, type DeviceType } from './sources'
 import { kstHour } from './period'
 
 export const EVENTS_COLLECTION = 'analytics_events'
@@ -13,7 +13,8 @@ export const DAILY_COLLECTION = 'analytics_daily'
 /** 요약 구조가 바뀌면 올려서 저장된 일별 요약을 다시 계산하게 한다 */
 // 6: AI 답변 링크(utm_source=chatgpt.com 등)를 캠페인 대신 AI 채널로 다시 모은다
 // 7: 팀 PC 2대를 내부로 분류하고, 프로그램(/services/<slug>)별 관심도를 모은다
-export const SUMMARY_VERSION = 7
+// 9: 부스 QR 채널 — 홈으로 넘어간 방문 수(boothCrossed)와 부스 QR 을 뺀 요약을 더한다 (8 은 아직 배포하지 않은 유입 측정 보강 작업이 쓴다)
+export const SUMMARY_VERSION = 9
 
 /** 한 페이지만 보고 10초 안에 아무 행동 없이 떠난 세션을 이탈로 본다 */
 export const BOUNCE_MAX_MS = 10_000
@@ -184,6 +185,8 @@ export interface Summary {
   quote: QuoteStats
   /** 체험 프로그램별 관심도 (slug) */
   programs: Record<string, ProgramStat>
+  /** 부스 QR 로 들어와 /booth/ 밖 페이지(홈·서비스·문의 등)까지 간 방문 수 */
+  boothCrossed: number
 }
 
 export function emptyStat(): Stat {
@@ -222,6 +225,7 @@ export function emptySummary(): Summary {
     hours: Array.from({ length: 24 }, () => ({ pv: 0, ss: 0, uv: 0 })),
     quote: emptyQuoteStats(),
     programs: {},
+    boothCrossed: 0,
   }
 }
 
@@ -365,6 +369,7 @@ export function summarize(events: AnalyticsEvent[]): Summary {
     }
 
     addStat(summary.channels, first.channel, stat)
+    if (first.channel === 'booth' && session.pageviews.some((pv) => !isBoothPath(pv.path))) summary.boothCrossed += 1
     addStat(summary.sources, sourceKey(first.channel, first.source), stat)
     addStat(summary.campaigns, first.campaign, stat)
     addStat(summary.devices, first.device, stat)
@@ -522,6 +527,7 @@ export function mergeSummaries(list: Summary[]): Summary {
     merged.convSessions += summary.convSessions
     merged.convPageviews += summary.convPageviews
     merged.convMs += summary.convMs
+    merged.boothCrossed += summary.boothCrossed ?? 0
     summary.vids.forEach((v) => vids.add(v))
     summary.newVids.forEach((v) => newVids.add(v))
     for (const key of STAT_KEYS) mergeStatMap(merged[key], summary[key])

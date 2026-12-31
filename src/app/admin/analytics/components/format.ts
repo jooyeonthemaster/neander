@@ -12,6 +12,7 @@ const PAGE_NAMES: Record<string, string> = {
   experience: '체험',
   'formula-lab': 'AI 포뮬러 랩',
   demo: '데모',
+  booth: '부스 결과',
 }
 
 /** '/services/acscent' → '서비스' (알 수 없는 경로는 빈 문자열) */
