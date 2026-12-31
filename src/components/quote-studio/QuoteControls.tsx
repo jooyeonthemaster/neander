@@ -267,8 +267,10 @@ export function NumberInput({ id, value, min, max, onChange, suffix }: {
   );
 }
 
-export function Stepper({ id, value, min, max, step = 1, onChange, suffix }: {
+export function Stepper({ id, value, min, max, step = 1, onChange, suffix, onEmpty }: {
   id: string; value: number; min: number; max?: number; step?: number; onChange: (value: number) => void; suffix?: string;
+  /** 칸을 비운 채 나가면 최소값으로 채우지 않고 이것을 부른다 — 꼭 고객이 적어야 하는 숫자(향수 인원) */
+  onEmpty?: () => void;
 }) {
   const field = useContext(FieldContext);
   const [draft, setDraft] = useState<string | null>(null);
@@ -290,7 +292,7 @@ export function Stepper({ id, value, min, max, step = 1, onChange, suffix }: {
           const number = Number(next);
           if (next !== '' && Number.isFinite(number) && number >= min && number <= upperBound) set(number);
         }}
-        onBlur={() => { if (draft !== null) set(Number(draft || min)); setDraft(null); }}
+        onBlur={() => { if (draft === '' && onEmpty) onEmpty(); else if (draft !== null) set(Number(draft || min)); setDraft(null); }}
         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }}
         className="h-full w-full min-w-0 bg-transparent text-center text-base font-bold tabular-nums text-slate-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
       {suffix && <span className="shrink-0 pr-2 text-sm text-slate-500">{suffix}</span>}

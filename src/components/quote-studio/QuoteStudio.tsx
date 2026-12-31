@@ -303,6 +303,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
      「모바일 쇼핑사이트 장바구니처럼」). 데스크톱(lg 이상)은 오른쪽 칸 그대로. 기록: click_cta quote_mobile:cart */
   const desktop = useMediaQuery('lg');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const sheetActive = sheetOpen && !desktop;
   /* 휴대폰 단계 (2026-12-30 사용자 — 「한 화면에 너무 많은 텍스트, 스크롤 없이 넘기면서 보게」)
      0 시작 → 1 행사 기본 → 2 날짜 · 운영 → 3 체험 고르기 → 4 옵션 → 5 견적서 받기.
@@ -421,11 +422,20 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const morePresets = useMemo<QuickPreset[]>(() => QUOTE_PRESETS.filter((preset) => !(MOBILE_PRESET_IDS as readonly string[]).includes(preset.id)).map((preset) => ({
     id: preset.id, title: preset.title[lang], caption: preset.caption[lang], total: calculateQuote(startingInput(structuredClone(preset.input), visual), lang).total,
   })), [lang, visual]);
+  /** 새로 시작할 때 — 「정함」 체크 · 빨간 안내 · 뺀 체험 기억을 함께 지운다 (2026-12-31 점검) */
+  const resetProgress = () => {
+    setOptionsDone([]);
+    setOptionsFolded(false);
+    setMissing({});
+    setJustRemoved(null);
+    removedItems.current = {};
+  };
   const pickQuickPreset = (id: string) => {
     const preset = QUOTE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     const next = startingInput(structuredClone(preset.input), visual);
     recordQuote('+', `preset:${id}`);
+    resetProgress();
     setInput(next);
     setPresetId(id);
     setActiveOptions(next.items[0]?.key ?? null);
@@ -488,16 +498,33 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const canReachFinal = input.items.length > 0 && !perfumeGuestsPending;
   const toEstimate = () => {
     if (visual && step === 1) { moveForward(); return; }
-    goTo(canReachFinal ? 3 : 2);
+    // 향수 인원이 비어 있으면 조향사 옵션을 열고 인원 칸으로 데려간다 — 까닭 없이 위로만 움직였다 (2026-12-31 점검)
+    if (!desktop || !perfumeGuestsPending) { goTo(canReachFinal ? 3 : 2); return; }
+    editFromSummary('acscent');
+    const started = Date.now();
+    const seek = window.setInterval(() => {
+      const field = document.getElementById('p-guests');
+      if (field) { field.focus({ preventScroll: true }); smoothScrollIntoView(field, { block: 'nearest', offset: 24 }); }
+      if ((field && document.activeElement === field) || Date.now() - started > 2000) window.clearInterval(seek);
+    }, 120);
   };
+  // 뺀 체험의 옵션 — 이 화면에 있는 동안만 기억한다
+  const removedItems = useRef<Partial<Record<ServiceKey, QuoteItem>>>({});
+  const [justRemoved, setJustRemoved] = useState<ServiceKey | null>(null);
   const hasItem = (key: ServiceKey) => input.items.some((i) => i.key === key);
   const toggleItem = (key: ServiceKey) => {
-    const removing = hasItem(key);
+    const current = input.items.find((item) => item.key === key);
+    const removing = !!current;
+    // 뺀 체험을 다시 담으면 고른 옵션이 그대로 돌아온다 (2026-12-31 점검)
+    const kept = removedItems.current[key];
+    if (current) removedItems.current[key] = current; else delete removedItems.current[key];
+    setJustRemoved(removing && mobileStage === 4 ? key : null);
+    setOptionsDone((previous) => previous.filter((entry) => entry !== key));
     recordQuote(removing ? '-' : '+', key);
     setInput((prev) => {
       const next = prev.items.some((item) => item.key === key)
         ? { ...prev, items: prev.items.filter((i) => i.key !== key) }
-        : { ...prev, items: [...prev.items, defaultOptions(key)] };
+        : { ...prev, items: [...prev.items, kept ?? defaultOptions(key)] };
       return visual && key === 'rental' ? normalizePreviewInput(next) : normalizePerfumeStaffing(next);
     });
     setActiveOptions(removing ? null : key);
@@ -512,7 +539,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       // that preference so automatically added teams can fall back when possible.
       const teamPatch = key === 'acscent' && 'extraTeams' in patch ? { ...patch, requestedExtraTeams: patch.extraTeams } : patch;
       // 향수 인원을 직접 고르면 '미입력' 표시를 지운다
-      const optionsPatch = key === 'acscent' && 'guests' in patch ? { ...teamPatch, guestsPending: false } : teamPatch;
+      const optionsPatch = key === 'acscent' && 'guests' in patch ? { guestsPending: false, ...teamPatch } : teamPatch;
       const next = { ...prev, items: prev.items.map((i) => (i.key === key ? ({ ...i, options: { ...i.options, ...optionsPatch } } as QuoteItem) : i)) };
       return visual && key === 'rental' ? normalizePreviewInput(next) : normalizePerfumeStaffing(next);
     });
@@ -566,6 +593,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const clearQuote = () => {
     if (!canClearQuote || status === 'pdf' || status === 'report' || status === 'request') return;
     const empty = { ...BLANK, items: [] };
+    resetProgress();
     setInput(empty);
     setPresetId(null);
     setActiveOptions(null);
@@ -591,6 +619,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       const trail = [isPhoneWidth() ? 0 : 1];
       trailRef.current = trail;
       window.history.replaceState({ [TRAIL_KEY]: trail }, '', `${url.pathname}${url.search}${url.hash}`);
+      if (guardRef.current) { guardRef.current = false; cleanUrlRef.current = `${url.pathname}${url.search}${url.hash}`; ignorePop.current = Date.now() + 600; window.history.back(); }
     }
     focusStep.current = 1;
     setStep(1);
@@ -857,6 +886,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     revealTop();
   };
   const mobileNext = () => {
+    setJustRemoved(null);
     if (mobileStage === 0) { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); return; }
     if (mobileStage === 1) { moveForward(); return; }
     if (mobileStage === 2) { goTo(2); return; }
@@ -865,19 +895,24 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       // 카드 하나씩 — 열린 체험을 마치면 아직 안 본 다음 체험을 연다. 적을 것이 남은 조향사는 넘어가지 않는다
       const open = optionsFolded ? -1 : autoItems.findIndex((item) => item.key === optionsKey);
       const current = autoItems[open];
-      const waiting = current?.key === 'acscent' && perfumeGuestsPending;
+      // 칸에서 나가지 않고 바로 「다음」을 눌러도 지금 적힌 글자로 판단한다
+      const field = document.activeElement?.id === 'p-guests' ? document.activeElement as HTMLInputElement : null;
+      const guestsMissing = field ? !(Number(field.value) > 0) : perfumeGuestsPending;
+      field?.blur();
+      const waiting = current?.key === 'acscent' && guestsMissing;
       const upcoming = open < 0 || waiting ? undefined : autoItems.slice(open + 1).find((item) => !optionsDone.includes(item.key));
       if (current && !waiting) setOptionsDone((previous) => (previous.includes(current.key) ? previous : [...previous, current.key]));
       if (upcoming) { setActiveOptions(upcoming.key); track('quote_step', 'mobile_options_next'); showOptionsRow(upcoming.key); return; }
-      if (!canReachFinal) {
+      if (autoItems.length === 0) return;
+      if (guestsMissing) {
         // 향수 인원을 아직 적지 않았다 — 조향사 탭을 열고 무엇을 해야 하는지 알린다
         setMobileBlocked(true);
-        if (perfumeGuestsPending) { setActiveOptions('acscent'); setOptionsFolded(false); revealTop(); window.setTimeout(() => {
+        setActiveOptions('acscent'); setOptionsFolded(false); revealTop(); window.setTimeout(() => {
           const field = document.getElementById('p-guests');
           field?.focus({ preventScroll: true });
           // 어디를 적어야 하는지 칸이 한 번 좌우로 흔들린다
           if (!reducedMotion) field?.parentElement?.animate({ transform: ['translateX(0)', 'translateX(-6px)', 'translateX(5px)', 'translateX(-3px)', 'translateX(0)'] }, { duration: 320, easing: 'ease-out' });
-        }, 80); }
+        }, 80);
         return;
       }
       goTo(3);
@@ -887,6 +922,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     submitRef.current?.form?.requestSubmit(submitRef.current);
   };
   const mobileBack = () => {
+    setJustRemoved(null);
     if (mobileStage === 1) { setMobileStart(true); revealTop(); return; }
     if (mobileStage === 2) { focusStep.current = 1; setConditionsPage(0); revealTop(); return; }
     if (mobileStage === 3) { goTo(1); return; }
@@ -897,7 +933,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
      창(장바구니 · 가격표 · 옵션 · 상담 요청)이 열려 있으면 창만 닫는다. PC 단계는 1 · 2 · 3 · 5 번을 쓴다. */
   const trailRef = useRef<number[] | null>(null);
   const ignorePop = useRef(0);
-  const overlayOpen = sheetOpen || panel.open || optionTopic !== null || openForm !== null || optionsOpen;
+  // 앞 단계가 없는 화면(첫 화면 · 바로 들어온 단계)에서 창을 열면 방문 기록을 한 칸 더 쌓아 둔다 — 뒤로 가기가 견적을 나가지 않고 창만 닫게 (2026-12-31 점검)
+  const guardRef = useRef(false);
+  const cleanUrlRef = useRef<string | null>(null);
+  const overlayOpen = sheetOpen || moreOpen || panel.open || optionTopic !== null || openForm !== null || optionsOpen;
   const deskStage = step === 1 ? (conditionsPage === 0 ? 1 : 2) : step === 2 ? 3 : 5;
   useEffect(() => {
     if (!ready) return;
@@ -914,25 +953,36 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       return;
     }
     const last = trail[trail.length - 1];
-    if (last === stage) return;
-    if (stage > last) { write([...trail, stage], true); return; }
+    if (last === stage) {
+      if (overlayOpen && !guardRef.current && trail.length === 1) { guardRef.current = true; write(trail, true); }
+      else if (!overlayOpen && guardRef.current) { guardRef.current = false; ignorePop.current = Date.now() + 600; window.history.back(); }
+      return;
+    }
+    // 창에서 고르고 바로 다음 단계로 가면 창 몫으로 쌓은 칸을 그 단계가 쓴다
+    const guarded = guardRef.current;
+    guardRef.current = false;
+    if (stage > last) { write([...trail, stage], !guarded); return; }
     const index = trail.lastIndexOf(stage);
     if (index < 0) { write([...trail.slice(0, -1).filter((n) => n < stage), stage], false); return; }
     trailRef.current = trail.slice(0, index + 1);
     ignorePop.current = Date.now() + 600;
     window.history.go(index - (trail.length - 1));
-  }, [ready, mobileStage, deskStage]);
+  }, [ready, mobileStage, deskStage, overlayOpen]);
   const popHandler = useRef<(state: unknown) => void>(() => {});
   useEffect(() => {
     popHandler.current = (state) => {
       const trail = readTrail(state);
       if (!trail || Date.now() < ignorePop.current) return;
       if (overlayOpen) {
-        setSheetOpen(false); closePanel(); setOptionTopic(null); setOpenForm(null); setConsultFor(null); setOptionsCloseSignal((n) => n + 1);
+        const guarded = guardRef.current;
+        guardRef.current = false;
+        setSheetOpen(false); setMoreOpen(false); closePanel(); setOptionTopic(null); setOpenForm(null); setConsultFor(null); setOptionsCloseSignal((n) => n + 1);
+        if (guarded) return;
         ignorePop.current = Date.now() + 600;
         window.history.go((trailRef.current?.length ?? trail.length) - trail.length);
         return;
       }
+      setJustRemoved(null);
       trailRef.current = trail;
       const wanted = trail[trail.length - 1];
       const phone = isPhoneWidth();
@@ -949,7 +999,16 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   });
   useEffect(() => {
     // Next.js 의 popstate 처리보다 먼저 받는다(capture) — 뒤에 받으면 그 사이 다시 그려져 놓친다
-    const onPop = (event: PopStateEvent) => popHandler.current(event.state);
+    const onPop = (event: PopStateEvent) => {
+      // 견적을 비우며 창 몫의 칸을 되돌린 참이면 그 칸의 주소(?preset= 등)도 비운 주소로 바꾼다 — 비운 견적이 다시 담기지 않게
+      if (cleanUrlRef.current) {
+        event.stopImmediatePropagation();
+        window.history.replaceState({ ...event.state, [TRAIL_KEY]: trailRef.current }, '', cleanUrlRef.current);
+        cleanUrlRef.current = null;
+        return;
+      }
+      popHandler.current(event.state);
+    };
     window.addEventListener('popstate', onPop, true);
     return () => window.removeEventListener('popstate', onPop, true);
   }, []);
@@ -1120,6 +1179,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const renderMobileStage = () => {
     if (mobileStage === 0) return <>
       <MobileStart lang={lang} presets={quickPresets} more={morePresets} onPick={requestQuickPreset}
+        moreOpen={moreOpen} setMoreOpen={setMoreOpen}
         onBlank={() => { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); }}
         recent={history[0] ? { no: history[0].no, href: estimateHref(history[0].token), total: history[0].total } : null} />
     </>;
@@ -1204,6 +1264,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       {mobileHeading(ko ? '옵션을 정해 주세요' : 'Set the options', undefined, optionsItem
         ? <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })} className={headingAction}>{ko ? '현장 미리보기' : '3D preview'}{goIcon}</button>
         : undefined)}
+      {justRemoved && !hasItem(justRemoved) && <div role="status" data-testid="quote-removed" className="quote-rise m-ctl mb-2.5 flex items-center justify-between gap-3 rounded-2xl bg-slate-100 px-3.5">
+        <span className="min-w-0 truncate text-xs text-slate-700">{ko ? `${SERVICE_TEXT[justRemoved].name.ko} 뺐어요` : `${SERVICE_TEXT[justRemoved].name.en} removed`}</span>
+        <button type="button" data-testid="quote-remove-undo" onClick={() => { toggleItem(justRemoved); setOptionsFolded(false); }} className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-semibold text-teal-700">{ko ? '되돌리기' : 'Undo'}</button>
+      </div>}
       {optionsItem ? <>
         {/* 체험마다 카드 한 장. 열린 카드는 머리줄과 내용이 한 테두리 안에 있고, 번호 → 체크로 어디까지 했는지 보인다.
             「다음」을 누르면 다음 카드가 열린다 (2026-12-31 사용자: 토스처럼 무엇을 하면 되는지 바로 알게) */}
@@ -1211,7 +1275,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           <AnimatePresence initial={false}>
           {autoItems.map((item, index) => {
             const open = item.key === optionsKey && !optionsFolded;
-            const done = !open && optionsDone.includes(item.key);
+            const done = !open && optionsDone.includes(item.key) && !(item.key === 'acscent' && perfumeGuestsPending);
             const name = SERVICE_TEXT[item.key].name[lang];
             return (
               <motion.li key={item.key} data-options-row={item.key} className="overflow-hidden pb-2.5" exit={{ height: 0, paddingBottom: 0, opacity: 0 }} transition={{ duration: 0.26, ease: softEase }}>
@@ -1641,7 +1705,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
             {mobileStage > 0 && <button type="button" data-testid="quote-prev" onClick={mobileBack} aria-label={c.prev}
               className="m-ctl flex aspect-square shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 active:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" /></button>}
             {/* 막힌 이유는 어느 단계든 이 자리에 */}
-            {mobileStage === 3 && autoItems.length === 0
+            {(mobileStage === 3 || mobileStage === 4) && autoItems.length === 0
               ? <p data-testid="quote-next-blocked" className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-slate-700 [word-break:keep-all]">{c.needItemsNext}</p>
               : mobileStage === 4 && mobileBlocked && perfumeGuestsPending && optionsItem?.key === 'acscent'
               ? <p data-testid="quote-next-blocked" role="alert" className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-amber-700 [word-break:keep-all]">{ko ? '향수를 만들어 갈 인원을 적어 주세요.' : 'Enter the number of perfume guests.'}</p>
@@ -1652,14 +1716,14 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
               className="m-ctl flex min-w-0 flex-1 items-center rounded-2xl px-1 text-left active:bg-slate-50" aria-label={`${c.sheetTitle} ${lang === 'ko' ? '보기' : 'view'}`}>
               <span className="min-w-0 flex-1">
                 {/* 금액이 바뀌는 동안은 증감만 보인다 — 나란히 두면 「다음」 뒤로 들어간다 */}
-                <span className="flex items-center gap-1 overflow-hidden whitespace-nowrap text-[10px] text-slate-500 [&:has([data-testid=quote-total-delta])>.basis]:hidden">{input.items.length > 0 && <span data-testid="quote-cart-count" className="mr-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">{input.items.length}</span>}<span className={cn(!ko && 'basis')}>{ko ? c.mobileTotal : 'Total'}</span><span className="basis">{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
+                <span className="flex items-center gap-1 overflow-hidden whitespace-nowrap text-[10px] text-slate-500 [&:has([data-testid=quote-total-delta])>.basis]:hidden">{input.items.length > 0 && <span data-testid="quote-cart-count" className="mr-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">{input.items.length}</span>}<span className="basis">{ko ? c.mobileTotal : 'Total'}</span><span className="basis">{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
                 <span className="mt-0.5 flex items-center gap-1">
                   <AnimatedAmount value={quote.total} lang={lang} className={cn('block whitespace-nowrap font-bold text-teal-700', ko ? 'text-[19px]' : 'text-[13px]')} />
                   <ChevronUp className={cn('size-4 shrink-0 text-slate-400 transition-transform', sheetActive && 'rotate-180')} aria-hidden="true" />
                 </span>
               </span>
             </button></>}
-            {(mobileStage < 5 || status !== 'done') && <button type="button" data-testid="quote-next" onClick={mobileNext} disabled={(mobileStage === 3 && autoItems.length === 0) || status === 'pdf' || status === 'request'}
+            {(mobileStage < 5 || status !== 'done') && <button type="button" data-testid="quote-next" onClick={mobileNext} disabled={((mobileStage === 3 || mobileStage === 4) && autoItems.length === 0) || status === 'pdf' || status === 'request'}
               className={cn(primaryButton, 'm-ctl w-[6.75rem] shrink-0 whitespace-nowrap rounded-xl px-0 text-sm')}>{mobileStage === 5 ? (status === 'pdf' ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-label={c.pdfBusy} /> : ko ? '견적서 받기' : 'Get PDF') : <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></>}</button>}
           </div>}
         </div>}

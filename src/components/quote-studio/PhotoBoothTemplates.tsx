@@ -74,7 +74,7 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
       onChange({ customStyles: Math.max(0, Math.min(10, Math.round(Number.isFinite(value) ? value : 0))) });
     };
     return <section data-testid="photo-booth-templates" data-gallery-page={galleryPage + 1} className="space-y-1.5">
-      <p className="text-[11px] leading-relaxed text-slate-500">{L(`기존 ${PHOTO_BOOTH.includedStyles}종 포함 · 추가 1종 ${price(PHOTO_BOOTH.extraStyle, lang)} · 부가세 별도`, `${PHOTO_BOOTH.includedStyles} included · ${price(PHOTO_BOOTH.extraStyle, lang)} per extra style · VAT excluded`)}</p>
+      <p className="text-[11px] leading-relaxed text-slate-500">{L(`기본 ${PHOTO_BOOTH.includedStyles}종 포함 · 추가 1종 ${price(PHOTO_BOOTH.extraStyle, lang)} · 부가세 별도`, `${PHOTO_BOOTH.includedStyles} included · ${price(PHOTO_BOOTH.extraStyle, lang)} per extra style · VAT excluded`)}</p>
       {options.templateSlugs === undefined && options.extraStyles > 0 && <p className="text-[10px] leading-relaxed text-amber-700">{L(`저장된 추가 ${options.extraStyles}종은 미정이에요. 직접 고르면 선택 수로 다시 계산해요.`, `${options.extraStyles} saved extra styles are undecided. Choosing templates recalculates the count.`)}</p>}
       {prints ? <>
       <p data-testid="booth-template-selection" aria-live="polite" className="text-[13px] font-semibold text-teal-700">
@@ -153,7 +153,7 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
               {customCount > 0 && <CheckIcon size={12} aria-hidden="true" className="mt-0.5 shrink-0 text-teal-600" />}
             </button>
           </HoverInfo>
-          <div className="flex h-8 w-[110px] shrink-0 items-center justify-between rounded-lg border border-slate-200 bg-slate-50">
+          <div className="flex h-8 w-[136px] shrink-0 items-center justify-between rounded-lg border border-slate-200 bg-slate-50">
             <button type="button" aria-label={L('새로 만들 스타일 수 줄이기', 'Decrease new styles')} disabled={customCount === 0} onClick={() => setCustomCount(customCount - 1)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 disabled:opacity-25 focus-visible:outline-2 focus-visible:outline-teal-600"><Minus size={12} aria-hidden="true" /></button>
             <input id="b-cstyles" aria-label={L('새로 만들 스타일 수', 'Number of new styles')} type="number" inputMode="numeric" min={0} max={10} step={1} value={customDraft ?? customCount}
               onFocus={() => setCustomDraft(String(customCount))}
@@ -161,7 +161,7 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
               onBlur={() => { if (customDraft !== null) setCustomCount(Number(customDraft || 0)); }}
               onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }}
               className="h-full w-8 min-w-0 flex-1 bg-transparent text-center text-[11px] font-semibold tabular-nums text-slate-800 outline-none [appearance:textfield] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-            <span className="text-[9px] text-slate-500">{L('종', 'styles')}</span>
+            <span className="text-[10px] text-slate-500">{L('종', 'styles')}</span>
             <button type="button" aria-label={L('새로 만들 스타일 수 늘리기', 'Increase new styles')} disabled={customCount === 10} onClick={() => setCustomCount(customCount + 1)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 disabled:opacity-25 focus-visible:outline-2 focus-visible:outline-teal-600"><Plus size={12} aria-hidden="true" /></button>
           </div>
         </article>

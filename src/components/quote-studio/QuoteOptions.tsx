@@ -189,7 +189,7 @@ function PerfumeGuestsPrompt({ ko, onPick }: { ko: boolean; onPick: (guests: num
         <input id="p-guests" type="number" inputMode="numeric" min={PERFUME.minGuests} max={5000} value={draft} placeholder={ko ? '인원' : 'Guests'}
           aria-label={ko ? '향수 체험 인원' : 'Perfume guests'} aria-describedby="p-guests-tip"
           onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
-          className="min-w-0 flex-1 bg-transparent text-base font-semibold tabular-nums text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400" />
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold tabular-nums text-slate-900 outline-none focus-visible:outline-none! placeholder:font-normal placeholder:text-slate-400" />
         <span className="text-sm text-slate-500">{ko ? '명' : 'guests'}</span>
       </div>
       {/* 말풍선 — 칸 바로 아래, 위쪽을 가리키는 꼬리. 숫자를 적기 시작하면 감춘다. 휴대폰은 질문이 바로 위에 있어 화면에서는 뺀다 */}
@@ -264,7 +264,8 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
         hint={paged ? (o.customBox ? (ko ? '단박스는 300명부터' : 'Custom boxes: 300+ guests') : (ko ? `${PERFUME.minGuests}명부터` : `From ${PERFUME.minGuests} guests`)) : (ko ? `향수를 받아 갈 인원이에요. ${PERFUME.minGuests}명부터, 최소 99만원(서울)으로 시작해요.` : `Guests taking home a perfume. From ${PERFUME.minGuests} guests; minimum KRW 990,000 in Seoul.`)}>
         {o.guestsPending
           ? <PerfumeGuestsPrompt ko={ko} onPick={(value) => setOptions('acscent', { guests: value })} />
-          : <Stepper id="p-guests" value={o.guests} min={o.customBox ? PERFUME.customBox.minGuests : PERFUME.minGuests} max={5000} step={10} suffix={ko ? '명' : paged ? undefined : 'guests'} onChange={(value) => setOptions('acscent', { guests: value })} />}
+          : <Stepper id="p-guests" value={o.guests} min={o.customBox ? PERFUME.customBox.minGuests : PERFUME.minGuests} max={5000} step={10} suffix={ko ? '명' : paged ? undefined : 'guests'} onChange={(value) => setOptions('acscent', { guests: value })}
+              onEmpty={() => setOptions('acscent', { guests: o.customBox ? PERFUME.customBox.minGuests : PERFUME.minGuests, guestsPending: true })} />}
         {guestCost.billedGuests > o.guests && <p data-testid="perfume-tier-discount" className="text-[11px] leading-relaxed text-teal-700">{ko ? `${guestCost.billedGuests}명 구간으로 계산하는 편이 더 저렴해 해당 할인을 적용했어요.` : `The ${guestCost.billedGuests}-guest tier costs less, so that discount is applied.`}</p>}
         {!paged && o.customBox && <p className="text-xs font-medium leading-relaxed text-amber-700">{c.customBoxGuestsLock}</p>}
       </Field>;
@@ -461,7 +462,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
             <Segmented name={c.mode} value={o.mode} onChange={(value) => setOptions('rental', { mode: value })}
               options={[{ value: 'event', label: c.modeEvent, info: info('modeEvent'), price: base(KIOSK.firstKiosk, u('1대', 'first kiosk'), u('/일', '/day')) }, { value: 'monthly', label: c.modeMonthly, info: info('modeMonthly'), price: base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) }]} />
           </Field>}
-          <Field label={ask(c.kiosks, '몇 대 놓을까요? (최대 4대)', 'How many kiosks? (up to 4)')} info={info('kiosks')} price={o.mode === 'monthly' ? base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) : add(KIOSK.extraKiosk, u('추가 대당', 'per extra kiosk'))} hint={enableKioskAssignments ? (ko ? '대수를 줄이면 뒤 번호 기기의 선택이 빠져요.' : 'Reducing the count removes choices for the last kiosks.') : undefined}>
+          <Field label={ask(c.kiosks, `몇 대 놓을까요? (최대 ${Math.max(1, kioskRoom(schedule, 'rental'))}대)`, `How many kiosks? (up to ${Math.max(1, kioskRoom(schedule, 'rental'))})`)} info={info('kiosks')} price={o.mode === 'monthly' ? base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) : add(KIOSK.extraKiosk, u('추가 대당', 'per extra kiosk'))} hint={enableKioskAssignments ? (ko ? '대수를 줄이면 뒤 번호 기기의 선택이 빠져요.' : 'Reducing the count removes choices for the last kiosks.') : undefined}>
             <Stepper id="k-count" value={o.kiosks} min={1} max={Math.max(1, kioskRoom(schedule, 'rental'))} suffix={ko ? '대' : undefined} onChange={(value) => setOptions('rental', { kiosks: value })} />
           {kioskRoom(schedule, 'rental') < KIOSK.maxKiosks && <p data-testid="k-count-shared" className="mt-2 text-xs text-slate-500 [word-break:keep-all]">{ko ? `최대 ${kioskRoom(schedule, 'rental')}대 · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')}대는 향수 분석용` : `Up to ${kioskRoom(schedule, 'rental')} · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')} used for perfume analysis`}</p>}
           </Field>

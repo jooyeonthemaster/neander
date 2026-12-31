@@ -629,3 +629,142 @@ for (const lang of ['ko', 'en'] as const) test(`${lang}: every stage uses the sa
     if (n === 4) await leaveMobileOptions(page); else if (n < 5) await page.getByTestId('quote-next').click();
   }
 });
+
+/* 2026-12-31 어사이드 점검에서 나온 것들 */
+test('an emptied perfume guest count is asked for again instead of becoming 20', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-add-acscent').click();
+  await page.getByTestId('quote-add-photoBooth').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await page.locator('#p-guests').fill('300');
+  await page.getByTestId('quote-next').click();
+  await expect(page.getByTestId('quote-mobile-tab-acscent')).toHaveAttribute('data-done', 'true');
+  await page.getByTestId('quote-mobile-tab-acscent').click();
+  await page.locator('#p-guests').fill('');
+  await page.getByTestId('quote-mobile-tab-photoBooth').click();
+  await expect(page.getByTestId('quote-mobile-tab-acscent')).not.toHaveAttribute('data-done', 'true');
+  await page.getByTestId('quote-next').click();
+  await expect(page.locator('[data-quote-bottom-bar]').getByTestId('quote-next-blocked')).toBeVisible();
+  await stage(page, 4);
+  await expect(page.locator('#p-guests')).toBeFocused();
+  await page.locator('#p-guests').fill('150');
+  await leaveMobileOptions(page);
+  await stage(page, 5);
+  await expect(page.getByTestId('quote-mobile-final-summary')).toContainText('150명');
+});
+
+test('clearing starts over: no leftover checks or red notes', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  for (const n of [1, 2, 3]) { await stage(page, n); await page.getByTestId('quote-next').click(); }
+  await leaveMobileOptions(page);
+  await stage(page, 5);
+  await page.getByTestId('quote-next').click();
+  await expect(page.getByTestId('quote-email-required')).toBeVisible();
+  await page.getByTestId('quote-cart').click();
+  await page.getByTestId('quote-clear').click();
+  await page.getByTestId('quote-confirm-yes').click();
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 3);
+  await page.getByTestId('quote-add-photoBooth').click();
+  await page.getByTestId('quote-add-rental').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await expect(page.locator('[data-done="true"]')).toHaveCount(0);
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await page.getByTestId('quote-next').click();
+  await stage(page, 5);
+  await expect(page.getByTestId('quote-email-required')).toHaveCount(0);
+  await expect(page.getByTestId('quote-consent-error')).toHaveCount(0);
+});
+
+test('removing an experience can be undone and keeps its options', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-add-photoBooth').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await page.locator('#b-booths').fill('2');
+  await page.getByTestId('quote-remove-photoBooth').click();
+  await expect(page.getByTestId('quote-next')).toBeDisabled();
+  await page.getByTestId('quote-remove-undo').click();
+  await expect(page.locator('#b-booths')).toHaveValue('2');
+  await expect(page.getByTestId('quote-removed')).toHaveCount(0);
+  await page.getByTestId('quote-remove-photoBooth').click();
+  await page.getByTestId('quote-prev').click();
+  await stage(page, 3);
+  await page.getByTestId('quote-add-photoBooth').click();
+  await page.getByTestId('quote-next').click();
+  await expect(page.locator('#b-booths')).toHaveValue('2');
+});
+
+test('back closes a sheet on the first screen, and leaves only when nothing is open', async ({ page }) => {
+  await page.goto('/faq');
+  await page.goto('/quote');
+  for (const [open, sheet] of [['quote-price-open', 'quote-price-sheet'], ['quote-mobile-more', 'quote-mobile-more-sheet']]) {
+    await page.getByTestId(open).click();
+    await expect(page.getByTestId(sheet)).toBeVisible();
+    await page.waitForTimeout(100);
+    await page.goBack();
+    await expect(page.getByTestId(sheet)).toBeHidden();
+    await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  }
+  // ×로 닫으면 쌓아 둔 칸도 치운다 — 뒤로 한 번에 앞 화면으로
+  await page.getByTestId('quote-price-open').click();
+  await page.getByTestId('quote-price-sheet-close').click();
+  await page.waitForTimeout(800);
+  // 창에서 고르고 들어간 단계도 뒤로 한 번이면 첫 화면
+  await page.getByTestId('quote-mobile-more').click();
+  await page.getByTestId('quote-mobile-more-sheet').locator('button[data-testid^="quote-mobile-preset-"]').first().click();
+  await stage(page, 1);
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/faq/);
+});
+
+test('clearing from a linked setup does not bring it back', async ({ page }) => {
+  await page.goto('/faq');
+  await page.goto('/quote?preset=campus-orientation');
+  await stage(page, 1);
+  await page.getByTestId('quote-cart').click();
+  await page.waitForTimeout(400);
+  await page.getByTestId('quote-clear').click();
+  await page.getByTestId('quote-confirm-yes').click();
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(page).toHaveURL(/\/quote$/);
+  await expect(page.getByTestId('quote-cart')).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/faq/);
+});
+
+test('request windows keep their close button and long total changes are not cut', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 2);
+  await page.locator('#q-days').fill('4');
+  const delta = page.locator('[data-quote-bottom-bar]').getByTestId('quote-total-delta');
+  await expect(delta).toBeVisible();
+  expect(await delta.evaluate((element) => { const row = element.parentElement!; return element.getBoundingClientRect().right <= row.getBoundingClientRect().right + 0.5; })).toBe(true);
+  await page.getByTestId('quote-prev').click();
+  await page.getByTestId('quote-mobile-to-final').click();
+  await page.getByTestId('quote-final-report').click();
+  const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('quote-request-modal') });
+  await page.waitForTimeout(400);
+  await dialog.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(dialog.getByRole('button', { name: 'Close modal' })).toBeInViewport({ ratio: 1 });
+});

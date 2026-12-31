@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ChevronRight, Phone } from 'lucide-react';
 import { CONTACT } from '@/lib/constants';
@@ -48,7 +47,7 @@ function Tile({ preset, lang, onPick }: { preset: QuickPreset; lang: Lang; onPic
   );
 }
 
-export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
+export function MobileStart({ lang, presets, more, onPick, onBlank, recent, moreOpen, setMoreOpen }: {
   lang: Lang;
   /** 타일로 보일 구성 (5개) */
   presets: QuickPreset[];
@@ -58,9 +57,11 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
   onBlank: () => void;
   /** 이 브라우저에서 최근 발급한 가견적서 — 있으면 한 줄로 */
   recent?: { no: string; href: string; total: number } | null;
+  /** 「다른 행사 더 보기」 창 — 뒤로 가기로 닫을 수 있게 QuoteStudio 가 들고 있다 */
+  moreOpen: boolean;
+  setMoreOpen: (open: boolean) => void;
 }) {
   const ko = lang === 'ko';
-  const [moreOpen, setMoreOpen] = useState(false);
   const pick = (id: string) => { setMoreOpen(false); onPick(id); };
 
   return (

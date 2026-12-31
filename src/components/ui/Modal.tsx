@@ -128,12 +128,14 @@ export function Modal({
               'outline-none max-h-[85vh] overflow-y-auto overscroll-contain',
               className,
               // 휴대폰에서는 다른 창(MobileSheet)처럼 아래에서 올라온다
-              'max-lg:max-h-[88svh] max-lg:max-w-none max-lg:rounded-b-none max-lg:rounded-t-[24px] max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom,0px)+20px)] max-lg:pt-2.5'
+              'max-lg:max-h-[88svh] max-lg:max-w-none max-lg:rounded-b-none max-lg:rounded-t-[24px] max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom,0px)+20px)] max-lg:pt-0'
             )}
           >
+            {/* 휴대폰에서는 길게 내려도 제목과 닫기가 위에 남는다 (2026-12-31 점검) */}
+            <div className="max-lg:sticky max-lg:top-0 max-lg:z-20 max-lg:-mx-5 max-lg:mb-2 max-lg:bg-white max-lg:px-5 max-lg:pt-2.5">
             <span aria-hidden="true" className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-slate-200 lg:hidden" />
             {/* Header with optional title and close button */}
-            <div className="flex items-start justify-between mb-4">
+            <div className="flex items-start justify-between mb-4 max-lg:mb-0">
               {title && (
                 <h2 className="text-lg font-bold leading-snug text-slate-900 pr-8">
                   {title}
@@ -167,6 +169,7 @@ export function Modal({
                   />
                 </svg>
               </button>
+            </div>
             </div>
 
             {/* Content */}
