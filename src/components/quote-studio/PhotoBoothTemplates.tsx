@@ -8,6 +8,7 @@ import type { PhotoBoothOptions } from '@/lib/quote/engine';
 import { getPhotoBoothTemplates, PHOTO_BOOTH_TEMPLATES } from '@/lib/quote/photo-booth-templates';
 import Image from 'next/image';
 import { QUOTE_BOOTH_TEMPLATES } from '@/data/product-lines';
+import { getBoothPrint } from '@/data/booth-prints';
 import { getProgramScreen } from '@/data/program-previews';
 import { cn } from '@/lib/utils';
 import { Check, Field, HoverInfo, PriceTag, Stepper, type Price } from './QuoteControls';
@@ -19,18 +20,22 @@ const price = (value: number, lang: Lang) => lang === 'ko'
 /* 기존 사진 스타일 전부 — 서비스 소개의 포토부스 목록과 같은 순서 (영상판 먼저 · 관심 순) */
 const publicTemplates = QUOTE_BOOTH_TEMPLATES;
 
-/** 실제 프로그램 화면 — 화면 캡처가 없으면 예전 그림 */
+/** 받아 가는 인화물 — 없으면 프로그램 화면, 그것도 없으면 예전 그림 */
 function TemplateThumb({ slug, appearance, sizes, className }: { slug: string; appearance: (typeof PHOTO_BOOTH_TEMPLATES)[number]['appearance']; sizes: string; className?: string }) {
-  const src = getProgramScreen(slug, 'booth');
+  const print = getBoothPrint(slug);
+  const src = print ?? getProgramScreen(slug, 'booth');
   if (!src) return <PhotoBoothTemplateArt appearance={appearance} className={cn('h-full w-full', className)} />;
-  return <Image src={src} alt="" fill sizes={sizes} className={cn('object-cover', className)} />;
+  // 인화물은 세로 사진이라 자르지 않고 한 장을 다 보여 준다
+  return <Image src={src} alt="" fill sizes={sizes} className={cn(print ? 'object-contain' : 'object-cover', className)} />;
 }
 
 /** Existing template selections and new style production have separate prices. */
-export function PhotoBoothTemplates({ options, lang, onChange, compact = false, section = 'all' }: {
+export function PhotoBoothTemplates({ options, lang, onChange, compact = false, section = 'all', prints = false }: {
   options: PhotoBoothOptions; lang: Lang; onChange: (patch: Partial<PhotoBoothOptions>) => void;
   compact?: boolean;
   section?: 'all' | 'templates' | 'custom';
+  /** 휴대폰 창 — 쪽을 넘기지 않고 인화물을 세 칸으로 모두 늘어놓는다 */
+  prints?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [galleryPage, setGalleryPage] = useState(0);
@@ -70,6 +75,27 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
     return <section data-testid="photo-booth-templates" data-gallery-page={galleryPage + 1} className="space-y-1.5">
       <p className="text-[11px] leading-relaxed text-slate-500">{L(`기존 ${PHOTO_BOOTH.includedStyles}종 포함 · 추가 1종 ${price(PHOTO_BOOTH.extraStyle, lang)} · 부가세 별도`, `${PHOTO_BOOTH.includedStyles} included · ${price(PHOTO_BOOTH.extraStyle, lang)} per extra style · VAT excluded`)}</p>
       {options.templateSlugs === undefined && options.extraStyles > 0 && <p className="text-[10px] leading-relaxed text-amber-700">{L(`저장된 추가 ${options.extraStyles}종은 미정이에요. 직접 고르면 선택 수로 다시 계산해요.`, `${options.extraStyles} saved extra styles are undecided. Choosing templates recalculates the count.`)}</p>}
+      {prints ? <>
+      <p data-testid="booth-template-selection" aria-live="polite" className="text-[13px] font-semibold text-teal-700">
+        {selected.length ? L(`${selected.length}종 골랐어요${extraCount ? ` · 추가 ${price(extraCount * PHOTO_BOOTH.extraStyle, lang)}` : ''}`, `${selected.length} chosen${extraCount ? ` · +${price(extraCount * PHOTO_BOOTH.extraStyle, lang)}` : ''}`) : L('여러 개 고를 수 있어요', 'Pick as many as you like')}
+      </p>
+      <div id={gridId} data-testid="booth-templates-gallery" role="group" aria-label={L('사진 스타일', 'Photo styles')} className="grid grid-cols-3 gap-x-2 gap-y-3 pb-2 pt-1">
+        {publicTemplates.map((template) => {
+          const chosen = selectedSlugs.includes(template.slug);
+          const cost = templatePrice(template.slug);
+          return <button key={template.slug} type="button" aria-pressed={chosen} aria-label={template.name[lang]} data-testid={`booth-template-${template.slug}`} onClick={() => toggle(template.slug)}
+            className="flex min-w-0 flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+            <span className={cn('relative block aspect-[2/3] w-full overflow-hidden bg-slate-100 transition-shadow', chosen && 'ring-2 ring-teal-600')}>
+              <TemplateThumb slug={template.slug} appearance={template.appearance} sizes="33vw" />
+              {chosen && <span aria-hidden="true" className="quote-pop absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-teal-600 text-white"><CheckIcon size={14} strokeWidth={3} /></span>}
+            </span>
+            <span className={cn('mt-1.5 line-clamp-2 text-xs leading-snug [word-break:keep-all]', chosen ? 'font-bold text-slate-900' : 'font-medium text-slate-700')}>{template.name[lang]}</span>
+            {/* 기본 포함일 때는 적지 않는다 — 위에 「2종 포함」이 있다. 추가 금액이 붙을 때만 */}
+            {cost.amount !== undefined && <PriceTag className="mt-0.5 justify-start text-[11px]" price={cost} />}
+          </button>;
+        })}
+      </div>
+      </> : <>
       <div ref={galleryRef} id={gridId} data-testid="booth-templates-gallery" role="region" aria-roledescription={L('캐러셀', 'carousel')} aria-label={L('사진 스타일 둘러보기', 'Browse photo styles')} tabIndex={0}
         className="overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2" style={{ touchAction: 'pan-y' }}
         onKeyDown={(event) => {
@@ -93,8 +119,8 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
           return <article key={template.slug} className={cn('relative h-[78px] min-w-0 overflow-hidden rounded-xl border bg-white', chosen ? 'border-teal-500 ring-1 ring-teal-500/15' : 'border-slate-200')}>
             <HoverInfo info={template.description[lang]} className="h-full"><button type="button" aria-pressed={chosen} aria-label={template.name[lang]} data-testid={`booth-template-${template.slug}`} onClick={() => toggle(template.slug)}
               className="flex h-full w-full items-center gap-2 pr-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600">
-              <span className="relative flex h-full w-16 shrink-0 items-center overflow-hidden bg-slate-900 sm:w-[84px]">
-                <TemplateThumb slug={template.slug} appearance={template.appearance} sizes="84px" />
+              <span className="relative flex h-full w-16 shrink-0 items-center overflow-hidden bg-slate-900">
+                <TemplateThumb slug={template.slug} appearance={template.appearance} sizes="64px" />
                 {chosen && <span aria-hidden="true" className="absolute left-1 top-1 rounded-full bg-teal-600 p-0.5 text-white"><CheckIcon size={11} /></span>}
               </span>
               {/* 이름과 추가 비용을 카드 안에 함께 표시한다. */}
@@ -116,6 +142,7 @@ export function PhotoBoothTemplates({ options, lang, onChange, compact = false, 
       </div>
         <button type="button" data-testid="booth-templates-next" aria-label={L('다음 사진 스타일', 'Next photo styles')} aria-controls={gridId} disabled={galleryPage === galleryPages - 1} onClick={() => moveGallery(1)} className="inline-flex size-8 touch:size-11 items-center justify-center rounded-lg bg-slate-50 text-slate-600 hover:bg-teal-50 disabled:cursor-default disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-teal-600"><ChevronRight size={16} aria-hidden="true" /></button>
       </div>
+      </>}
       <article data-testid="booth-template-custom-style" className={cn('flex min-h-[52px] min-w-0 items-center gap-2 rounded-xl border bg-white px-2.5 py-1', customCount > 0 ? 'border-teal-500 ring-1 ring-teal-500/15' : 'border-slate-200')}>
           <HoverInfo className="min-w-0 flex-1" info={`${CUSTOM_DEV_TEXT.boothStyle.scope[lang]} ${L('기존 스타일과 별도인 1회 제작비 · 부가세 별도 · 시안 3컷, 수정 1회 · 1주 전 확정', 'Separate one-time production fee · VAT excluded · 3 samples, 1 revision · confirm 1 week ahead')}`}>
             <button type="button" id="b-custom-style-enabled" aria-pressed={customCount > 0} onClick={() => setCustomCount(customCount > 0 ? 0 : 1)}

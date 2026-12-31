@@ -92,7 +92,7 @@ function OptionsLayout({ children, lang, paged, leadingPage, flowActive, listed,
         });
       } else topics.push({ id: pageId, label: pageLabel, ariaLabel: title, hint, count, content: <div className={optionGridClass}>{fields}</div> });
     } else if (isValidElement<ComponentProps<typeof PhotoBoothTemplates>>(child) && child.type === PhotoBoothTemplates) {
-      topics.push({ id: 'photo-styles', label: lang === 'ko' ? '사진 스타일' : 'Photo styles', content: <PhotoBoothTemplates {...child.props} compact section="templates" /> });
+      topics.push({ id: 'photo-styles', label: lang === 'ko' ? '사진 스타일' : 'Photo styles', content: <PhotoBoothTemplates {...child.props} compact section="templates" prints={!!listed} /> });
     } else if (isValidElement<ComponentProps<typeof KioskExperienceAssignments>>(child) && child.type === KioskExperienceAssignments) {
       // 체험은 한 페이지에서 여러 개 골라 기기에 나눠 담는다 (기기마다 페이지를 두지 않는다)
       topics.push({ id: 'kiosk-1', label: child.props.includeCustomization ? (lang === 'ko' ? '체험·맞춤' : 'Experience & custom') : (lang === 'ko' ? '체험' : 'Experiences'), content: <KioskExperienceAssignments {...child.props} compact /> });

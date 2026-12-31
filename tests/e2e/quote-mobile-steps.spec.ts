@@ -518,6 +518,10 @@ test('next walks the option cards one by one, and extra options open one at a ti
   await styles.click();
   const sheet = page.getByTestId('option-sheet-photo-styles');
   await expect(sheet).toHaveAttribute('data-open', '');
+  // 썸네일은 15종 모두 받아 가는 인화물이다 (화면 캡처 아님)
+  const thumbs = await sheet.getByTestId('booth-templates-gallery').locator('img').evaluateAll((images) => images.map((image) => decodeURIComponent((image as HTMLImageElement).src)));
+  expect(thumbs).toHaveLength(15);
+  expect(thumbs.filter((src) => !/\/print[^/]*\.webp/.test(src))).toEqual([]);
   await sheet.getByTestId('booth-templates-gallery').locator('button[aria-pressed]').first().click();
   await page.getByTestId('option-done-photo-styles').click();
   await expect(sheet).not.toHaveAttribute('data-open', '');
