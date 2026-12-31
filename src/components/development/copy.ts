@@ -18,6 +18,11 @@ export const DEVELOPMENT_COPY = {
     heroSelect: '대표 프로젝트 선택',
     selected: 'SELECTED PROJECT',
     scopeEyebrow: 'WHAT WE BUILD',
+    demoTitle: '행사 페이지부터 만족도 조사까지, 직접 써 보세요.',
+    demoDescription: '가상의 축제로 만든 데모입니다. 스탬프를 모으고 만족도 조사를 내면 운영 화면과 결과보고서에 바로 더해집니다.',
+    demoButton: '데모 보기',
+    demoAlt: '가상 축제 「온호 한바퀴 축제」의 행사 페이지 첫 화면',
+    demoPhoneAlt: '휴대폰에서 부스 스탬프를 모으는 화면',
     scopeTitle: '필요한 기술을, 쓸모 있는 서비스로.',
     scopes: [
       { title: '웹사이트 · 자사몰', description: '브랜드의 첫인상부터 구매 경험까지. 비즈니스에 맞는 웹을 만듭니다.', icon: 'web' },
@@ -78,6 +83,11 @@ export const DEVELOPMENT_COPY = {
     heroSelect: 'Select a featured project',
     selected: 'SELECTED PROJECT',
     scopeEyebrow: 'WHAT WE BUILD',
+    demoTitle: 'From event page to visitor survey. Try it yourself.',
+    demoDescription: 'A working demo built around a fictional festival. Collect stamps, send a survey, and see it added to the staff console and the final report.',
+    demoButton: 'Open the demo',
+    demoAlt: 'Home page of the fictional Onho Loop Festival',
+    demoPhoneAlt: 'Collecting booth stamps on a phone',
     scopeTitle: 'The right technology. A useful product.',
     scopes: [
       { title: 'Websites & commerce', description: 'From first impressions to the shopping experience. Websites shaped around your business.', icon: 'web' },
