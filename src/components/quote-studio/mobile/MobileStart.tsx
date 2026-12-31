@@ -79,7 +79,7 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
         className="mt-3 inline-flex min-h-12 w-full short:mt-2 short:min-h-11 items-center justify-center rounded-2xl border border-slate-300 text-[15px] font-semibold text-slate-900 active:bg-slate-50">
         {ko ? '직접 하나씩 고르기' : 'Build it myself'}
       </button>
-      <div className="mt-2 flex items-center justify-between gap-3 short:mt-0">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 short:mt-0">
         <a href={`tel:${CONTACT.mobile.replace(/[^0-9+]/g, '')}`} onClick={() => trackEvent('click_cta', 'quote_mobile:tel')}
           className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-slate-600 underline decoration-slate-300 underline-offset-4">
           <Phone className="size-3.5" aria-hidden="true" />{ko ? `전화로 물어보기 ${CONTACT.mobile}` : 'Call us'}
