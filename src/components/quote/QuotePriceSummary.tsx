@@ -10,6 +10,7 @@ import { keepNumbersTogether } from '@/lib/keep-numbers';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BoothStaffSplit, rowsFor, type PriceRow } from '@/components/services/ProductPricing';
 import { TrackRecordStrip } from '@/components/site/TrackRecordStrip';
+import { MobileFold } from './MobileFold';
 
 /* ─────────────────────────────────────────────────────────
    온라인 견적 아래 「가격 한눈에」 — 서버에서 그린다 (2026-12-01)
@@ -17,6 +18,8 @@ import { TrackRecordStrip } from '@/components/site/TrackRecordStrip';
        그런데 11-28~12-01 ChatGPT 검색 로봇(OAI-SearchBot)과 Perplexity 가 가장 많이 연 페이지가 /quote 였다(27 · 29번).
    숫자는 모두 견적 가격표(src/lib/quote/catalog.ts)와 상품 페이지 가격 줄(ProductPricing 의 rowsFor)에서 읽는다 —
    가격을 바꾸면 여기도 같이 바뀐다.
+   휴대폰(2026-12-30 모바일 단계 개편): 단계 화면 아래에 길게 깔리지 않게 묶음마다 접어 둔다(MobileFold) —
+   글은 그대로 서버 HTML 에 있다. 단계 안에서는 「₩ 가격표」 창으로 본다.
    ───────────────────────────────────────────────────────── */
 
 /** 카드 순서: 조향사 · 키오스크 · 포토부스 (2026-12-01 사용자) */
@@ -78,18 +81,20 @@ export async function QuotePriceSummary({ locale }: { locale: string }) {
   );
 
   return (
-    <section className="border-t border-paper/10 pb-[clamp(4rem,9vw,8rem)] pt-[clamp(3rem,6vw,5rem)]" aria-labelledby="quote-prices-title" data-testid="quote-price-summary">
+    <section className="border-t border-paper/10 pb-[clamp(4rem,9vw,8rem)] pt-[clamp(2.5rem,6vw,5rem)]" aria-labelledby="quote-prices-title" data-testid="quote-price-summary">
       <JsonLd data={catalogJsonLd} />
       <div className="wrap">
         <p className="t-label text-paper/55">PRICES AT A GLANCE</p>
         <h2 id="quote-prices-title" className="t-kr-title mt-4 text-[clamp(1.6rem,3vw,2.5rem)] text-paper">{ko ? '가격 한눈에' : 'Prices at a glance'}</h2>
-        <p className="mt-3 max-w-3xl text-[0.98rem] leading-relaxed text-paper/60 [word-break:keep-all]">
+        <p className="mt-3 max-w-3xl text-[0.98rem] leading-relaxed text-paper/60 [word-break:keep-all] max-lg:text-sm">
           {ko
             ? '부가세 별도 · 서울 · 1일 6시간 기준입니다. 위 견적 화면에서 일수 · 대수 · 인원 · 지역을 고르면 정확한 합계가 바로 나옵니다.'
             : 'Excluding VAT, for Seoul and 6 operating hours a day. Choose days, units, guests and region above for an exact total.'}
         </p>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3" data-cta-area="quote_prices">
+        <div className="mt-6 max-lg:border-t max-lg:border-paper/12 lg:mt-0">
+        <MobileFold testId="quote-prices-fold-services" title={ko ? '체험별 가격' : 'Prices by experience'} sub={ko ? 'AI 조향사 · AI 키오스크 · AI 포토부스' : 'Perfumer · kiosk · photo booth'}>
+        <div className="grid gap-4 lg:mt-10 lg:grid-cols-3" data-cta-area="quote_prices">
           {SERVICES.map((s) => (
             <div key={s.key} className="flex min-w-0 flex-col border border-paper/15 p-6 lg:p-7">
               <h3 className="text-lg font-bold tracking-[-0.02em] text-paper">{SERVICE_TEXT[s.key].name[lang]}</h3>
@@ -104,7 +109,9 @@ export async function QuotePriceSummary({ locale }: { locale: string }) {
           ))}
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        </MobileFold>
+        <MobileFold testId="quote-prices-fold-common" title={ko ? '공통 · 지역별 운송 · 출장비' : 'Common costs & regional transport'} sub={ko ? '인력 · 연장 · 전날 설치 · 지역별 운송비' : 'Staff, extra hours, setup, transport'}>
+        <div className="grid gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div className="min-w-0 border border-paper/15 p-6 lg:p-7">
             <h3 className="text-base font-bold text-paper">{ko ? '공통' : 'For every experience'}</h3>
             <div className="mt-4">{rows(common)}</div>
@@ -137,7 +144,14 @@ export async function QuotePriceSummary({ locale }: { locale: string }) {
           </div>
         </div>
 
-        <TrackRecordStrip locale={locale} className="mt-12" />
+        </MobileFold>
+        <MobileFold testId="quote-prices-fold-record" title={ko ? '운영한 행사 · 실적' : 'Track record'}>
+          <TrackRecordStrip locale={locale} className="lg:mt-12" />
+        </MobileFold>
+        <Link href="/faq" className="flex min-h-14 items-center justify-between border-b border-paper/12 text-[15px] font-semibold text-paper lg:hidden">
+          {ko ? '자주 묻는 질문' : 'FAQ'}<span aria-hidden="true" className="text-paper/60">→</span>
+        </Link>
+        </div>
       </div>
     </section>
   );

@@ -4,6 +4,10 @@ import { type Lang } from '../../src/lib/quote/catalog';
 import { calculateQuote, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
 import { closePreviewOptions, enterExperienceStep, nextPreviewStep, openEstimateForm, openPreviewOptions, openQuoteSheet, openRequestForm, showOptionPage, toggleKioskExperience } from './helpers/quote-preview-options';
 
+// 휴대폰은 2026-12-30부터 단계 화면(0 첫 화면 → 5 견적서 받기 · 옵션은 말풍선 대신 4단계)이라 이 파일의 3단계 · 말풍선 흐름은 데스크톱에서만 본다.
+// 같은 옵션 · 금액 부품은 데스크톱에서, 휴대폰 단계는 quote-mobile-steps.spec.ts 에서 확인한다.
+test.skip(({ isMobile }) => isMobile, '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
+
 const STORAGE_KEY = 'neander-quote-v2';
 const stage = (page: Page, step: number) => page.locator(`[data-quote-step="${step}"]`);
 
@@ -263,6 +267,8 @@ for (const entry of [
     await expect(stage(page, 3)).toBeVisible();
     await openQuoteSheet(page);
     await page.getByTestId('quote-clear').click();
+    // 2026-12-30 점검: PC 도 지우기 전에 한 번 묻는다
+    await page.getByTestId('quote-confirm-yes').click();
     await expect(stage(page, 1)).toBeVisible();
     await expect(stage(page, 1)).toHaveAttribute('data-quote-page', '1');
     await expect(page.locator('#q-event-name')).toHaveValue('');

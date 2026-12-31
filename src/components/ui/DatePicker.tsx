@@ -331,7 +331,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function DatePi
           aria-expanded={open}
           aria-controls={open ? dialogId : undefined}
           onClick={() => open ? close(true) : show(true)}
-          className={cn(iconButton, 'absolute right-2 top-1/2 -translate-y-1/2')}
+          className={cn(iconButton, 'absolute right-2 top-1/2 -translate-y-1/2 max-lg:right-1.5 max-lg:size-10')}
         ><CalendarDays className="size-4" /></button>
       </div>
       {touched && invalid && <p id={errorId} className="mt-1.5 text-xs text-rose-600" role="alert">{error}</p>}

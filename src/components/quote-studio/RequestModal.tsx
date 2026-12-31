@@ -42,7 +42,7 @@ export function RequestModal({ mode, onClose, lang, consultService, children }: 
   }, [open, mode]);
 
   return (
-    <Modal isOpen={open} onClose={onClose} title={mode ? (consultService && mode === 'request' ? `${consultService} ${ko ? '상담 요청' : 'inquiry'}` : TITLE[mode][lang]) : ''} className="max-w-2xl">
+    <Modal isOpen={open} onClose={onClose} title={mode ? (consultService && mode === 'request' ? `${consultService} ${ko ? '상담 요청' : 'inquiry'}` : TITLE[mode][lang]) : ''} className="max-w-2xl" overlayClassName="max-lg:z-[120]">
       <div data-testid="quote-request-modal" data-mode={mode ?? undefined}>
         {mode === 'request' && (
           <div className="mb-5 flex items-center gap-3 rounded-xl bg-teal-50 px-4 py-3 ring-1 ring-teal-100">

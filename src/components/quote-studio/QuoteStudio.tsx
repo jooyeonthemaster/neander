@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { Modal } from '@/components/ui/Modal';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
@@ -35,7 +36,7 @@ import { getPhotoBoothTemplates } from '@/lib/quote/photo-booth-templates';
 import { QUOTE_KIOSK_EXPERIENCES } from '@/data/product-lines';
 import { QUOTE_PRESETS } from '@/lib/quote/presets';
 import { QUOTE_COPY } from './copy';
-import { Bubble, Check, Field, NumberInput, Segmented, Stepper, inputClass } from './QuoteControls';
+import { Bubble, Check, Field, InlineField, NumberInput, Segmented, Stepper, inputClass } from './QuoteControls';
 import { RegionMap } from './RegionMap';
 import { EventInfoSummary } from './EventInfoSummary';
 import { TotalDelta } from './TotalDelta';
@@ -44,7 +45,13 @@ import { optionSummary } from './option-summary';
 import { QUOTE_STORAGE_KEY, addEstimateHistory, estimateHref, loadEstimateHistory, type EstimateHistoryItem } from './history';
 import { QuoteFinalTiles, type FinalForm } from '@/components/report-kit/QuoteFinalTiles';
 import { RequestModal } from './RequestModal';
-import { MobileQuickStart, type QuickPreset } from './MobileQuickStart';
+import { MobileStart, type QuickPreset } from './mobile/MobileStart';
+import { MobileSheet } from './mobile/MobileSheet';
+import { PRICE_SERVICES, PriceTable, ServicePriceDetail } from './mobile/MobilePrices';
+import { ConsultationNotice } from './ConsultationNotice';
+import { EventPreview } from '@/components/quote-preview/EventPreview';
+import { deviceFacts } from '@/data/device-facts';
+import type { CoreServiceKey } from '@/data/site';
 import { QUOTE_PRESET_IMAGES } from '@/data/quote-preset-images';
 import { downloadHwpx, openPrintWindow, printDoc } from '@/components/report-kit/report-actions';
 
@@ -88,13 +95,38 @@ function startingInput(input: QuoteInput, visual: boolean): QuoteInput {
   return visual ? normalizePreviewInput(automaticInput) : normalizePerfumeStaffing(automaticInput);
 }
 
-/** 휴대폰 견적 첫 화면에 보여 줄 구성 — 많이 고르는 구성(향수 답례품 · 대학 축제 · 사주) (MobileQuickStart.tsx) */
-const MOBILE_PRESET_IDS = ['perfume-gift', 'campus-festival', 'fortune-booth'] as const;
+/** 휴대폰 견적 첫 화면의 행사 타일 (mobile/MobileStart.tsx) — 나머지 구성은 「다른 행사 더 보기」 창에.
+    1~3월 시즌(입학 · 졸업)을 앞에 둔다 (2026-12-30 모바일 단계 개편) */
+const MOBILE_PRESET_IDS = ['campus-festival', 'fortune-booth', 'campus-orientation', 'graduation-ceremony', 'perfume-gift'] as const;
 // 작은 사진에는 「AI 생성」 표시를 붙일 수 없어 실제 운영 사진만 쓴다
 const MOBILE_PRESET_PHOTOS: Record<string, { src: string; position?: string }> = {
   'campus-festival': { src: '/images/portfolio/archive/jbnu-major-fair-2026-01.webp' },
   'fortune-booth': { src: '/images/portfolio/archive/sowon-festa-saju-photobooth-2026-01.webp' },
 };
+/** 타일 사진 — 위에 따로 정한 것, 아니면 템플릿 사진 중 실제 운영 사진(설명이 「운영 사례」로 시작)만 */
+function mobilePresetPhoto(id: string): { src: string; position?: string } | undefined {
+  if (MOBILE_PRESET_PHOTOS[id]) return MOBILE_PRESET_PHOTOS[id];
+  const image = QUOTE_PRESET_IMAGES[id];
+  return image && image.caption.ko.startsWith('운영 사례') ? { src: image.src, position: image.objectPosition } : undefined;
+}
+
+/** 휴대폰 견적 단계 이름 (1~5) — 0은 첫 화면 「어떤 행사를 준비하세요?」 */
+const MOBILE_STAGE_LABELS = {
+  ko: ['', '행사 기본', '날짜 · 운영', '체험 고르기', '옵션 정하기', '견적서 받기'],
+  en: ['', 'Event basics', 'Date & hours', 'Experiences', 'Options', 'Your estimate'],
+} as const;
+const MOBILE_STAGES = 5;
+type MobilePanel = { kind: 'prices' | 'detail' | 'preview' | 'confirm-clear' | 'confirm-preset'; key?: ServiceKey; presetId?: string; open: boolean };
+/** 브라우저 뒤로 가기 — 지나온 단계를 방문 기록 칸(history.state)에 적어 둔다. 예: [0, 1, 2] */
+const TRAIL_KEY = 'quoteTrail';
+const readTrail = (state: unknown): number[] | null => {
+  const trail = (state as Record<string, unknown> | null)?.[TRAIL_KEY];
+  return Array.isArray(trail) && trail.length > 0 && trail.every((n) => Number.isInteger(n) && n >= 0 && n <= MOBILE_STAGES) ? trail as number[] : null;
+};
+const isPhoneWidth = () => !window.matchMedia('(min-width: 1024px)').matches;
+/** 받침에 맞춘 「을 · 를」 */
+const objectParticle = (word: string) => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code < 11172 && code % 28 > 0 ? '을' : '를'; };
+const isCoreService = (key: ServiceKey): key is CoreServiceKey => key === 'acscent' || key === 'photoBooth' || key === 'rental';
 
 const won = (n: number, lang: Lang) => (lang === 'ko' ? `${n.toLocaleString('ko-KR')}원` : `KRW ${n.toLocaleString('en-US')}`);
 const manwon = (n: number, lang: Lang) => (lang === 'ko' ? `${(n / 10000).toLocaleString('ko-KR')}만원` : `KRW ${n.toLocaleString('en-US')}`);
@@ -176,15 +208,22 @@ export interface QuoteExperienceEditorProps {
   kioskExperiences: { value: string; label: string }[];
   /** 옵션 창을 열고 닫을 때 알린다 — 열려 있는 동안 아래 고정 합계 바(모바일)를 숨긴다 */
   onOptionsOpenChange?: (open: boolean) => void;
+  /** 값이 바뀌면 열려 있는 옵션 창을 닫는다 (브라우저 뒤로 가기) */
+  optionsCloseSignal?: number;
+  /** 오른쪽 견적의 「옵션 수정」 — 이 상품의 옵션 창을 연다. 열면 onOptionsRequestHandled 로 비운다 */
+  optionsRequest?: ServiceKey | null;
+  onOptionsRequestHandled?: () => void;
   /** 상담형 카드의 「이 조건으로 상담 요청」 — 상담 요청 팝업을 연다 */
   onRequestConsultation?: (key: ServiceKey) => void;
   /** 상담 요청을 보낸 상담형 서비스 — 안내 상자에 「보냈어요」를 띄운다 */
   consultationSent?: ServiceKey | null;
 }
 
-export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
+export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExperienceIllustration }: {
   renderExperienceEditor?: (props: QuoteExperienceEditorProps) => ReactNode;
   renderArtwork?: (key: ServiceKey, presetId?: string) => ReactNode;
+  /** 휴대폰 옵션 단계의 키오스크 체험 그림 — 데스크톱 체험 편집 화면과 같은 그림 */
+  renderExperienceIllustration?: (slug: string, label: string) => ReactNode;
 } = {}) {
   // visual: 체험 편집 화면(미리보기) — 키오스크를 기기별 체험으로 다루는 구성 규칙을 따른다
   const visual = !!renderExperienceEditor;
@@ -208,6 +247,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
    * 휴대폰처럼 긴 쪽 맨 아래 '다음'을 누르면 새 단계 중간에 떨어지므로 그때만 올린다.
    */
   const revealTop = () => requestAnimationFrame(() => {
+    // 휴대폰 단계는 화면 하나라 언제나 맨 위에서 시작한다
+    if (isPhoneWidth()) { window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     const el = topRef.current;
     if (!el) return;
     const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
@@ -218,7 +259,12 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   const [conditionsPage, setConditionsPage] = useState<0 | 1>(0);
   const [activeOptions, setActiveOptions] = useState<ServiceKey | null>(null);
   // 체험 편집 화면의 옵션 말풍선이 열려 있는지 — 말풍선에도 합계와 '다음'이 있어, 그동안 아래 고정 바는 숨긴다
+  // (휴대폰은 2026-12-30부터 말풍선 대신 옵션 단계를 쓴다. 값은 뒤로 가기가 창만 닫을 때 읽는다)
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // 뒤로 가기로 옵션 창만 닫을 때 하나씩 올린다 (열림 여부는 편집 화면이 갖고 있다)
+  const [optionsCloseSignal, setOptionsCloseSignal] = useState(0);
+  const [optionsRequest, setOptionsRequest] = useState<ServiceKey | null>(null);
+  const clearOptionsRequest = useCallback(() => setOptionsRequest(null), []);
   const activeItem = input.items.find((i) => i.key === activeOptions) ?? null;
   // 옵션 팝오버: 고른 카드 바로 아래에 겹쳐 띄운다 (아래 내용을 밀지 않음)
   // 단계 전환 애니메이션 뒤에 카드 목록이 붙으므로, 붙는 순간을 알 수 있게 state 로 받는다
@@ -251,6 +297,14 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   const desktop = useMediaQuery('lg');
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetActive = sheetOpen && !desktop;
+  /* 휴대폰 단계 (2026-12-30 사용자 — 「한 화면에 너무 많은 텍스트, 스크롤 없이 넘기면서 보게」)
+     0 시작 → 1 행사 기본 → 2 날짜 · 운영 → 3 체험 고르기 → 4 옵션 → 5 견적서 받기.
+     안쪽 상태(step · conditionsPage)는 데스크톱과 같이 쓰고, 휴대폰에서만 0단계와 3 · 4단계 나눔을 더한다. */
+  const mobile = !desktop;
+  const [mobileStart, setMobileStart] = useState(false);
+  const [mobileOptions, setMobileOptions] = useState(false);
+  const [panel, setPanel] = useState<MobilePanel>({ kind: 'prices', open: false });
+  const closePanel = useCallback(() => setPanel((previous) => ({ ...previous, open: false })), []);
   useEffect(() => { if (desktop) setSheetOpen(false); }, [desktop]);
   useEffect(() => {
     if (!sheetActive) return;
@@ -264,6 +318,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     return () => { root.style.overflow = previous; document.removeEventListener('keydown', onKey); };
   }, [sheetActive]);
   const focusStep = useRef<number | null>(null);
+  // 단계 전환이 끝나면 열 옵션 창 (오른쪽 견적의 「옵션 수정」)
+  const optionsAfterStep = useRef<ServiceKey | null>(null);
   const clearedSearch = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -275,15 +331,18 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   }, []);
 
   // 처음: ?preset= → ?service= → 저장된 견적 순으로 불러온다
+  // 뒤로 가기는 주소가 같아도 searchParams 를 새로 만든다 — 글자로 비교해 견적을 다시 불러오지 않게 한다
+  const searchKey = searchParams.toString();
   useEffect(() => {
+    const params = new URLSearchParams(searchKey);
     // 비우기로 주소만 정리했을 때는 이전 저장값을 다시 불러오지 않는다.
-    if (clearedSearch.current === searchParams.toString()) {
+    if (clearedSearch.current === searchKey) {
       clearedSearch.current = null;
       return;
     }
-    const presetParam = searchParams.get('preset');
-    const serviceParam = searchParams.get('service');
-    const itemParam = searchParams.get('item') as ServiceKey | null;
+    const presetParam = params.get('preset');
+    const serviceParam = params.get('service');
+    const itemParam = params.get('item') as ServiceKey | null;
     const preset = QUOTE_PRESETS.find((p) => p.id === presetParam);
     let next: QuoteInput = loadSaved() ?? BLANK;
     if (preset) {
@@ -308,15 +367,29 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
         } } : i)) };
       }
     }
-    setInput(startingInput(next, visual));
+    const started = startingInput(next, visual);
+    setInput(started);
+    // 휴대폰: 담긴 체험이 없으면 첫 화면 「어떤 행사를 준비하세요?」부터
+    // 새로고침하거나 다른 쪽에 갔다 돌아왔으면 보던 단계로 (방문 기록 칸에 적어 둔 단계)
+    const trail = readTrail(window.history.state);
+    const phone = isPhoneWidth();
+    const filled = started.items.some((item) => !isConsultationService(item.key));
+    const last = trail ? trail[trail.length - 1] : null;
+    // PC 는 담은 것이 없어도 행사 정보 · 체험 고르기까지는 보던 단계로 돌아간다
+    const resumed = last === null || (!filled && (phone || last > 3)) ? null : last;
+    const pending = started.items.some((item) => item.key === 'acscent' && item.options.guestsPending === true);
+    const resumeStage = resumed === 5 && pending ? 4 : resumed;
+    setMobileStart(resumeStage === null ? started.items.length === 0 : resumeStage === 0);
+    setMobileOptions(resumeStage === 4);
     // 저장값이나 링크 진입도 행사 정보부터 시작한다
-    const initialStep = 1;
+    const initialStep = resumeStage === null || resumeStage <= 2 ? 1 : resumeStage <= 4 ? 2 : 3;
+    if (resumeStage === 2) setConditionsPage(1);
     setStep(initialStep);
     setFurthestStep(initialStep);
     setActiveOptions(next.items[0]?.key ?? null);
     setReady(true);
     track('quote_view', preset ? `preset:${preset.id}` : itemParam ? `item:${itemParam}` : serviceParam ? `service:${serviceParam}` : undefined);
-  }, [searchParams, track, visual]);
+  }, [searchKey, track, visual]);
 
   useEffect(() => {
     if (!ready) return;
@@ -329,13 +402,16 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
   const quote = useMemo(() => calculateQuote(input, lang), [input, lang]);
 
-  // 휴대폰 첫 화면의 「많이 고르는 구성」 — 금액은 견적 계산기 그대로 (MobileQuickStart.tsx)
+  // 휴대폰 첫 화면의 「많이 고르는 구성」 — 금액은 견적 계산기 그대로 (mobile/MobileStart.tsx)
   const quickPresets = useMemo<QuickPreset[]>(() => MOBILE_PRESET_IDS.flatMap((id) => {
     const preset = QUOTE_PRESETS.find((p) => p.id === id);
     if (!preset) return [];
-    const photo = MOBILE_PRESET_PHOTOS[id] ?? (QUOTE_PRESET_IMAGES[id] ? { src: QUOTE_PRESET_IMAGES[id].src, position: QUOTE_PRESET_IMAGES[id].objectPosition } : undefined);
+    const photo = mobilePresetPhoto(id);
     return [{ id, title: preset.title[lang], caption: preset.caption[lang], total: calculateQuote(startingInput(structuredClone(preset.input), visual), lang).total, image: photo }];
   }), [lang, visual]);
+  const morePresets = useMemo<QuickPreset[]>(() => QUOTE_PRESETS.filter((preset) => !(MOBILE_PRESET_IDS as readonly string[]).includes(preset.id)).map((preset) => ({
+    id: preset.id, title: preset.title[lang], caption: preset.caption[lang], total: calculateQuote(startingInput(structuredClone(preset.input), visual), lang).total,
+  })), [lang, visual]);
   const pickQuickPreset = (id: string) => {
     const preset = QUOTE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
@@ -345,7 +421,18 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     setPresetId(id);
     setActiveOptions(next.items[0]?.key ?? null);
     setStatus('idle');
+    setMobileStart(false);
+    setMobileOptions(false);
+    setConditionsPage(0);
+    setStep(1);
+    focusStep.current = 1;
     track('quote_preset', `mobile_start:${id}`);
+    revealTop();
+  };
+  // 이미 담은 것이 있으면 바꿔도 되는지 먼저 묻는다
+  const requestQuickPreset = (id: string) => {
+    if (input.items.length > 0) setPanel({ kind: 'confirm-preset', presetId: id, open: true });
+    else pickQuickPreset(id);
   };
 
 
@@ -355,14 +442,28 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     // 뒤 단계에서 돌아오면 행사 정보의 둘째 쪽으로, 앞에서 들어오면 첫째 쪽으로
     if (target === 1) setConditionsPage(step > 1 ? 1 : 0);
     focusStep.current = target;
+    optionsAfterStep.current = null;
     setStep(target);
     setSheetOpen(false);
+    // 휴대폰 3 · 4단계 나눔은 단계를 옮길 때마다 체험 고르기 쪽으로 — 옵션으로 바로 보낼 곳에서 다시 켠다
+    setMobileOptions(false);
+    setPanel((previous) => ({ ...previous, open: false }));
     // 단계를 옮기면 마지막 단계에서 연 팝업은 닫아 둔다 — 돌아왔을 때 저절로 다시 열리지 않게
     setOpenForm(null);
     setFurthestStep((previous) => Math.max(previous, target));
     if (target > 0) track('quote_step', STEP_KEYS[target]);
     // 새 단계의 맨 위가 화면 위로 가려졌을 때만 올려 준다 (revealTop)
     revealTop();
+  };
+  /** 오른쪽 견적의 「옵션 수정」 — 체험 고르기로 가서 그 상품의 옵션 창까지 연다.
+      단계를 옮기면 새 단계 제목으로 초점이 가면서 창이 닫히므로, 전환이 끝나 초점이 간 바로 뒤에 연다
+      (시간을 재서 열면 느린 기기에서 초점이 더 늦게 와 창이 닫힌다, 2026-12-31) */
+  const editFromSummary = (key: ServiceKey) => {
+    setActiveOptions(key);
+    if (isConsultationService(key)) { goTo(2); return; }
+    if (step === 2) { revealTop(); setOptionsRequest(key); return; }
+    goTo(2);
+    optionsAfterStep.current = key;
   };
   const update = (patch: Partial<QuoteInput>) => {
     for (const [field, value] of Object.entries(patch)) recordQuote('e', field, String(value));
@@ -477,10 +578,17 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     for (const key of ['preset', 'item', 'service']) url.searchParams.delete(key);
     if (url.search !== previousSearch) {
       clearedSearch.current = url.searchParams.toString();
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      // 지나온 단계 기록도 여기서 새로 시작한다 — 되돌아가면 ?preset= 주소가 비운 견적을 다시 채운다
+      const trail = [isPhoneWidth() ? 0 : 1];
+      trailRef.current = trail;
+      window.history.replaceState({ [TRAIL_KEY]: trail }, '', `${url.pathname}${url.search}${url.hash}`);
     }
     focusStep.current = 1;
     setStep(1);
+    setSheetOpen(false);
+    closePanel();
+    setMobileStart(true);
+    setMobileOptions(false);
     scrollToTop();
   };
 
@@ -662,7 +770,11 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   // 견적 행동 기록 — 화면이 그려진 뒤 시작해 떠날 때 끝낸다
   const [studioEl, setStudioEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => (studioEl ? startQuoteJourney(studioEl) : undefined), [studioEl]);
-  const screen = step === 1 ? (conditionsPage === 1 ? 'cond2' : 'cond1')
+  const mobileStage = step === 1 ? (mobileStart ? 0 : conditionsPage === 0 ? 1 : 2) : step === 2 ? (mobileOptions ? 4 : 3) : 5;
+  // 온라인 금액이 있는 체험 — 휴대폰 옵션 단계의 탭 (상담형 · 조향사에 딸린 공간 연출은 빼고)
+  const autoItems = SERVICE_ORDER.flatMap((key) => input.items.filter((item) => item.key === key && !isConsultationService(item.key)));
+  const optionsKey = autoItems.find((item) => item.key === activeOptions)?.key ?? autoItems[0]?.key ?? null;
+  const screen = mobile && mobileStage === 0 ? 'start' : step === 1 ? (conditionsPage === 1 ? 'cond2' : 'cond1')
     : step === 2 ? 'experiences' : status === 'done' ? 'done' : 'form';
   useEffect(() => { if (studioEl) recordQuoteScreen(screen); }, [studioEl, screen]);
   useEffect(() => { if (studioEl) recordQuoteTotal(quote.total); }, [studioEl, quote.total]);
@@ -692,6 +804,128 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
       emailRef.current?.focus({ preventScroll: true });
     }
   };
+  /* 휴대폰 아래 막대의 「다음」 · 「이전」 — 단계 0~5 (위 mobileStage) */
+  const [mobileBlocked, setMobileBlocked] = useState(false);
+  useEffect(() => { if (canReachFinal) setMobileBlocked(false); }, [canReachFinal]);
+  const toMobileOptions = (key?: ServiceKey) => {
+    if (key) setActiveOptions(key);
+    else if (!optionsKey) return;
+    if (step !== 2) goTo(2);
+    focusStep.current = 2;
+    setMobileOptions(true);
+    track('quote_step', 'mobile_options');
+    revealTop();
+  };
+  const mobileNext = () => {
+    if (mobileStage === 0) { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); return; }
+    if (mobileStage === 1) { moveForward(); return; }
+    if (mobileStage === 2) { goTo(2); return; }
+    if (mobileStage === 3) { if (autoItems.length) toMobileOptions(); return; }
+    if (mobileStage === 4) {
+      if (!canReachFinal) {
+        // 향수 인원을 아직 적지 않았다 — 조향사 탭을 열고 무엇을 해야 하는지 알린다
+        setMobileBlocked(true);
+        if (perfumeGuestsPending) setActiveOptions('acscent');
+        return;
+      }
+      goTo(3);
+      return;
+    }
+    // 5단계 — 본문의 받기 버튼이 화면 밖일 때만 막대에 나온다. 같은 폼을 그대로 보낸다(빈칸 안내도 같다)
+    submitRef.current?.form?.requestSubmit(submitRef.current);
+  };
+  const mobileBack = () => {
+    if (mobileStage === 1) { setMobileStart(true); revealTop(); return; }
+    if (mobileStage === 2) { focusStep.current = 1; setConditionsPage(0); revealTop(); return; }
+    if (mobileStage === 3) { goTo(1); return; }
+    if (mobileStage === 4) { focusStep.current = 2; setMobileOptions(false); revealTop(); return; }
+    if (mobileStage === 5) { if (autoItems.length) toMobileOptions(optionsKey ?? undefined); else goTo(2); }
+  };
+  /* 브라우저 뒤로 가기 = 이전 단계 (2026-12-30 점검 뒤 PC 도 같게). 앞으로 갈 때마다 방문 기록을 한 칸 쌓고, 화면의 「이전」도 같은 칸을 되돌린다.
+     창(장바구니 · 가격표 · 옵션 · 상담 요청)이 열려 있으면 창만 닫는다. PC 단계는 1 · 2 · 3 · 5 번을 쓴다. */
+  const trailRef = useRef<number[] | null>(null);
+  const ignorePop = useRef(0);
+  const overlayOpen = sheetOpen || panel.open || openForm !== null || optionsOpen;
+  const deskStage = step === 1 ? (conditionsPage === 0 ? 1 : 2) : step === 2 ? 3 : 5;
+  useEffect(() => {
+    if (!ready) return;
+    const stage = isPhoneWidth() ? mobileStage : deskStage;
+    const write = (trail: number[], push: boolean) => {
+      trailRef.current = trail;
+      const state = { ...window.history.state, [TRAIL_KEY]: trail };
+      if (push) window.history.pushState(state, ''); else window.history.replaceState(state, '');
+    };
+    const trail = trailRef.current;
+    if (!trail) {
+      const saved = readTrail(window.history.state);
+      write(saved && saved[saved.length - 1] === stage ? saved : [stage], false);
+      return;
+    }
+    const last = trail[trail.length - 1];
+    if (last === stage) return;
+    if (stage > last) { write([...trail, stage], true); return; }
+    const index = trail.lastIndexOf(stage);
+    if (index < 0) { write([...trail.slice(0, -1).filter((n) => n < stage), stage], false); return; }
+    trailRef.current = trail.slice(0, index + 1);
+    ignorePop.current = Date.now() + 600;
+    window.history.go(index - (trail.length - 1));
+  }, [ready, mobileStage, deskStage]);
+  const popHandler = useRef<(state: unknown) => void>(() => {});
+  useEffect(() => {
+    popHandler.current = (state) => {
+      const trail = readTrail(state);
+      if (!trail || Date.now() < ignorePop.current) return;
+      if (overlayOpen) {
+        setSheetOpen(false); closePanel(); setOpenForm(null); setConsultFor(null); setOptionsCloseSignal((n) => n + 1);
+        ignorePop.current = Date.now() + 600;
+        window.history.go((trailRef.current?.length ?? trail.length) - trail.length);
+        return;
+      }
+      trailRef.current = trail;
+      const wanted = trail[trail.length - 1];
+      const phone = isPhoneWidth();
+      const allowed = wanted >= 4 && autoItems.length === 0 ? 3 : wanted === 5 && !canReachFinal ? 4 : wanted;
+      const target = phone ? allowed : allowed === 0 ? 1 : allowed === 4 ? 3 : allowed;
+      focusStep.current = target <= 2 ? 1 : target <= 4 ? 2 : 3;
+      setMobileStart(target === 0);
+      setMobileOptions(target === 4);
+      setConditionsPage(target === 2 ? 1 : 0);
+      setStep(target <= 2 ? 1 : target <= 4 ? 2 : 3);
+      setFurthestStep((previous) => Math.max(previous, target <= 2 ? 1 : target <= 4 ? 2 : 3));
+      if (phone) window.scrollTo({ top: 0, behavior: 'instant' }); else revealTop();
+    };
+  });
+  useEffect(() => {
+    // Next.js 의 popstate 처리보다 먼저 받는다(capture) — 뒤에 받으면 그 사이 다시 그려져 놓친다
+    const onPop = (event: PopStateEvent) => popHandler.current(event.state);
+    window.addEventListener('popstate', onPop, true);
+    return () => window.removeEventListener('popstate', onPop, true);
+  }, []);
+  // 고른 체험 탭이 화면 밖이면 끌어온다
+  const tabListRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mobileStage !== 4) return;
+    const timer = window.setTimeout(() => {
+      const list = tabListRef.current;
+      const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (list && tab) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [optionsKey, mobileStage]);
+  // 5단계의 받기 버튼이 아래 막대에 가리면 막대에 같은 버튼을 둔다 (작은 휴대폰 · 선택 칸을 펼쳤을 때)
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [submitHidden, setSubmitHidden] = useState(false);
+  useEffect(() => {
+    if (mobileStage !== 5 || status === 'done') return;
+    let observer: IntersectionObserver | undefined;
+    const timer = window.setTimeout(() => {
+      if (!submitRef.current) return;
+      observer = new IntersectionObserver(([entry]) => setSubmitHidden(entry.intersectionRatio < 0.9), { rootMargin: '-64px 0px -76px 0px', threshold: [0, 0.9, 1] });
+      observer.observe(submitRef.current);
+    }, 500);
+    return () => { window.clearTimeout(timer); observer?.disconnect(); setSubmitHidden(false); };
+  }, [mobileStage, status]);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
   const nextLabel = step === 1
     ? (conditionsPage === 0 ? c.next : (lang === 'ko' ? '체험 고르기' : 'Choose experiences'))
     : step === 2 ? (lang === 'ko' ? '이 구성으로 견적 받기' : 'Continue with these experiences') : c.next;
@@ -718,11 +952,29 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
   //   보고서 · 상담 요청: 지금처럼 팝업(RequestModal). 보고서는 형식(한글 파일 · PDF), 상담 요청은 요청사항 · 알게 된 경로를 더 받는다.
   //   받는 칸: 이메일 · 동의(필수), 이름 · 회사 · 전화(선택). 이메일을 맨 앞에 둔다.
   //   본문과 팝업에 같은 칸이 함께 있을 수 있어 id 앞머리를 나눈다 (본문 q- · 팝업 qm-). 적은 값은 둘이 같이 쓴다.
-  const renderContactForm = (mode: FinalForm, inModal: boolean) => {
+  // compact: 휴대폰 마지막 단계 — 이메일 · 동의만 보이고 이름 · 회사 · 연락처는 「＋」로 펼친다 (2026-12-30)
+  const renderContactForm = (mode: FinalForm, inModal: boolean, compact = false) => {
     const id = (name: string) => `${inModal ? 'qm' : 'q'}-${name}`;
     const busy = status === 'pdf' || status === 'report' || status === 'request';
+          const emailField = (
+          <Field label={`${c.email} *`}><input ref={inModal ? undefined : emailRef} id={id('email')} name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} value={contact.email} aria-invalid={emailError || missing.email || undefined} aria-describedby={missing.email ? id('email-required') : undefined}
+            onChange={(e) => { setContact({ ...contact, email: e.target.value }); if (emailError && isValidEmail(e.target.value)) setEmailError(false); if (missing.email && e.target.value.trim()) setMissing({ ...missing, email: false }); }}
+            onBlur={(e) => setEmailError(e.target.value.trim() !== '' && !isValidEmail(e.target.value))}
+            placeholder="name@company.com"
+            className={cn(inputClass, (emailError || missing.email) && 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10')} />
+            {emailError && <p role="alert" data-testid="quote-email-error" className="absolute right-0 top-1 whitespace-nowrap text-xs font-medium text-red-600">{c.invalidEmail}</p>}
+            {missing.email && !emailError && <p id={id('email-required')} data-testid="quote-email-required" className="absolute right-0 top-1 whitespace-nowrap text-xs font-medium text-red-600">{c.emailRequired}</p>}</Field>
+          );
+          const optionalFields = (
+            <>
+          <Field label={c.name}><input id={id('name')} name="name" autoComplete="name" maxLength={60} value={contact.name}
+            onChange={(e) => setContact({ ...contact, name: e.target.value })} className={inputClass} /></Field>
+          <Field label={c.company}><input id={id('company')} name="company" autoComplete="organization" maxLength={80} value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} className={inputClass} /></Field>
+          <Field label={c.phone}><input id={id('phone')} name="phone" type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={inputClass} /></Field>
+            </>
+          );
     return (
-      <form onSubmit={onSubmit} noValidate className="space-y-5" data-testid={inModal ? undefined : 'quote-estimate-form'}>
+      <form onSubmit={onSubmit} noValidate className={compact ? 'space-y-3 short:space-y-2' : 'space-y-5'} data-testid={inModal ? undefined : 'quote-estimate-form'}>
         {mode === 'report' && (
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-slate-700">{lang === 'ko' ? '파일 형식' : 'Format'}</legend>
@@ -736,19 +988,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
             </div>
           </fieldset>
         )}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={`${c.email} *`}><input ref={inModal ? undefined : emailRef} id={id('email')} name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} value={contact.email} aria-invalid={emailError || missing.email || undefined} aria-describedby={missing.email ? id('email-required') : undefined}
-            onChange={(e) => { setContact({ ...contact, email: e.target.value }); if (emailError && isValidEmail(e.target.value)) setEmailError(false); if (missing.email && e.target.value.trim()) setMissing({ ...missing, email: false }); }}
-            onBlur={(e) => setEmailError(e.target.value.trim() !== '' && !isValidEmail(e.target.value))}
-            placeholder="name@company.com"
-            className={cn(inputClass, (emailError || missing.email) && 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10')} />
-            {emailError && <p role="alert" data-testid="quote-email-error" className="text-xs font-medium text-red-600">{c.invalidEmail}</p>}
-            {missing.email && !emailError && <p id={id('email-required')} data-testid="quote-email-required" className="text-xs font-medium text-red-600">{c.emailRequired}</p>}</Field>
-          <Field label={c.name}><input id={id('name')} name="name" autoComplete="name" maxLength={60} value={contact.name}
-            onChange={(e) => setContact({ ...contact, name: e.target.value })} className={inputClass} /></Field>
-          <Field label={c.company}><input id={id('company')} name="company" autoComplete="organization" maxLength={80} value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} className={inputClass} /></Field>
-          <Field label={c.phone}><input id={id('phone')} name="phone" type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={inputClass} /></Field>
-        </div>
+        {/* 이메일 안내는 이름표 줄 오른쪽에 겹쳐 둔다 — 나타나도 아래 버튼이 밀리지 않게 */}
+        {compact ? <div className="relative">{emailField}</div> : <div className="grid gap-5 sm:grid-cols-2"><div className="relative min-w-0">{emailField}</div>{optionalFields}</div>}
         {mode === 'request' && <Field label={c.message}><textarea id={id('note')} name="note" rows={3} maxLength={1000} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} className={cn(inputClass, 'h-auto py-3')} /></Field>}
         {/* 어디서 보고 왔는지 (선택) — 유입 경로가 남지 않는 방문도 출처를 알 수 있게 */}
         {mode === 'request' && <Field label={lang === 'ko' ? '어떻게 알게 되셨나요? (선택)' : 'How did you hear about us? (optional)'}>
@@ -758,23 +999,33 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
           </select>
         </Field>}
         <div>
-          <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? id('consent-error') : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
+          <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 text-xs leading-relaxed text-slate-500', compact ? 'px-3.5 py-3 text-[11px] leading-snug short:py-1.5' : 'p-4', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? id('consent-error') : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
           {missing.consent && <p id={id('consent-error')} data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
           <MarketingConsent lang={lang} years={3} checked={contact.marketing} onChange={(e) => setContact({ ...contact, marketing: e.target.checked })} className="mt-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-500" />
         </div>
+        {compact && (
+          <details className="group border-y border-slate-100" data-testid="quote-optional-fields">
+            <summary className="flex min-h-12 short:min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-sm text-slate-600 [&::-webkit-details-marker]:hidden">
+              <span>{lang === 'ko' ? '이름 · 회사 · 연락처' : 'Name, company, phone'} <span className="text-xs text-slate-400">{lang === 'ko' ? '선택' : 'optional'}</span></span>
+              <Plus className="size-4 text-slate-400 transition-transform group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <div className="grid gap-4 pb-4">{optionalFields}
+            </div>
+          </details>
+        )}
         {status === 'error' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600" role="alert">{message}</p>}
-        <div className={cn(mode === 'pdf' && !inModal && !consultFor && 'grid gap-2 sm:grid-cols-2')}>
-          <button type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full')}>
+        <div className={cn(mode === 'pdf' && !inModal && !consultFor && cn('grid gap-2 sm:grid-cols-2', compact && 'grid-cols-[1.15fr_1fr] [&>button]:px-3'))}>
+          <button ref={inModal ? undefined : submitRef} type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full')}>
             {mode === 'request' ? (status === 'request' ? c.requestBusy : c.request)
               : mode === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
-              : (status === 'pdf' ? c.pdfBusy : <><FileDown className="size-4" aria-hidden="true" />{c.pdf}</>)}
+              : (status === 'pdf' ? c.pdfBusy : <><FileDown className="size-4 shrink-0" aria-hidden="true" />{compact && lang === 'en' ? 'Get the PDF' : c.pdf}</>)}
           </button>
           {/* 2026-12-12: 본문에서 바로 상담 요청 — 연락처를 다 적고도 「상담 요청」 타일이 팝업을 한 번 더 열어
               그대로 떠난 사례(12-08, 마지막 단계 6명 중 4명 안 보냄). 같은 칸 · 같은 검사로 그 자리에서 접수한다.
               요청사항 · 알게 된 경로를 적고 싶은 사람은 아래 「다른 방법」 타일의 팝업을 쓴다. */}
           {mode === 'pdf' && !inModal && !consultFor && (
             <button type="submit" value="request" data-testid="quote-estimate-request" disabled={busy} className={cn(secondaryButton, 'w-full')}>
-              {status === 'request' ? c.requestBusy : <><MessageSquare className="size-4" aria-hidden="true" />{c.requestInline}</>}
+              {status === 'request' ? c.requestBusy : <>{!compact && <MessageSquare className="size-4" aria-hidden="true" />}{compact ? (lang === 'ko' ? '상담 요청' : 'Ask us') : c.requestInline}</>}
             </button>
           )}
         </div>
@@ -782,13 +1033,276 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     );
   };
 
+  // 견적서를 받은 뒤 — 다시 보기 링크와 「다른 파일 받기 · 상담 요청하기」 (데스크톱 · 휴대폰 같이)
+  const doneBox = status === 'done' ? (
+                    <div className="rounded-2xl bg-teal-50 p-6 text-sm leading-relaxed text-teal-900" role="status">
+                      <CheckIcon className="mb-3 size-7 text-teal-600" aria-hidden="true" />{message}
+                      {doneLink && (
+                        <div className="mt-4 space-y-2">
+                          <p className="text-xs text-teal-800">{c.savedLinkHint}</p>
+                          <div className="flex flex-wrap gap-2">
+                            <a href={doneLink} target="_blank" rel="noopener" className="inline-flex h-10 items-center rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800">{c.viewSaved}</a>
+                            <button type="button" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}${doneLink}`).then(() => setCopied(true)).catch(() => {}); }}
+                              className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold text-teal-800 ring-1 ring-teal-200 hover:bg-teal-50">{copied ? c.linkCopied : c.copyLink}</button>
+                          </div>
+                        </div>
+                      )}
+                      {/* 가견적서를 받은 뒤 보고서도, 보고서를 받은 뒤 상담 요청도 할 수 있게 — 적은 연락처는 그대로 남아 있다 */}
+                      <button type="button" data-testid="quote-again" onClick={() => { setStatus('idle'); setOpenForm(null); setMessage(''); setDoneLink(null); setCopied(false); }}
+                        className="mt-4 inline-flex h-10 items-center rounded-xl px-1 text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">
+                        {lang === 'ko' ? '다른 파일 받기 · 상담 요청하기' : 'Get another file or request a quote'}
+                      </button>
+                    </div>
+  ) : null;
+
+  /* ── 휴대폰 단계 화면 (2026-12-30 모바일 단계 개편) ──
+     한 화면에 한 가지만 묻는다. 단계마다 화면 하나에 들어가게 — 긴 설명 · 가격표는 「자세히」 · 「₩ 가격표」 창으로 옮겼다. */
+  const ko = lang === 'ko';
+  const regionLabel = REGIONS.find((region) => region.key === input.region)?.label[lang] ?? '';
+  const itemAmount = (key: ServiceKey) => quote.lines.filter((line) => line.service === key && !line.tbd).reduce((sum, line) => sum + line.amount, 0);
+  const itemCount = (item: QuoteItem) => {
+    if (item.key === 'photoBooth') return ko ? `${item.options.booths}대` : `×${item.options.booths}`;
+    if (item.key === 'rental') return ko ? `${item.options.kiosks}대` : `×${item.options.kiosks}`;
+    if (item.key === 'acscent') return item.options.guestsPending ? (ko ? '담김' : 'Added') : ko ? `${item.options.guests.toLocaleString('ko-KR')}명` : `${item.options.guests} guests`;
+    return ko ? '담김' : 'Added';
+  };
+  const openFinal = (form: FinalForm) => { setConsultFor(null); setOpenForm(form); setMissing({}); if (status === 'error') setStatus('idle'); };
+  const mobileHeading = (text: string, sub?: ReactNode, hidden = false, optional = false) => (
+    <div className={hidden ? 'sr-only' : 'mb-4 short:mb-1.5'}>
+      <h2 id={`q-step${step + 1}`} tabIndex={-1} style={{ outline: 'none' }} className="text-[22px] font-bold leading-snug tracking-tight text-slate-900 [word-break:keep-all] short:text-lg">{text}</h2>
+      {sub && <p className={cn('mt-1.5 text-sm leading-relaxed text-slate-500 [word-break:keep-all] short:mt-0.5 short:text-[13px] short:leading-snug', optional && 'short:hidden')}>{sub}</p>}
+    </div>
+  );
+  const kioskItem = autoItems.find((item) => item.key === 'rental');
+  const kioskSlug = kioskItem?.key === 'rental' ? kioskItem.options.experienceSlug : undefined;
+  // 체험 하나를 들고 들어왔으면 그 체험 이름으로 알려 준다
+  const kioskLabel = autoItems.length === 1 && kioskSlug ? kioskExperiences.find((entry) => entry.value === kioskSlug)?.label : undefined;
+  const pickedNames = kioskLabel ?? autoItems.map((item) => SERVICE_TEXT[item.key].name[lang]).join(ko ? ' · ' : ', ');
+  const optionsItem = autoItems.find((item) => item.key === optionsKey) ?? null;
+
+  const renderMobileStage = () => {
+    if (mobileStage === 0) return <>
+      {mobileHeading(ko ? '어떤 행사를 준비하세요?' : 'What are you planning?', ko ? '비슷한 행사를 고르면 체험을 미리 담아 드려요. 담긴 뒤에도 하나하나 바꿀 수 있어요.' : 'Pick a similar event and we will fill in the experiences. You can change anything later.', false, true)}
+      <MobileStart lang={lang} presets={quickPresets} more={morePresets} onPick={requestQuickPreset}
+        onBlank={() => { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); }}
+        recent={history[0] ? { no: history[0].no, href: estimateHref(history[0].token), total: history[0].total } : null} />
+    </>;
+
+    if (mobileStage === 1) return <>
+      {mobileHeading(c.step2, canReachFinal ? <>
+        {activePreset ? (ko ? `${activePreset.title.ko} 구성으로 담아 두었어요. ` : `Filled in from “${activePreset.title.en}”. `) : (ko ? `${pickedNames}${objectParticle(pickedNames)} 담아 두었어요. ` : `${pickedNames} added. `)}
+        <button type="button" data-testid="quote-mobile-to-final" onClick={() => { trackEvent('click_cta', 'quote_mobile:final'); if (activePreset) track('quote_preset', `to_final:${activePreset.id}`); goTo(3); }}
+          className="-my-2.5 inline-block py-2.5 font-semibold text-teal-700 underline underline-offset-4">{ko ? '바로 견적서 받기 →' : 'Get the estimate now →'}</button>
+      </> : undefined)}
+      <div className="space-y-5 short:space-y-2">
+        <Field label={c.eventName}><input id="q-event-name" type="text" maxLength={200} autoComplete="off" value={input.eventName ?? ''} onChange={(event) => update({ eventName: event.target.value })} placeholder={ko ? '예: 2027 새내기 새로배움터' : 'e.g. NEANDER brand pop-up'} className={inputClass} /></Field>
+        <Field label={c.region}>
+          <div className={cn('[&_label>span]:px-1 [&_label>span]:leading-tight', ko ? 'short:[&_label>span]:text-[13px]' : '[&_label>span]:text-[11.5px]')}>
+            <Segmented name={c.region} columns={3} value={input.region} onChange={(value) => update({ region: value as RegionKey })} options={REGIONS.map((region) => ({ value: region.key, label: region.label[lang] }))} />
+          </div>
+          <p className="-mt-1 text-xs text-slate-500 short:text-[11px] short:leading-none">{REGION_NOTE[lang]}</p>
+        </Field>
+        <Field label={c.attendees}>
+          <NumberInput id="q-attendees" value={input.attendees} min={1} max={100000} suffix={ko ? '명' : 'guests'} onChange={(value) => update({ attendees: value })} />
+          <div className="grid grid-cols-4 gap-2" role="group" aria-label={ko ? '자주 고르는 인원' : 'Common sizes'}>
+            {[100, 200, 300, 500].map((count) => (
+              <button key={count} type="button" data-testid={`quote-attendees-${count}`} aria-pressed={input.attendees === count} onClick={() => update({ attendees: count })}
+                className={cn('min-h-10 rounded-xl border text-sm tabular-nums transition-colors motion-reduce:transition-none', input.attendees === count ? 'border-teal-500 bg-teal-50 font-semibold text-teal-800' : 'border-slate-200 bg-white text-slate-600')}>
+                {count}
+              </button>
+            ))}
+          </div>
+        </Field>
+      </div>
+    </>;
+
+    if (mobileStage === 2) return <>
+      {mobileHeading(c.step2b)}
+      <div className="space-y-4 short:space-y-3">
+        <Field label={c.eventDate}><DatePicker id="q-date" min={today} locale={lang} value={input.eventDate} onChange={(value) => update({ eventDate: value })} inputClassName={inputClass} /></Field>
+        <InlineField label={ko ? '운영 일수' : 'Days open'}><Stepper id="q-days" value={input.days} min={1} max={60} suffix={ko ? '일' : 'd'} onChange={(value) => update({ days: value })} /></InlineField>
+        {input.days >= LONG_RUN.minDays && <Bubble testId="days-long-run-tip" title={ko ? '행사 전체 기간이 아니라 부스를 여는 날 수예요' : 'Count only the days the booth is open'}>
+          {ko ? '오래 운영하면 키오스크·포토부스는 더 저렴한 월 단위 상시 운영 요금으로 계산해요.' : 'For long runs, kiosks and photo booths switch to the lower monthly rate.'}
+        </Bubble>}
+        <InlineField label={c.hours} price={{ amount: COMMON.extraHourPerDay, per: ko ? '6시간 넘으면 기기·인력마다 시간당' : 'beyond 6 h, per device or person per hour', after: ko ? '/일' : '/day' }}>
+          <Stepper id="q-hours" value={input.hoursPerDay} min={1} max={14} suffix={ko ? '시간' : 'h'} onChange={(value) => update({ hoursPerDay: value })} />
+        </InlineField>
+        <InlineField label={ko ? '현장 인력 추가' : 'Extra on-site staff'} price={{ amount: COMMON.staffPerDay, per: ko ? '1명당' : 'per person', after: ko ? '/일' : '/day' }}>
+          <Stepper id="q-staff" value={input.extraStaff} min={0} max={30} suffix={ko ? '명' : ''} onChange={(value) => update({ extraStaff: value })} />
+        </InlineField>
+        <Check id="q-setup" checked={input.setupDayBefore === true} onChange={(value) => update({ setupDayBefore: value })} label={c.setupLabel} price={{ amount: COMMON.setupDayBefore }} />
+      </div>
+    </>;
+
+    if (mobileStage === 3) return <>
+      {mobileHeading(ko ? '어떤 체험을 담을까요?' : 'Which experiences?', ko ? '여러 개 담을 수 있어요. 가격은 「자세히」에서 볼 수 있어요.' : 'Add as many as you like. Tap “Details” for prices.', false, true)}
+      <ul className="-mt-1 divide-y divide-slate-100" data-testid="quote-mobile-services">
+        {SERVICE_ORDER.map((key) => {
+          const consultation = isConsultationService(key);
+          const item = input.items.find((entry) => entry.key === key);
+          const included = !!item && !consultation;
+          const name = SERVICE_TEXT[key].name[lang];
+          return (
+            <li key={key} className="flex items-center gap-3 py-2 short:py-1">
+              <span className="relative size-[3.25rem] shrink-0 overflow-hidden rounded-xl bg-slate-100 short:size-10">{renderArtwork ? renderArtwork(key) : <Image src={PRODUCT_BY_KEY[key].image} alt="" fill sizes="52px" className="object-cover" />}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold leading-snug text-slate-900 [word-break:keep-all]">{name}</span>
+                <span className={cn('mt-0.5 block text-[13px] tabular-nums short:mr-2 short:mt-0 short:inline', consultation ? 'text-slate-500' : 'font-semibold text-teal-700', !ko && 'short:text-[11.5px]')}>{consultation ? c.tbd : `${lang === 'en' ? `${c.from} ` : ''}${manwon(startingPrice(key), lang)}${ko ? c.from : ''}`}</span>
+                {!consultation && <button type="button" data-testid={`quote-detail-${key}`} onClick={() => setPanel({ kind: 'detail', key, open: true })}
+                  className="-mx-2 -my-2.5 px-2 py-2.5 text-xs text-slate-500 underline decoration-slate-300 underline-offset-[3px]">{ko ? '자세히' : 'Details'}</button>}
+              </span>
+              {consultation
+                ? <button type="button" data-testid={`quote-add-${key}`} onClick={() => setPanel({ kind: 'detail', key, open: true })} aria-haspopup="dialog"
+                    className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-slate-300 px-3.5 text-[13px] font-semibold text-slate-700">{ko ? '문의' : 'Ask'}</button>
+                : <button type="button" data-testid={`quote-add-${key}`} aria-pressed={included} onClick={() => toggleItem(key)}
+                    aria-label={included ? `${name} ${c.remove}` : `${name} ${c.add}`}
+                    className={cn('inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border px-3.5 text-[13px] font-semibold transition-colors motion-reduce:transition-none', included ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-800')}>
+                    {included ? <><CheckIcon className="size-3.5" aria-hidden="true" />{ko ? '담음' : 'Added'}</> : <><Plus className="size-3.5" aria-hidden="true" />{c.add}</>}
+                  </button>}
+            </li>
+          );
+        })}
+      </ul>
+    </>;
+
+    if (mobileStage === 4) return <>
+      {mobileHeading(ko ? '옵션 정하기' : 'Options', undefined, true)}
+      {optionsItem ? <>
+        <div role="tablist" aria-label={ko ? '담은 체험' : 'Selected experiences'} ref={tabListRef} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {autoItems.map((item) => {
+            const active = item.key === optionsKey;
+            return (
+              <button key={item.key} type="button" role="tab" aria-selected={active} data-testid={`quote-mobile-tab-${item.key}`} onClick={() => setActiveOptions(item.key)}
+                className={cn('inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors motion-reduce:transition-none', active ? 'border-slate-800 font-semibold text-slate-900' : 'border-slate-200 text-slate-500')}>
+                {SERVICE_TEXT[item.key].name[lang]}<span className={cn('tabular-nums', active && 'text-teal-700')}>{manwon(itemAmount(item.key), lang)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          {/* 막힌 이유는 이 줄에 바꿔 띄운다 — 줄을 늘리면 아래가 고정 막대에 가린다 */}
+          {mobileBlocked && perfumeGuestsPending && optionsItem.key === 'acscent'
+            ? <p data-testid="quote-next-blocked" role="alert" className="min-w-0 text-xs font-semibold leading-snug text-amber-700 [word-break:keep-all]">{ko ? '향수를 만들어 갈 인원을 적어 주세요.' : 'Enter the number of perfume guests.'}</p>
+            : <p className="min-w-0 text-sm font-bold text-slate-900">{SERVICE_TEXT[optionsItem.key].name[lang]} <span className="font-normal text-slate-500 short:hidden">{ko ? '옵션' : 'options'}</span></p>}
+          <button type="button" data-testid="quote-mobile-preview-compact" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })}
+            className="ml-auto hidden min-h-10 shrink-0 items-center px-1 text-xs font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 short:inline-flex">{ko ? '현장 미리보기' : '3D preview'}</button>
+          <button type="button" data-testid={`quote-remove-${optionsItem.key}`} onClick={() => toggleItem(optionsItem.key)}
+            className="-mr-2 inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg px-2 text-xs text-slate-500"><Trash2 className="size-3.5" aria-hidden="true" />{c.remove}</button>
+        </div>
+        {/* 옵션 주제(탭)마다 한 화면 — 주제 안이 길면 이 칸 안에서만 굴러간다. 주제 사이 이동은 위 주제 탭으로 */}
+        <div data-testid="quote-mobile-options" className={cn('h-[calc(100svh-25.5rem)] min-h-[18rem] short:h-[calc(100svh-19rem)] short:min-h-[13rem] [&_[data-option-navigation]]:hidden',
+          !ko && '[&_[data-price-tag]>span]:whitespace-normal [&_[data-price-tag]]:text-center [&_[role=tab]]:px-0.5 [&_[role=tab]]:text-[11px]')}>
+          {autoItems.map((item) => (
+            <div key={item.key} data-testid={`quote-options-${item.key}`} hidden={item.key !== optionsKey} inert={item.key !== optionsKey ? true : undefined} className={item.key === optionsKey ? 'flex h-full min-h-0 flex-col' : 'hidden'}>
+              <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
+                enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={item.key === optionsKey} />
+            </div>
+          ))}
+        </div>
+        <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })}
+          className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-2.5 text-left short:hidden">
+          <span className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">{renderArtwork ? renderArtwork(optionsItem.key) : null}</span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{ko ? '현장 미리보기' : 'Preview the setup'}</span><span className="block text-xs text-slate-500">{ko ? '고른 기기를 3D로 배치해 봐요' : 'See your devices in 3D'}</span></span>
+          <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+        </button>
+      </> : <p className="py-10 text-center text-sm text-slate-500">{c.needItemsNext}</p>}
+    </>;
+
+    return <>
+      {mobileHeading(c.step4)}
+      {status === 'done' ? doneBox : <>
+        <div data-testid="quote-mobile-final-summary" className="relative mb-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 short:mb-2 short:py-2">
+          <div className="flex items-end justify-between gap-3">
+            {/* 짧은 화면에서는 아래 막대의 합계와 겹치므로 뺀다 */}
+            <div className="min-w-0 short:hidden">
+              <p className="text-xs text-slate-500">{c.mobileTotal} · {ko ? '부가세 포함' : 'incl. VAT'}</p>
+              <p className="text-[22px] font-bold leading-tight text-teal-700"><AnimatedAmount value={quote.total} lang={lang} /></p>
+            </div>
+            <button type="button" onClick={() => setSheetOpen(true)} className={cn('min-h-10 shrink-0 text-xs underline underline-offset-4 short:absolute short:bottom-0 short:right-4', quote.warnings.length ? 'font-semibold text-amber-700' : 'text-slate-600')}>
+              {quote.warnings.length ? (ko ? `확인할 점 ${quote.warnings.length} ›` : `${quote.warnings.length} to check ›`) : (ko ? '상세 금액 ›' : 'Breakdown ›')}</button>
+          </div>
+          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-slate-700 [word-break:keep-all] short:mt-0 short:line-clamp-1">
+            {autoItems.map((item) => `${SERVICE_TEXT[item.key].name[lang]} ${itemCount(item)}`).join(' · ')}{input.extraStaff ? (ko ? ` · 인력 ${input.extraStaff}명` : ` · ${input.extraStaff} staff`) : ''}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500 short:pr-20">{ko ? `${regionLabel} · ${input.days}일 × ${input.hoursPerDay}시간 · ${input.attendees.toLocaleString('ko-KR')}명` : `${regionLabel} · ${input.days} day(s) × ${input.hoursPerDay} h · ${input.attendees} guests`}</p>
+        </div>
+        {renderContactForm('pdf', false, true)}
+        <div className="mt-1 flex flex-wrap justify-center gap-x-5 text-xs text-slate-600">
+          {ko && <button type="button" data-testid="quote-final-report" aria-haspopup="dialog" onClick={() => openFinal('report')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">보고서(한글 · PDF)로 받기</button>}
+          <button type="button" data-testid="quote-final-request" aria-haspopup="dialog" onClick={() => openFinal('request')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">{ko ? '요청사항 적어 상담 요청' : 'Request with notes'}</button>
+        </div>
+        <p className="text-center text-[11px] leading-relaxed text-slate-500 [word-break:keep-all] short:text-[10px] short:leading-snug">{ESTIMATE_DISCLAIMER[lang]}</p>
+      </>}
+    </>;
+  };
+
+  const panelKey = panel.key;
+  const panelConsult = panelKey ? isConsultationService(panelKey) : false;
+  const panelIncluded = panelKey ? input.items.some((item) => item.key === panelKey) : false;
+  const firstCore = autoItems.map((item) => item.key).find(isCoreService);
+  const mobilePanels = mobile && <>
+    <MobileSheet open={panel.open && panel.kind === 'prices'} onClose={closePanel} testId="quote-price-sheet" closeLabel={ko ? '닫기' : 'Close'}
+      title={ko ? '가격표' : 'Prices'} subtitle={ko ? `부가세 별도 · 1일 6시간 기준 · 운송비는 ${regionLabel} 기준` : `Excl. VAT · 6 h a day · transport for ${regionLabel}`}>
+      {panel.kind === 'prices' && <PriceTable key={String(panel.open)} lang={lang} region={input.region} initial={firstCore ?? PRICE_SERVICES[0]} />}
+    </MobileSheet>
+    <MobileSheet open={panel.open && panel.kind === 'detail'} onClose={closePanel} testId="quote-detail-sheet" closeLabel={ko ? '닫기' : 'Close'}
+      title={panelKey ? SERVICE_TEXT[panelKey].name[lang] : ''}
+      footer={panelKey && !panelConsult ? (
+        <div className="flex gap-2">
+          {panelIncluded
+            ? <>
+                <button type="button" data-testid="quote-detail-remove" onClick={() => { toggleItem(panelKey); closePanel(); }} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-slate-300 text-sm font-semibold text-slate-700">{c.remove}</button>
+                <button type="button" data-testid="quote-detail-options" onClick={() => { closePanel(); toMobileOptions(panelKey); }} className={cn(primaryButton, 'flex-[2]')}>{ko ? '옵션 정하기' : 'Set options'}<ArrowRight className="size-4" aria-hidden="true" /></button>
+              </>
+            : <button type="button" data-testid="quote-detail-add" onClick={() => { toggleItem(panelKey); closePanel(); }} className={cn(primaryButton, 'w-full')}><Plus className="size-4" aria-hidden="true" />{ko ? '견적에 담기' : 'Add to estimate'}</button>}
+        </div>
+      ) : undefined}>
+      {panelKey && (isCoreService(panelKey) && !panelConsult
+        ? <ServicePriceDetail service={panelKey} lang={lang} region={input.region} />
+        : <ConsultationNotice service={panelKey} lang={lang} sent={consultSent === panelKey} onRequest={() => { closePanel(); requestConsultation(panelKey); }} />)}
+    </MobileSheet>
+    <MobileSheet open={panel.open && (panel.kind === 'confirm-clear' || panel.kind === 'confirm-preset')} onClose={closePanel} testId="quote-confirm-sheet" closeLabel={ko ? '닫기' : 'Close'}
+      title={panel.kind === 'confirm-preset' ? (ko ? '담아 둔 구성을 바꿀까요?' : 'Replace your current setup?') : (ko ? '견적을 비울까요?' : 'Clear this estimate?')}
+      subtitle={panel.kind === 'confirm-preset' ? (ko ? '지금 담은 체험과 행사 정보가 새 구성으로 바뀌어요.' : 'Your experiences and event details will be replaced.') : (ko ? '담은 체험과 행사 정보가 모두 지워져요.' : 'All experiences and event details will be removed.')}
+      footer={<div className="flex gap-2">
+        <button type="button" onClick={closePanel} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-slate-300 text-sm font-semibold text-slate-700">{ko ? '그대로 두기' : 'Keep it'}</button>
+        <button type="button" data-testid="quote-confirm-yes" onClick={() => { if (panel.kind === 'confirm-preset' && panel.presetId) { closePanel(); pickQuickPreset(panel.presetId); } else clearQuote(); }} className={cn(primaryButton, 'flex-1')}>{panel.kind === 'confirm-preset' ? (ko ? '바꾸기' : 'Replace') : (ko ? '비우기' : 'Clear')}</button>
+      </div>}>{null}</MobileSheet>
+    <MobileSheet open={panel.open && panel.kind === 'preview'} onClose={closePanel} testId="quote-preview-sheet" closeLabel={ko ? '닫기' : 'Close'}
+      title={ko ? '현장 미리보기' : 'Preview the setup'} subtitle={ko ? '손가락으로 돌려 볼 수 있어요. 최종 배치는 행사장에 맞춰 정해요.' : 'Drag to rotate. Final layout is planned for your venue.'}>
+      {panel.kind === 'preview' && <EventPreview input={{ ...input, items: autoItems }} lang={lang} activeKey={optionsKey} compact />}
+      {(['photoBooth', 'rental'] as const).filter((key) => autoItems.some((item) => item.key === key)).map((key) => {
+        const facts = deviceFacts(key === 'photoBooth' ? 'booth' : 'kiosk', lang);
+        return <p key={key} className="mt-3 text-xs leading-relaxed text-slate-500 [word-break:keep-all]"><b className="font-semibold text-slate-700">{SERVICE_TEXT[key].name[lang]}</b> · {facts.space} · {facts.power}</p>;
+      })}
+    </MobileSheet>
+  </>;
+
   return (
     <MotionConfig reducedMotion="user">
       <div ref={setStudioEl} data-testid="quote-studio" className={cn('grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5 lg:pb-0', step > 0 && 'pb-28')}>
         <div ref={topRef} className={cn('min-w-0 scroll-mt-28 rounded-[28px] bg-white p-4 shadow-[0_4px_32px_-16px_rgba(15,23,42,0.12)] sm:p-6 xl:p-7',
+          // 휴대폰 단계는 카드 없이 화면 너비 그대로 (위 단계 막대 · 아래 고정 막대 사이에 한 화면)
+          mobile && 'max-lg:rounded-none max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none',
           // 1~3단계는 데스크톱에서 같은 높이(2단계 기준)로 — 단계를 오가도 카드 크기가 출렁이지 않는다.
           step < 3 && 'lg:flex lg:min-h-[var(--quote-intro-h)] lg:flex-col [--quote-intro-h:766px]')}>
-          <nav aria-label={lang === 'ko' ? '견적 만들기 단계' : 'Estimate steps'}>
+          {mobile && (
+            <div data-testid="quote-mobile-bar" className="-mx-4 mb-4 border-b border-slate-100 px-4 pb-3 pt-1 short:mb-2 short:pb-1.5 short:pt-0">
+              <div className="flex min-h-9 items-center justify-between gap-3">
+                <p className="min-w-0 truncate text-[13px] text-slate-500" aria-live="polite">
+                  {mobileStage === 0
+                    ? <><b className="mr-1.5 font-semibold text-teal-700">{ko ? '온라인 견적' : 'Online estimate'}</b>{ko ? '연락처 없이 비용 확인' : 'No contact details needed'}</>
+                    : <><b className="mr-1.5 font-semibold tabular-nums text-teal-700">{mobileStage} / {MOBILE_STAGES}</b>{MOBILE_STAGE_LABELS[lang][mobileStage]}</>}
+                </p>
+                <button type="button" data-testid="quote-price-open" aria-haspopup="dialog" onClick={() => { trackEvent('click_cta', 'quote_mobile:prices'); setPanel({ kind: 'prices', open: true }); }}
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-slate-300 px-3 text-[12.5px] font-medium text-slate-700">
+                  <ReceiptText className="size-3.5" aria-hidden="true" />{ko ? '가격표' : 'Prices'}
+                </button>
+              </div>
+              {mobileStage > 0 && <div aria-hidden="true" className="mt-2 flex gap-1">{Array.from({ length: MOBILE_STAGES }, (_, index) => <span key={index} className={cn('h-[3px] flex-1 rounded-full transition-colors motion-reduce:transition-none', index < mobileStage ? 'bg-teal-600' : 'bg-slate-200')} />)}</div>}
+            </div>
+          )}
+          {!mobile && <nav aria-label={lang === 'ko' ? '견적 만들기 단계' : 'Estimate steps'}>
             <ol className="mb-9 grid grid-cols-3 gap-2 sm:gap-4">
               {c.stepLabels.map((label, index) => {
                 const targetStep = index + 1;
@@ -811,10 +1325,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                 );
               })}
             </ol>
-          </nav>
+          </nav>}
 
           <AnimatePresence mode="wait" initial={false}>
-            <motion.section key={step === 1 ? `1-${conditionsPage}` : step} data-quote-page={step === 1 ? conditionsPage + 1 : undefined} data-quote-step={step} aria-labelledby={`q-step${step + 1}`}
+            <motion.section key={mobile ? `m${mobileStage}` : step === 1 ? `1-${conditionsPage}` : step} data-quote-page={step === 1 ? conditionsPage + 1 : undefined} data-quote-step={step} aria-labelledby={`q-step${step + 1}`}
               className={cn(step < 3 && 'lg:flex lg:flex-1 lg:flex-col')}
               initial={{ opacity: 0, y: reducedMotion ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6 }}
               transition={{ duration: reducedMotion ? 0 : 0.22, ease: softEase }}
@@ -822,8 +1336,11 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                 if (typeof definition === 'object' && 'opacity' in definition && definition.opacity === 1 && focusStep.current === step) {
                   document.getElementById(`q-step${step + 1}`)?.focus({ preventScroll: true });
                   focusStep.current = null;
+                  if (step === 2 && optionsAfterStep.current) setOptionsRequest(optionsAfterStep.current);
+                  optionsAfterStep.current = null;
                 }
               }}>
+              {mobile ? <div className="quote-mobile-stage">{renderMobileStage()}</div> : <>
               <div className="mb-7">
                 <p className="mb-2 text-xs font-semibold text-teal-600">{c.stepCount(step, 3)}</p>
                 <h2 id={`q-step${step + 1}`} tabIndex={-1} style={{ outline: 'none' }} className="text-2xl font-bold leading-snug tracking-tight text-slate-900 sm:text-[28px]">{stepHeadings[step]}</h2>
@@ -849,17 +1366,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                     </div>
                   )}
                   {/* 안내 글의 견적 버튼으로 들어온 구성 (2026-12-01): 프리셋 9건 중 8건이 이 화면에서 금액만 보고 끝났다 —
-                      받으려면 화면을 넷 넘겨야 했다. 구성과 금액을 보여 주고 마지막 단계로 바로 보낸다. 조건을 바꾸면 사라진다 */}
-                  {!activePreset && conditionsPage === 0 && (
-                    <MobileQuickStart lang={lang} presets={quickPresets} onPickPreset={pickQuickPreset} onToFinal={() => goTo(3)}
-                      picked={canReachFinal ? {
-                        names: input.items.map((item) => SERVICE_TEXT[item.key].name[lang]),
-                        total: quote.total,
-                        basis: lang === 'ko'
-                          ? `${REGIONS.find((region) => region.key === input.region)?.label.ko} · ${input.days}일 · ${input.attendees.toLocaleString('ko-KR')}명 기준`
-                          : `${REGIONS.find((region) => region.key === input.region)?.label.en}, ${input.days} day(s), ${input.attendees} guests`,
-                      } : null} />
-                  )}
+                      받으려면 화면을 넷 넘겨야 했다. 구성과 금액을 보여 주고 마지막 단계로 바로 보낸다. 조건을 바꾸면 사라진다.
+                      휴대폰은 따로 그린다(renderMobileStage) */}
                   {activePreset && canReachFinal && conditionsPage === 0 && (
                     <div data-testid="quote-preset-banner" className="mb-6 rounded-2xl bg-teal-50/70 p-4 ring-1 ring-teal-100 sm:p-5">
                       <p className="text-xs font-semibold text-teal-700">{lang === 'ko' ? '안내 글에서 고른 구성' : 'Setup from the guide'}</p>
@@ -921,7 +1429,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
               {step === 2 && (
                 <>
-                  {renderExperienceEditor ? renderExperienceEditor({ input, quote, lang, activeKey: activeOptions, onActiveKeyChange: setActiveOptions, onToggleItem: toggleItem, onOptionsChange: setOptions, onPerfumeSpaceChange: setPerfumeSpace, kioskExperiences, onOptionsOpenChange: setOptionsOpen, onRequestConsultation: requestConsultation, consultationSent: consultSent }) : <>
+                  {renderExperienceEditor ? renderExperienceEditor({ input, quote, lang, activeKey: activeOptions, onActiveKeyChange: setActiveOptions, onToggleItem: toggleItem, onOptionsChange: setOptions, onPerfumeSpaceChange: setPerfumeSpace, kioskExperiences, onOptionsOpenChange: setOptionsOpen, optionsCloseSignal, optionsRequest, onOptionsRequestHandled: clearOptionsRequest, onRequestConsultation: requestConsultation, consultationSent: consultSent }) : <>
                   <div ref={setCardGrid} style={{ marginBottom: popoverOverflow }} className="relative grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                     {SERVICE_ORDER.map((key) => {
                       const product = PRODUCT_BY_KEY[key];
@@ -998,29 +1506,11 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                       {renderContactForm('pdf', false)}
                     </QuoteFinalTiles>
                   )}
-                  {status === 'done' ? (
-                    <div className="rounded-2xl bg-teal-50 p-6 text-sm leading-relaxed text-teal-900" role="status">
-                      <CheckIcon className="mb-3 size-7 text-teal-600" aria-hidden="true" />{message}
-                      {doneLink && (
-                        <div className="mt-4 space-y-2">
-                          <p className="text-xs text-teal-800">{c.savedLinkHint}</p>
-                          <div className="flex flex-wrap gap-2">
-                            <a href={doneLink} target="_blank" rel="noopener" className="inline-flex h-10 items-center rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800">{c.viewSaved}</a>
-                            <button type="button" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}${doneLink}`).then(() => setCopied(true)).catch(() => {}); }}
-                              className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold text-teal-800 ring-1 ring-teal-200 hover:bg-teal-50">{copied ? c.linkCopied : c.copyLink}</button>
-                          </div>
-                        </div>
-                      )}
-                      {/* 가견적서를 받은 뒤 보고서도, 보고서를 받은 뒤 상담 요청도 할 수 있게 — 적은 연락처는 그대로 남아 있다 */}
-                      <button type="button" data-testid="quote-again" onClick={() => { setStatus('idle'); setOpenForm(null); setMessage(''); setDoneLink(null); setCopied(false); }}
-                        className="mt-4 inline-flex h-10 items-center rounded-xl px-1 text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">
-                        {lang === 'ko' ? '다른 파일 받기 · 상담 요청하기' : 'Get another file or request a quote'}
-                      </button>
-                    </div>
-                  ) : null}
+                  {doneBox}
                   <button type="button" data-testid="quote-prev" onClick={() => goTo(2)} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" />{lang === 'ko' ? '체험 구성 다시 보기' : 'Review experiences'}</button>
                 </>
               )}
+              </>}
             </motion.section>
           </AnimatePresence>
           {/* 마지막 단계의 보고서 · 상담 요청, 그리고 2단계 상담형 카드의 상담 요청이 같은 팝업을 쓴다 */}
@@ -1031,7 +1521,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
         {/* 오른쪽 「지금까지 고른 견적」은 모든 단계에 둔다. 합계는 여기 한 곳에서만 보여 준다
             (3단계에서 이 칸을 숨기고 합계를 본문·아래 막대에 따로 두었더니 칸이 사라진 것처럼 보였다) */}
         {/* 휴대폰 시트 뒤 어두운 막 — 누르면 닫힌다. 머리글(z 100)보다 위라야 로고가 눌리지 않는다 */}
-        <div aria-hidden="true" onClick={() => setSheetOpen(false)}
+        <div aria-hidden="true" onClick={() => setSheetOpen(false)} data-lenis-prevent
           className={cn('fixed inset-0 z-[110] bg-black/55 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden motion-reduce:transition-none', sheetActive ? 'opacity-100' : 'pointer-events-none opacity-0')} />
         <aside ref={summaryRef} id="quote-summary-sheet" data-testid="quote-summary-sheet" data-open={sheetActive ? '' : undefined}
           role={desktop ? undefined : 'dialog'} aria-modal={sheetActive || undefined} inert={!desktop && !sheetOpen ? true : undefined}
@@ -1050,7 +1540,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                 <h2 className="text-base font-bold text-slate-800">{c.sheetTitle}</h2>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-medium text-teal-600"><span className="size-1.5 rounded-full bg-teal-500" />{lang === 'ko' ? '실시간 반영' : 'Updates live'}</span>
               </div>
-              <button type="button" data-testid="quote-clear" onClick={clearQuote} disabled={!canClearQuote || status === 'pdf' || status === 'request'}
+              <button type="button" data-testid="quote-clear" onClick={() => setPanel({ kind: 'confirm-clear', open: true })} disabled={!canClearQuote || status === 'pdf' || status === 'request'}
                 className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent motion-reduce:transition-none">
                 <Trash2 className="size-3.5" aria-hidden="true" />{c.clearQuote}
               </button>
@@ -1087,7 +1577,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                   // 옵션은 앞의 두 개만 보이고 나머지는 「외 N개」로 줄인다 — 전체는 마우스를 올리면 (2026-11-22 사용자 요청: 읽기 부담)
                   const parts = optionSummary(item, lang, (slug) => kioskExperiences.find((e) => e.value === slug)?.label);
                   const more = parts.length - 2;
-                  return <li key={item.key} className="flex items-start gap-3"><span className="relative size-11 shrink-0 overflow-hidden rounded-xl">{renderArtwork ? renderArtwork(item.key) : <Image src={PRODUCT_BY_KEY[item.key].image} alt="" fill sizes="44px" className="object-cover" />}</span><div className="min-w-0 flex-1"><p className="text-xs font-medium text-slate-600">{SERVICE_TEXT[item.key].name[lang]}</p><p className="mt-1 text-sm font-bold tabular-nums text-slate-800">{amount > 0 ? won(amount, lang) : c.tbd}</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 [word-break:keep-all]" title={more > 0 ? parts.join(' · ') : undefined}>{parts.slice(0, 2).join(' · ')}{more > 0 && (lang === 'ko' ? ` 외 ${more}개` : ` +${more} more`)}</p>{tbd && amount > 0 && <p className="mt-1 text-[10px] text-amber-700">+ {c.tbd}</p>}</div><button type="button" aria-label={`${SERVICE_TEXT[item.key].name[lang]} ${lang === 'ko' ? '옵션 수정' : 'edit options'}`} onClick={() => { setActiveOptions(item.key); goTo(2); }} className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-50 hover:text-teal-700"><ChevronRight className="size-4" aria-hidden="true" /></button></li>;
+                  return <li key={item.key} className="flex items-start gap-3"><span className="relative size-11 shrink-0 overflow-hidden rounded-xl">{renderArtwork ? renderArtwork(item.key) : <Image src={PRODUCT_BY_KEY[item.key].image} alt="" fill sizes="44px" className="object-cover" />}</span><div className="min-w-0 flex-1"><p className="text-xs font-medium text-slate-600">{SERVICE_TEXT[item.key].name[lang]}</p><p className="mt-1 text-sm font-bold tabular-nums text-slate-800">{amount > 0 ? won(amount, lang) : c.tbd}</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 [word-break:keep-all]" title={more > 0 ? parts.join(' · ') : undefined}>{parts.slice(0, 2).join(' · ')}{more > 0 && (lang === 'ko' ? ` 외 ${more}개` : ` +${more} more`)}</p>{tbd && amount > 0 && <p className="mt-1 text-[10px] text-amber-700">+ {c.tbd}</p>}</div><button type="button" aria-label={`${SERVICE_TEXT[item.key].name[lang]} ${lang === 'ko' ? '옵션 수정' : 'edit options'}`} onClick={() => { if (mobile && !isConsultationService(item.key)) toMobileOptions(item.key); else editFromSummary(item.key); }} className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-50 hover:text-teal-700"><ChevronRight className="size-4" aria-hidden="true" /></button></li>;
                 })}
               </ul>
               </>
@@ -1100,35 +1590,55 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
             {quote.warnings.length > 0 && <ul className="mt-4 space-y-2 rounded-xl bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800" role="status">{quote.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
             {quote.notes.length > 0 && <details className="group mt-2"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-xs text-slate-500 [&::-webkit-details-marker]:hidden">{lang === 'ko' ? '이 구성의 안내사항' : 'Notes for this estimate'}<ChevronDown className="size-3.5 group-open:rotate-180" aria-hidden="true" /></summary><div className="space-y-2 pb-3 text-[11px] leading-relaxed text-slate-500">{quote.notes.map((note) => <p key={note}>{note}</p>)}</div></details>}
             {/* 1~2단계에서는 '다음'(화살표), 3단계부터 '견적서 받기'(내려받기). 견적서를 받은 뒤에는 다시 누를 일이 없어 감춘다 */}
-            {step !== 3 && <button type="button" data-testid="quote-summary-action" onClick={() => { setSheetOpen(false); toEstimate(); }} disabled={step >= 2 && input.items.length === 0} className={cn(primaryButton, 'mt-5 w-full')}>
-              {visual && step < 2 ? <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></> : <><FileDown className="size-4" aria-hidden="true" />{c.toForm}</>}
+            {step !== 3 && <button type="button" data-testid="quote-summary-action" onClick={() => { setSheetOpen(false); if (mobile) mobileNext(); else toEstimate(); }} disabled={step >= 2 && input.items.length === 0} className={cn(primaryButton, 'mt-5 w-full')}>
+              {mobile || (visual && step < 2) ? <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></> : <><FileDown className="size-4" aria-hidden="true" />{c.toForm}</>}
             </button>}
             <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-500">{lang === 'ko' ? '선택 내용은 이 브라우저에 자동으로 저장돼요.' : 'Your selections are saved in this browser.'}</p>
           </div>
 
         </aside>
 
-        {step > 0 && <div data-quote-bottom-bar hidden={step === 2 && optionsOpen} className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur-xl lg:hidden">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+        {/* 휴대폰 아래 고정 막대 — 이전 · 장바구니(담은 개수 · 합계) · 다음. 데스크톱은 오른쪽 칸이 같은 일을 한다 */}
+        {mobile && <div data-quote-bottom-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur-xl">
+          {mobileStage === 0 && input.items.length === 0
+            ? <p className="flex min-h-11 items-center justify-center text-[13px] text-slate-500">{ko ? '행사를 고르면 예상 합계가 여기에 나와요' : 'Pick an event to see the estimated total here'}</p>
+            : <div className="mx-auto flex max-w-2xl items-center justify-between gap-2.5">
+            {mobileStage > 0 && <button type="button" data-testid="quote-prev" onClick={mobileBack} aria-label={c.prev}
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 active:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" /></button>}
+            {mobileStage === 3 && autoItems.length === 0
+              ? <p data-testid="quote-next-blocked" className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-slate-700 [word-break:keep-all]">{c.needItemsNext}</p>
+              : <>
             {/* 장바구니처럼 — 담은 개수 · 합계를 누르면 「지금까지 고른 견적」 시트가 올라온다 */}
             <button type="button" data-testid="quote-cart" aria-expanded={sheetActive} aria-controls="quote-summary-sheet"
               onClick={() => { if (!sheetOpen) trackEvent('click_cta', 'quote_mobile:cart'); setSheetOpen((open) => !open); }}
-              className="-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-1 text-left active:bg-slate-50" aria-label={`${c.sheetTitle} ${lang === 'ko' ? '보기' : 'view'}`}>
-              <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                <ReceiptText className="size-5" aria-hidden="true" />
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-1 py-1 text-left active:bg-slate-50" aria-label={`${c.sheetTitle} ${lang === 'ko' ? '보기' : 'view'}`}>
+              <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                <ReceiptText className="size-[18px]" aria-hidden="true" />
                 {input.items.length > 0 && <span data-testid="quote-cart-count" className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white">{input.items.length}</span>}
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1 text-[10px] text-slate-500">{c.mobileTotal}<span>{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
+              <span className="min-w-0 flex-1">
+                {/* 금액이 바뀌는 동안은 증감만 보인다 — 나란히 두면 「다음」 뒤로 들어간다 */}
+                <span className="flex items-center gap-1 overflow-hidden whitespace-nowrap text-[10px] text-slate-500 [&:has([data-testid=quote-total-delta])>.basis]:hidden"><span className={cn(!ko && 'basis')}>{ko ? c.mobileTotal : 'Total'}</span><span className="basis">{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
                 <span className="mt-0.5 flex items-center gap-1">
-                  <AnimatedAmount value={quote.total} lang={lang} className="block break-words text-base font-bold text-teal-700" />
+                  <AnimatedAmount value={quote.total} lang={lang} className={cn('block whitespace-nowrap font-bold text-teal-700', ko ? 'text-base' : 'text-[13px]')} />
                   <ChevronUp className={cn('size-4 shrink-0 text-slate-400 transition-transform', sheetActive && 'rotate-180')} aria-hidden="true" />
                 </span>
               </span>
-            </button>
-            <button type="button" onClick={moveForward} disabled={step === 2 && input.items.length === 0} className={cn(primaryButton, 'min-h-11 shrink-0 px-5 text-xs')}>{step === 3 ? c.toForm : c.next}<ArrowRight className="size-3.5" aria-hidden="true" /></button>
-          </div>
+            </button></>}
+            {(mobileStage < 5 || (submitHidden && status !== 'done')) && <button type="button" data-testid="quote-next" onClick={mobileNext} disabled={(mobileStage === 3 && autoItems.length === 0) || status === 'pdf' || status === 'request'}
+              className={cn(primaryButton, 'min-h-11 shrink-0 rounded-xl px-5 text-sm short:px-4')}>{mobileStage === 5 ? (ko ? '견적서 받기' : 'Get PDF') : <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></>}</button>}
+          </div>}
         </div>}
+        {mobilePanels}
+        {!mobile && <Modal isOpen={panel.open && panel.kind === 'confirm-clear'} onClose={closePanel} title={ko ? '견적을 비울까요?' : 'Clear this estimate?'} className="max-w-sm" overlayClassName="z-[120]">
+          <div data-testid="quote-confirm-modal">
+            <p className="text-sm leading-relaxed text-slate-600 [word-break:keep-all]">{ko ? '담은 체험과 행사 정보가 모두 지워져요.' : 'All experiences and event details will be removed.'}</p>
+            <div className="mt-6 flex gap-2">
+              <button type="button" onClick={closePanel} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-slate-300 text-sm font-semibold text-slate-700">{ko ? '그대로 두기' : 'Keep it'}</button>
+              <button type="button" data-testid="quote-confirm-yes" onClick={clearQuote} className={cn(primaryButton, 'flex-1')}>{ko ? '비우기' : 'Clear'}</button>
+            </div>
+          </div>
+        </Modal>}
       </div>
     </MotionConfig>
   );

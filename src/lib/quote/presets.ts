@@ -4,6 +4,7 @@ import type { QuoteInput } from './engine';
 /**
  * 대표 시나리오 — 처음 온 사람이 "이런 행사면 대략 얼마"를 바로 보도록 채워 둔 견적.
  * 고른 뒤 인원·기간·옵션을 자유롭게 바꿀 수 있다.
+ * 추천 구성은 그 인원을 감당해야 한다 — 고르자마자 경고가 뜨지 않게 (tests/unit/quote-presets.test.ts).
  */
 export interface QuotePreset {
   id: string;
@@ -28,11 +29,11 @@ export const QUOTE_PRESETS: QuotePreset[] = [
   {
     id: 'campus-festival',
     title: { ko: '대학 축제 부스', en: 'Campus festival booth' },
-    caption: { ko: '1일 · 300명 · AI 포토부스 + AI 키오스크', en: '1 day · 300 guests · photo booth + kiosk' },
+    caption: { ko: '1일 · 300명 · AI 포토부스 2대 + AI 키오스크', en: '1 day · 300 guests · 2 photo booths + kiosk' },
     input: {
       eventType: 'campus', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 0,
       items: [
-        { key: 'photoBooth', options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false } },
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false } },
         { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-personal-color' } },
       ],
     },
@@ -64,9 +65,9 @@ export const QUOTE_PRESETS: QuotePreset[] = [
     // 2026-11-27: 「AI 사주·관상·손금 체험 대여」 안내 글의 예시 구성 — 글의 견적 버튼이 연다
     id: 'fortune-booth',
     title: { ko: 'AI 사주·손금 체험', en: 'AI fortune-telling booth' },
-    caption: { ko: '1일 · 200명 · AI 사주 포토부스 + AI 손금 키오스크', en: '1 day · 200 guests · saju photo booth + palm-reading kiosk' },
+    caption: { ko: '1일 · 80명 · AI 사주 포토부스 + AI 손금 키오스크', en: '1 day · 80 guests · saju photo booth + palm-reading kiosk' },
     input: {
-      eventType: 'festival', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 200, region: 'seoul', extraStaff: 0,
+      eventType: 'festival', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 80, region: 'seoul', extraStaff: 0,
       items: [
         { key: 'photoBooth', options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-fortune-robot'] } },
         { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-palm-reading' } },
@@ -77,9 +78,9 @@ export const QUOTE_PRESETS: QuotePreset[] = [
     // 2026-11-27: 「연말행사·송년회」 안내 글의 예시 구성 (사주 포토부스 + 손금 키오스크 + 운영 인력 1명) — 글의 견적 버튼이 연다
     id: 'year-end-party',
     title: { ko: '연말 송년회', en: 'Year-end party' },
-    caption: { ko: '1일 · 150명 · AI 사주 포토부스 + AI 손금 키오스크 + 운영 인력', en: '1 day · 150 guests · saju photo booth + palm-reading kiosk + staff' },
+    caption: { ko: '1일 · 80명 · AI 사주 포토부스 + AI 손금 키오스크 + 운영 인력', en: '1 day · 80 guests · saju photo booth + palm-reading kiosk + staff' },
     input: {
-      eventType: 'corporate', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 150, region: 'seoul', extraStaff: 1,
+      eventType: 'corporate', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 80, region: 'seoul', extraStaff: 1,
       items: [
         { key: 'photoBooth', options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-fortune-robot'] } },
         { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-palm-reading' } },

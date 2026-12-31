@@ -45,7 +45,8 @@ export function HoverInfo({ info, className, children }: { info?: string; classN
     <div ref={ref} className={className} aria-describedby={style ? tipId : undefined}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') show(); }}
       onPointerLeave={() => setStyle(null)}
-      onFocus={(event) => { if (event.target.matches(':focus-visible')) show(); }}
+      // 손가락으로 입력칸을 누르면 :focus-visible 도 켜져 설명이 칸 위를 덮는다 — 마우스를 쓰는 화면에서만 띄운다
+      onFocus={(event) => { if (event.target.matches(':focus-visible') && window.matchMedia('(hover: hover)').matches) show(); }}
       onBlur={() => setStyle(null)}>
       {children}
       {style && createPortal(
@@ -144,6 +145,27 @@ export function Field({ label, hint, info, price, children }: { label: string; h
           return child;
         })}
       </HoverInfo>
+    </FieldContext.Provider>
+  );
+}
+
+/** 휴대폰 견적 단계용 한 줄 칸 — 왼쪽 이름 · 금액, 오른쪽 조절 칸 (2026-12-30 모바일 단계 개편).
+    Field 와 같은 이름표 연결(aria-labelledby · − / + 버튼 이름)을 쓴다. */
+export function InlineField({ label, price, children, controlClassName }: { label: string; price?: Price; children: ReactNode; controlClassName?: string }) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const controls = Children.toArray(children);
+  const firstControl = controls.find((child) => isValidElement<{ id?: string }>(child) && child.props.id);
+  const controlId = isValidElement<{ id?: string }>(firstControl) ? firstControl.props.id : undefined;
+  return (
+    <FieldContext.Provider value={{ label, labelId }}>
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <div className="min-w-0">
+          <label id={labelId} htmlFor={controlId} className="block text-[15px] font-semibold leading-snug text-slate-800 [word-break:keep-all]">{label}</label>
+          {price && <PriceTag price={price} className="mt-0.5 shrink justify-start text-left [word-break:keep-all] [&>span]:whitespace-normal" />}
+        </div>
+        <div className={cn('w-[9.5rem] shrink-0', controlClassName)}>{children}</div>
+      </div>
     </FieldContext.Provider>
   );
 }

@@ -4,6 +4,10 @@ import { PHOTO_BOOTH_TEMPLATES } from '../../src/lib/quote/photo-booth-templates
 import { enterExperienceStep, closePreviewOptions, toggleKioskExperience, openPreviewOptions, showOptionPage, showPhotoGalleryPage } from './helpers/quote-preview-options';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
 
+// 휴대폰은 2026-12-30부터 단계 화면(0 첫 화면 → 5 견적서 받기 · 옵션은 말풍선 대신 4단계)이라 이 파일의 3단계 · 말풍선 흐름은 데스크톱에서만 본다.
+// 같은 옵션 · 금액 부품은 데스크톱에서, 휴대폰 단계는 quote-mobile-steps.spec.ts 에서 확인한다.
+test.skip(({ isMobile }) => isMobile, '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
+
 const storageKey = 'neander-quote-v2';
 const services = ['acscent', 'photoBooth', 'rental'] as const;
 const assigned = ['ai-personal-color', 'ai-sommelier', 'ai-palm-reading', 'ai-travel-style'];

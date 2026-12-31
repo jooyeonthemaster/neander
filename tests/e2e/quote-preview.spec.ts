@@ -5,6 +5,10 @@ import { RECIPIENT_FALLBACK } from '../../src/lib/quote/catalog';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
 import { calculateQuote, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
 
+// 휴대폰은 2026-12-30부터 단계 화면(0 첫 화면 → 5 견적서 받기 · 옵션은 말풍선 대신 4단계)이라 이 파일의 3단계 · 말풍선 흐름은 데스크톱에서만 본다.
+// 같은 옵션 · 금액 부품은 데스크톱에서, 휴대폰 단계는 quote-mobile-steps.spec.ts 에서 확인한다.
+test.skip(({ isMobile }) => isMobile, '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
+
 const section = (page: Page, step: number) => page.locator(`[data-quote-step="${step}"]`);
 
 async function openPreview(page: Page, lang: 'ko' | 'en' = 'ko') {
@@ -187,11 +191,13 @@ test('a saved draft restores, reloads and clears while issued estimate history s
   const selected = await savedPreview(page);
   expect(selected.items.map(item => item.key)).toEqual(['photoBooth', 'rental']);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(section(page, 1)).toBeVisible();
+  // 2026-12-30: 새로고침해도 보던 단계가 남는다
+  await expect(section(page, 2)).toBeVisible();
   await expect.poll(() => savedPreview(page)).toEqual(selected);
   await openQuoteSheet(page);
   await page.getByTestId('quote-clear').focus();
   await page.keyboard.press('Space');
+  await page.getByTestId('quote-confirm-yes').click();
   await expect.poll(async () => (await savedPreview(page)).items).toEqual([]);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(section(page, 1)).toBeVisible();
@@ -388,6 +394,8 @@ test('a guide preset can jump straight to the estimate form, and editing the det
   await page.getByTestId('quote-preset-to-final').click();
   await expect(section(page, 3)).toBeVisible();
   await expect(page.getByTestId('quote-estimate-form')).toBeVisible();
+  // 같은 주소를 바로 다시 열면 새로고침이라 3단계가 남는다 — 다른 쪽에서 새로 들어온다
+  await page.goto('/faq', { waitUntil: 'domcontentloaded' });
   await page.goto('/quote?preset=fortune-booth', { waitUntil: 'domcontentloaded' });
   await expect(banner).toBeVisible();
   await page.locator('#q-attendees').fill('350');

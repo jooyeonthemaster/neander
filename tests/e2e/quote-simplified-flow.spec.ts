@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import type { QuoteInput } from '../../src/lib/quote/engine';
 import { closePreviewOptions, nextPreviewStep, openPreviewOptions } from './helpers/quote-preview-options';
 
+// 휴대폰은 2026-12-30부터 단계 화면(0 첫 화면 → 5 견적서 받기 · 옵션은 말풍선 대신 4단계)이라 이 파일의 3단계 · 말풍선 흐름은 데스크톱에서만 본다.
+// 같은 옵션 · 금액 부품은 데스크톱에서, 휴대폰 단계는 quote-mobile-steps.spec.ts 에서 확인한다.
+test.skip(({ isMobile }) => isMobile, '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
+
 const STORAGE_KEY = 'neander-quote-v2';
 const saved = (page: Page): Promise<QuoteInput> => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
 const amount = (page: Page) => page.getByTestId('quote-total').getAttribute('data-amount').then(Number);

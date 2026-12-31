@@ -3,12 +3,27 @@ import { QUOTE_KIOSK_EXPERIENCES } from '../../../src/data/product-lines';
 
 const publicKioskExperiences = QUOTE_KIOSK_EXPERIENCES;
 
+/**
+ * 휴대폰 견적은 단계가 나뉘어 있다 (2026-12-30 모바일 단계 개편):
+ * 0 첫 화면 → 1 행사 기본 → 2 날짜 · 운영 → 3 체험 고르기 → 4 옵션 → 5 견적서 받기.
+ * 위 단계 막대(quote-mobile-bar)가 보이면 휴대폰 흐름이다. 옵션은 말풍선이 아니라 4단계 화면에서 고른다.
+ */
+export async function isMobileFlow(page: Page) {
+  return page.getByTestId('quote-mobile-bar').isVisible();
+}
+
 /** A restored draft opens on event details, just like a new quote. */
 export async function enterExperienceStep(page: Page) {
   const experiences = page.locator('[data-quote-step="2"]');
   if (await experiences.isVisible()) return;
   const conditions = page.locator('[data-quote-step="1"]');
   await expect(conditions).toBeVisible();
+  // 휴대폰 첫 화면(행사 종류 타일) — 「직접 하나씩 고르기」로 1단계부터
+  const blank = page.getByTestId('quote-mobile-blank');
+  if (await blank.isVisible()) {
+    await blank.click();
+    await expect(blank).toBeHidden();
+  }
   if (await conditions.getAttribute('data-quote-page') === '1') await nextPreviewStep(page);
   await nextPreviewStep(page);
   await expect(experiences).toBeVisible();
@@ -42,7 +57,32 @@ export async function closePreviewOptions(page: Page) {
   }
 }
 
+/** 휴대폰: 3단계에서 체험을 담고 4단계(옵션)의 그 체험 탭을 연다 */
+async function openMobileOptions(page: Page, service: string) {
+  const panel = page.getByTestId(`quote-options-${service}`);
+  const options = page.getByTestId('quote-mobile-options');
+  const tab = page.getByTestId(`quote-mobile-tab-${service}`);
+  if (await options.isVisible() && !(await tab.count())) {
+    // 아직 담지 않은 체험 — 체험 고르기로 돌아가 담는다
+    await page.getByTestId('quote-prev').click();
+    await expect(options).toBeHidden();
+  }
+  if (!(await options.isVisible())) {
+    const add = page.getByTestId(`quote-add-${service}`);
+    await expect(add).toBeVisible();
+    if (await add.getAttribute('aria-pressed') !== 'true') await add.click();
+    await expect(add).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('quote-next').click();
+    await expect(options).toBeVisible();
+  }
+  await tab.click();
+  await expect(panel).toBeVisible();
+  if (service === 'acscent') await fillPerfumeGuests(page, 100);
+  return panel;
+}
+
 export async function openPreviewOptions(page: Page, service: string) {
+  if (await isMobileFlow(page)) return openMobileOptions(page, service);
   const panel = page.getByTestId(`quote-options-${service}`);
   if (await page.getByTestId('quote-options-popover').isVisible() && await panel.isVisible()) {
     if (service === 'acscent') await fillPerfumeGuests(page, 100);
@@ -84,12 +124,32 @@ export async function showOptionPage(page: Page, service: string, id: string) {
 
 export async function removePreviewService(page: Page, service: string) {
   await closePreviewOptions(page);
+  if (await isMobileFlow(page)) {
+    // 4단계: 그 체험 탭의 「빼기」 · 3단계: 담긴 버튼을 다시 누른다
+    if (await page.getByTestId('quote-mobile-options').isVisible()) {
+      await page.getByTestId(`quote-mobile-tab-${service}`).click();
+      await page.getByTestId(`quote-remove-${service}`).click();
+    } else await page.getByTestId(`quote-add-${service}`).click();
+    return;
+  }
   await page.getByTestId(`quote-remove-${service}`).click();
 }
 
+/** 다음 단계로 — 휴대폰의 체험 단계에서는 체험 고르기 → 옵션 → 견적서 받기를 한 번에 넘긴다 (데스크톱의 「다음」 한 번과 같게) */
 export async function nextPreviewStep(page: Page) {
   await closePreviewOptions(page);
+  const mobile = await isMobileFlow(page);
+  // 휴대폰 첫 화면(추천 구성)에서는 「직접 하나씩 고르기」로 1단계에 들어간 뒤 넘어간다
+  const blank = page.getByTestId('quote-mobile-blank');
+  if (mobile && await blank.isVisible()) await blank.click();
+  const inExperiences = mobile && await page.locator('[data-quote-step="2"]').isVisible();
+  const options = page.getByTestId('quote-mobile-options');
+  const onOptions = inExperiences && await options.isVisible();
   await page.getByTestId('quote-next').click();
+  if (inExperiences && !onOptions && !(await page.getByTestId('quote-next').isDisabled())) {
+    await expect(options).toBeVisible();
+    await page.getByTestId('quote-next').click();
+  }
 }
 
 /** Preview controls are outside the nonmodal balloon. Reopen the same editor

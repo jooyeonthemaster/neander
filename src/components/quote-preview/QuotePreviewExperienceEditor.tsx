@@ -25,6 +25,11 @@ export interface QuotePreviewExperienceEditorProps {
   kioskExperiences: { value: string; label: string }[];
   quote: QuoteResult;
   onOptionsOpenChange?: (open: boolean) => void;
+  /** 값이 바뀌면 옵션 창을 닫는다 (브라우저 뒤로 가기) */
+  optionsCloseSignal?: number;
+  /** 이 상품의 옵션 창을 연다 (오른쪽 견적의 「옵션 수정」). 연 뒤 onOptionsRequestHandled 를 부른다 */
+  optionsRequest?: ServiceKey | null;
+  onOptionsRequestHandled?: () => void;
   /** 상담형 카드(커스텀 · 미디어아트 · 공간 연출)의 「이 조건으로 상담 요청」 — 상담 요청 팝업을 연다 */
   onRequestConsultation?: (key: ServiceKey) => void;
   consultationSent?: ServiceKey | null;
@@ -35,7 +40,7 @@ const renderExperienceIllustration = (slug: string, label: string) => <Experienc
 
 /** Step three only. The shared quote flow owns all selection, pricing and navigation state. */
 export function QuotePreviewExperienceEditor({
-  input, lang, activeKey, onActiveKeyChange, onToggleItem, onOptionsChange, kioskExperiences, quote, onOptionsOpenChange, onRequestConsultation, consultationSent,
+  input, lang, activeKey, onActiveKeyChange, onToggleItem, onOptionsChange, kioskExperiences, quote, onOptionsOpenChange, optionsCloseSignal = 0, optionsRequest = null, onOptionsRequestHandled, onRequestConsultation, consultationSent,
 }: QuotePreviewExperienceEditorProps) {
   const ko = lang === 'ko';
   const c = QUOTE_COPY[lang];
@@ -43,6 +48,17 @@ export function QuotePreviewExperienceEditor({
   const [hasOpenedOptions, setHasOpenedOptions] = useState(false);
   const [consultationKey, setConsultationKey] = useState<ServiceKey | null>(activeKey && isConsultationService(activeKey) ? activeKey : null);
   const closeOptions = useCallback(() => setOptionsKey(null), []);
+  const [seenCloseSignal, setSeenCloseSignal] = useState(optionsCloseSignal);
+  if (seenCloseSignal !== optionsCloseSignal) {
+    setSeenCloseSignal(optionsCloseSignal);
+    setOptionsKey(null);
+  }
+  if (optionsRequest && optionsKey !== optionsRequest) {
+    setConsultationKey(null);
+    setOptionsKey(optionsRequest);
+    setHasOpenedOptions(true);
+  }
+  useEffect(() => { if (optionsRequest) onOptionsRequestHandled?.(); }, [optionsRequest, onOptionsRequestHandled]);
   // 상담형 카드를 누를 때마다 안내까지 화면을 내린다 — 같은 카드를 다시 눌러도 (2026-12-03)
   const noticeRef = useRef<HTMLElement>(null);
   const [consultationTick, setConsultationTick] = useState(0);

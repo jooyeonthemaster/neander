@@ -459,6 +459,15 @@ body {
 /* Laptop-height desktop screens — home sections use compact spacing */
 @custom-variant lg-short (@media (width >= 64rem) and (height <= 860px));
 
+/* 세로가 짧은 휴대폰 — 주소창이 보이는 일반 휴대폰(약 390×664)도 여기에 든다. 견적 단계를 한 화면에 넣을 때 쓴다 */
+@custom-variant short (@media (max-width: 1023px) and (max-height: 779px));
+@media (max-width: 1023px) and (max-height: 779px) {
+  /* 견적 단계의 공용 입력칸(52px)을 44px 로 — 누르는 영역 기준은 지킨다 */
+  .quote-mobile-stage .h-\[52px\] { height: 2.75rem; }
+  .quote-mobile-stage .min-h-\[52px\] { min-height: 2.75rem; padding-block: 0.375rem; }
+  .quote-mobile-stage .gap-2\.5 { gap: 0.375rem; }
+}
+
 /* 손가락으로 누르는 화면(터치 기기·좁은 화면) — 작은 버튼의 누르는 영역을 44px 이상으로 키울 때 쓴다 */
 @custom-variant touch {
   @media (pointer: coarse) {

@@ -59,7 +59,9 @@ export default async function QuotePage({ params }: Props) {
       {/* 첫 화면: 제목만 짧게 — 견적 화면이 바로 보이도록
           2026-12-07: 1366×768에서 1단계 첫 입력 칸이 화면 맨 아래(744px)에 걸렸고, 첫 화면에서 바로 나가는 방문이 많았다
           → 제목을 한 단계 작게, 위아래 여백을 줄였다. */}
-      <section className="under-header relative isolate overflow-hidden" aria-labelledby="quote-title">
+      {/* 휴대폰(2026-12-30 모바일 단계 개편): 이 제목 칸은 화면에서 숨기고(검색 · 화면 읽기용 h1 은 남긴다) 견적 단계가 바로 보이게 —
+          견적 화면 위 단계 막대에 「온라인 견적」이 보인다 */}
+      <section className="under-header relative isolate overflow-hidden max-lg:sr-only" aria-labelledby="quote-title">
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(55% 120% at 8% 0%, rgba(125,149,255,0.2), transparent 62%)' }} />
         <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-5 pt-24 lg:pb-6 lg:pt-28">
           <div>
@@ -80,7 +82,7 @@ export default async function QuotePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="pb-12 text-pretty sm:pb-16 [&_button]:scroll-mb-28 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28 [&_img]:scroll-mb-28" aria-label={locale === 'en' ? 'Build your estimate' : '견적 만들기'}>
+      <section className="pb-12 text-pretty max-lg:min-h-[calc(100svh-4rem)] max-lg:pt-2 short:pt-0 sm:pb-16 [&_button]:scroll-mb-28 [&_input]:scroll-mb-28 [&_textarea]:scroll-mb-28 [&_img]:scroll-mb-28" aria-label={locale === 'en' ? 'Build your estimate' : '견적 만들기'}>
         <div className="mx-auto w-full max-w-[96rem] px-4 sm:px-6">
           {/* 주소의 ?preset= · ?service= 를 읽으므로 Suspense로 감싼다 */}
           <Suspense fallback={<div role="status" className="flex min-h-80 items-center justify-center rounded-[28px] border border-slate-100 bg-white text-sm text-slate-500">{c.loading}</div>}>

@@ -18,6 +18,8 @@ interface ModalProps {
   /** Optional title rendered at the top of the modal */
   title?: string;
   className?: string;
+  /** 뒤 어두운 막까지 포함한 층 — 머리글(z 100)보다 위에 둘 때 */
+  overlayClassName?: string;
 }
 
 export function Modal({
@@ -26,6 +28,7 @@ export function Modal({
   children,
   title,
   className,
+  overlayClassName,
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -97,7 +100,7 @@ export function Modal({
       {isOpen && (
         // data-lenis-prevent: 사이트의 부드러운 스크롤(Lenis)이 휠을 가져가면 팝업 대신 뒤 페이지가 움직인다.
         // 팝업 위의 휠은 브라우저에 맡겨 팝업 안이 스크롤되게 한다 (MobileMenu · DemoModal 과 같은 방식).
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-lenis-prevent>
+        <div className={cn('fixed inset-0 z-50 flex items-center justify-center p-4', overlayClassName)} data-lenis-prevent>
           {/* Overlay */}
           <motion.div
             initial={{ opacity: 0 }}

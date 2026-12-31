@@ -67,49 +67,11 @@ for (const lang of ['ko', 'en'] as const) {
     }
   });
 
-  test(`${lang}: mobile hides the page's total bar behind an open balloon and keeps 44px touch targets`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'mobile layout');
-    await toExperiences(page, lang);
-    const bar = page.locator('[data-quote-bottom-bar]');
-    await expect(bar).toBeVisible();
-    const kiosk = await openPreviewOptions(page, 'rental');
-    await expect(bar).toBeHidden();
-    await kiosk.locator('#k-count').fill('3');
-    await kiosk.locator('#k-count').press('Enter');
-    await page.locator('[data-testid="option-page-next"]:visible').click();
-    const cards = page.locator('[data-testid^="kiosk-experience-1-"]');
-    await cards.nth(0).click();
-    await cards.nth(1).click();
-    await expect(page.getByTestId('kiosk-distribution')).toBeVisible();
-    const targets = {
-      close: page.getByTestId('quote-options-close'),
-      tab: kiosk.getByRole('tab').first(),
-      galleryNext: page.getByTestId('kiosk-assignment-1').getByRole('button', { name: lang === 'ko' ? '다음 체험 보기' : 'Next experiences', exact: true }),
-      fewer: page.locator('[data-testid^="kiosk-distribution-less-"]').first(),
-      more: page.locator('[data-testid^="kiosk-distribution-more-"]').first(),
-      removeFromQuote: page.getByTestId('quote-options-remove'),
-      previous: page.locator('[data-testid="option-page-previous"]:visible'),
-      done: page.locator('[data-testid="quote-options-done"]:visible, [data-testid="option-page-next"]:visible'),
-      cardRemove: page.getByTestId('quote-remove-rental'),
-    };
-    for (const [name, target] of Object.entries(targets)) {
-      const box = await target.evaluate(node => { const rect = node.getBoundingClientRect(); return { width: rect.width, height: rect.height }; });
-      expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
-      expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
-    }
-    await expect(page.locator('[data-testid^="kiosk-demo-1-"]')).toHaveCount(0);
-    await expect(page.locator('.demo-modal-panel')).toHaveCount(0);
-    // 휴지통 둘레의 빈 띠: 바로 옆을 눌러도 카드(옵션)가 열리지 않는다
-    await closePreviewOptions(page);
-    await expect(bar).toBeVisible();
-    const guard = (await page.getByTestId('quote-remove-guard-rental').boundingBox())!;
-    await page.touchscreen.tap(guard.x + 3, guard.y + guard.height - 3);
-    await page.waitForTimeout(200);
-    await expect(page.getByTestId('quote-options-popover')).toBeHidden();
-    await expect(page.getByTestId('quote-edit-rental')).toBeVisible();
-  });
+  // 휴대폰 옵션 말풍선 · 아래 막대 숨김 검사는 2026-12-30 휴대폰 단계 화면으로 바뀌며 뺐다 — quote-mobile-steps.spec.ts
 
   test(`${lang}: totals name their VAT basis, flash the change and the kiosk summary does not repeat itself`, async ({ page }) => {
+    // 휴대폰은 단계 화면이라 같은 금액 · 요약 확인을 quote-mobile-steps.spec.ts 에서 한다
+    test.skip(test.info().project.name === 'mobile', '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
     await page.goto(route(lang), { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-quote-step="1"]')).toBeVisible();
     // 요약 칸의 '다음'은 내려받기 아이콘이 아니라 화살표
@@ -201,7 +163,9 @@ for (const lang of ['ko', 'en'] as const) {
     }
   });
 
-  test(`${lang}: the estimate form points at the first empty field and the summary button stays retired on the final step`, async ({ page }) => {
+  test(`${lang}: the estimate form points at the first empty field and the summary button stays retired on the final step`, async ({ page, isMobile }) => {
+    // 휴대폰 마지막 단계의 칸 검사 · 받기는 quote-mobile-steps.spec.ts 에서 본다 (2026-12-30 단계 화면)
+    test.skip(isMobile, '휴대폰은 단계 화면 — quote-mobile-steps.spec.ts');
     const c = QUOTE_COPY[lang];
     const { estimates, blockedWrites } = await mockQuoteSubmission(page);
     const downloads: string[] = [];

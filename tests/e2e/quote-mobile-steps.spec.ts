@@ -1,0 +1,381 @@
+import { expect, test, type Page } from '@playwright/test';
+import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
+import { FAKE_ESTIMATE, fillPerfumeGuests, mockQuoteSubmission, sidebarOptionSummaries } from './helpers/quote-preview-options';
+import { calculateQuote, type QuoteInput } from '../../src/lib/quote/engine';
+import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
+
+/* 휴대폰 견적 단계 (2026-12-30 모바일 단계 개편)
+   0 첫 화면 → 1 행사 기본 → 2 날짜 · 운영 → 3 체험 고르기 → 4 옵션 → 5 견적서 받기.
+   단계마다 화면 하나에 들어가야 한다(아래 고정 막대 위까지). 긴 가격표는 「₩ 가격표」 · 「자세히」 창으로만 본다. */
+
+test.beforeEach(async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'phone layout');
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('e2e-quote-reset')) { localStorage.clear(); sessionStorage.setItem('e2e-quote-reset', '1'); }
+    // 개발 서버의 Next.js 표시(N)가 왼쪽 아래 「이전」 버튼을 덮는다 — 배포본에는 없다
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = 'nextjs-portal{display:none!important}';
+      document.head.append(style);
+    });
+  });
+});
+
+/** 지금 단계의 보이는 내용이 아래 고정 막대 위에서 끝나고, 페이지가 굴러가 있지 않다 */
+async function expectOneScreen(page: Page, label: string) {
+  await page.waitForTimeout(500);
+  const { bottom, barTop, scrollY } = await page.evaluate(() => {
+    const section = document.querySelector('[data-quote-step]')!;
+    let max = 0;
+    section.querySelectorAll('*').forEach((element) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      // 화면 읽기 전용(sr-only)처럼 1px 로 숨긴 것, 닫힌 <details> 안쪽처럼 그려지지 않는 것은 빼고 잰다
+      if (rect.width > 2 && rect.height > 2 && style.position !== 'absolute' && element.checkVisibility({ visibilityProperty: true, opacityProperty: false })) max = Math.max(max, rect.bottom);
+    });
+    return { bottom: max, barTop: document.querySelector('[data-quote-bottom-bar]')!.getBoundingClientRect().top, scrollY: window.scrollY };
+  });
+  expect(scrollY, `${label}: page stays at the top`).toBeLessThan(2);
+  expect(bottom, `${label}: content ends above the bottom bar`).toBeLessThanOrEqual(barTop + 1);
+}
+
+async function stage(page: Page, n: number) {
+  await expect(page.getByTestId('quote-mobile-bar')).toContainText(`${n} / 5`);
+}
+
+test('ko: a preset walks through five one-screen stages to the estimate form', async ({ page }) => {
+  await page.goto('/quote');
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  await expectOneScreen(page, 'start');
+  // 제목 칸은 화면에서 숨겼지만 h1 은 남아 있다
+  await expect(page.locator('h1#quote-title')).toHaveCount(1);
+
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await stage(page, 1);
+  await expect(page.getByTestId('quote-cart-count')).toHaveText('2');
+  await expectOneScreen(page, 'stage 1');
+
+  await page.getByTestId('quote-next').click();
+  await stage(page, 2);
+  await expectOneScreen(page, 'stage 2');
+
+  await page.getByTestId('quote-next').click();
+  await stage(page, 3);
+  await expect(page.getByTestId('quote-add-photoBooth')).toHaveAttribute('aria-pressed', 'true');
+  await expectOneScreen(page, 'stage 3');
+
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await expect(page.getByTestId('quote-options-photoBooth')).toBeVisible();
+  await expectOneScreen(page, 'stage 4');
+  await page.getByTestId('quote-mobile-tab-rental').click();
+  await expect(page.getByTestId('quote-options-rental')).toBeVisible();
+  await expect(page.getByTestId('quote-options-photoBooth')).toBeHidden();
+
+  await page.getByTestId('quote-next').click();
+  await stage(page, 5);
+  await expect(page.getByTestId('quote-estimate-submit')).toBeVisible();
+  await expectOneScreen(page, 'stage 5');
+  // 이름 · 회사 · 연락처는 펼쳐야 보인다
+  await expect(page.locator('#q-name')).toBeHidden();
+  await page.getByTestId('quote-optional-fields').locator('summary').click();
+  await expect(page.locator('#q-name')).toBeVisible();
+
+  // 이전으로 한 단계씩 돌아간다
+  for (const n of [4, 3, 2, 1]) {
+    await page.getByTestId('quote-prev').click();
+    await stage(page, n);
+  }
+  await page.getByTestId('quote-prev').click();
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+});
+
+test('the price list and details open in sheets instead of under every stage', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await stage(page, 1);
+
+  // 가격 한눈에는 페이지 아래에 접혀 있다 (글은 HTML 에 그대로)
+  const fold = page.getByTestId('quote-prices-fold-services');
+  await expect(fold).toContainText('120만원');
+  await expect(fold.getByTestId('booth-staff-split')).toBeHidden();
+
+  await page.getByTestId('quote-price-open').click();
+  const sheet = page.getByTestId('quote-price-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId('price-detail-photoBooth')).toContainText('120만원부터');
+  await sheet.getByTestId('price-tab-acscent').click();
+  await expect(sheet.getByTestId('price-detail-acscent')).toContainText('99만원부터');
+  await sheet.getByTestId('price-tab-common').click();
+  await expect(sheet.getByTestId('price-detail-common')).toContainText('지역별 운송');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 3);
+  await expect(page.getByTestId('quote-next')).toBeDisabled();
+  await page.getByTestId('quote-detail-rental').click();
+  const detail = page.getByTestId('quote-detail-sheet');
+  await expect(detail.getByTestId('price-detail-rental')).toContainText('89만원부터');
+  await detail.getByTestId('quote-detail-add').click();
+  await expect(detail).toBeHidden();
+  await expect(page.getByTestId('quote-add-rental')).toHaveAttribute('aria-pressed', 'true');
+
+  // 상담형 체험은 담지 않고 안내와 상담 요청을 띄운다
+  await page.getByTestId('quote-add-mediaArt').click();
+  await expect(detail.getByTestId('quote-consultation-notice')).toBeVisible();
+  await detail.getByTestId('quote-detail-sheet-close').click();
+  await expect(page.getByTestId('quote-cart-count')).toHaveText('1');
+});
+
+test('an unfinished perfume headcount keeps the options stage from moving on', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-add-acscent').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await expect(page.getByTestId('quote-next-blocked')).toBeVisible();
+  await fillPerfumeGuests(page, 100);
+  await expect(page.getByTestId('quote-next-blocked')).toBeHidden();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 5);
+});
+
+test('en: the steps read in English and the preview sheet shows the 3D layout', async ({ page }) => {
+  await page.goto('/en/quote');
+  await page.getByTestId('quote-mobile-preset-campus-festival').click();
+  await expect(page.getByTestId('quote-mobile-bar')).toContainText('Event basics');
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await expect(page.getByTestId('quote-mobile-bar')).toContainText('Options');
+  await page.getByTestId('quote-mobile-preview').click();
+  const sheet = page.getByTestId('quote-preview-sheet');
+  await expect(sheet.getByTestId('event-preview')).toBeVisible();
+  await expect(sheet).toContainText('220 V');
+});
+
+test('ko: the last stage checks the email and consent, then issues only a mocked estimate', async ({ page }) => {
+  const c = QUOTE_COPY.ko;
+  const { estimates } = await mockQuoteSubmission(page);
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-graduation-ceremony').click();
+  await stage(page, 1);
+  // 담아 온 구성은 1단계에서 바로 견적서로 갈 수 있다
+  await page.getByTestId('quote-mobile-to-final').click();
+  await stage(page, 5);
+  const form = page.getByTestId('quote-estimate-form');
+  await form.locator('button[type="submit"][value="pdf"]').click();
+  await expect(form.getByRole('alert')).toHaveText(c.required);
+  await expect(page.locator('#q-email')).toBeFocused();
+  await page.locator('#q-email').fill('quote-e2e@example.com');
+  await form.locator('input[name="consent"]').check();
+  await form.locator('button[type="submit"][value="pdf"]').click();
+  await expect(page.getByRole('status').filter({ hasText: c.pdfDone(FAKE_ESTIMATE.no) })).toBeVisible();
+  expect(estimates.map((entry) => entry.mode)).toEqual(['pdf']);
+  await expect.poll(() => downloads).toEqual([`neander-estimate-${FAKE_ESTIMATE.no}.pdf`]);
+
+  // 보고서 · 요청사항 상담은 팝업으로
+  await page.getByTestId('quote-again').click();
+  await page.getByTestId('quote-final-request').click();
+  await expect(page.locator('#qm-note')).toBeVisible();
+});
+
+test('an incoming experience skips the start screen and clearing returns to it', async ({ page }) => {
+  await page.goto('/quote?service=ai-personal-color');
+  await stage(page, 1);
+  await expect(page.getByTestId('quote-cart-count')).toHaveText('1');
+  await expect(page.getByTestId('quote-mobile-to-final')).toBeVisible();
+  await page.getByTestId('quote-cart').click();
+  await page.getByTestId('quote-clear').click();
+  // 한 번 묻고 비운다. 비우면 장바구니 창도 닫힌다
+  await page.getByTestId('quote-confirm-yes').click();
+  await expect(page.getByTestId('quote-cart')).toHaveCount(0);
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  await expect(page.getByTestId('quote-cart-count')).toHaveCount(0);
+});
+
+test('stage controls keep at least 40px touch targets', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-festival').click();
+  for (const n of [1, 2, 3]) {
+    await stage(page, n);
+    const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-quote-step] button, [data-quote-step] [role="radio"], [data-quote-bottom-bar] button')]
+      .filter((element) => element.offsetParent !== null)
+      .map((element) => ({ text: (element.textContent || element.getAttribute('aria-label') || '').trim().slice(0, 20), height: element.getBoundingClientRect().height }))
+      .filter((entry) => entry.height < 40 && entry.text !== '자세히'));
+    expect(small, `stage ${n}`).toEqual([]);
+    await page.getByTestId('quote-next').click();
+  }
+});
+
+test('the options stage keeps the bottom total, VAT basis and kiosk summary in step', async ({ page }) => {
+  const saved = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), QUOTE_STORAGE_KEY) as Promise<QuoteInput>;
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-add-rental').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  const options = page.getByTestId('quote-options-rental');
+  await options.locator('#k-count').fill('3');
+  await options.locator('#k-count').press('Enter');
+  await expect.poll(async () => (await saved()).items[0].options).toMatchObject({ kiosks: 3 });
+  const quote = calculateQuote(await saved(), 'ko');
+  await expect(page.getByTestId('quote-total')).toHaveAttribute('data-amount', String(quote.total));
+  await page.getByTestId('quote-cart').click();
+  const summary = page.getByTestId('quote-summary-sheet');
+  await expect(summary.getByTestId('quote-items-vat-note')).toBeVisible();
+  await expect.poll(async () => (await sidebarOptionSummaries(page)).join('\n')).toContain('3대 · 체험 미정');
+  expect((await sidebarOptionSummaries(page)).join('\n')).not.toContain('상담 후 결정 3대');
+});
+
+/* 2026-12-30 휴대폰 점검에서 나온 것들 — 작은 화면 · 뒤로 가기 · 확인 창 */
+for (const lang of ['ko', 'en'] as const) for (const [width, height] of [[375, 667], [360, 740], [390, 664], [430, 932]] as const) {
+  test(`${lang}: every stage fits a ${width}x${height} phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(lang === 'en' ? '/en/quote' : '/quote');
+    await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+    await expectOneScreen(page, 'start');
+    await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+    for (const n of [1, 2, 3, 4, 5]) {
+      await stage(page, n);
+      await expectOneScreen(page, `stage ${n}`);
+      if (n < 5) await page.getByTestId('quote-next').click();
+    }
+    // 받기 버튼이 실제로 눌리는 자리에 있다
+    await page.getByTestId('quote-estimate-submit').click({ trial: true });
+  });
+}
+
+test('a stage opened from a scrolled start screen begins at the top', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 560 });
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 150));
+  await page.getByTestId('quote-mobile-blank').click();
+  await stage(page, 1);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+});
+
+test('the browser back button walks the stages and closes an open sheet first', async ({ page }) => {
+  await page.goto('/faq');
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await stage(page, 1);
+  await page.getByTestId('quote-next').click();
+  await stage(page, 2);
+  await page.getByTestId('quote-next').click();
+  await stage(page, 3);
+  await page.getByTestId('quote-price-open').click();
+  await expect(page.getByTestId('quote-price-sheet')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('quote-price-sheet')).toBeHidden();
+  await stage(page, 3);
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await stage(page, 2);
+  // 화면의 「이전」도 같은 기록을 되돌린다 — 다시 뒤로 가면 그 앞 단계
+  await page.getByTestId('quote-prev').click();
+  await stage(page, 1);
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/faq/);
+});
+
+test('reload keeps the stage', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  for (const n of [1, 2, 3]) { await stage(page, n); await page.getByTestId('quote-next').click(); }
+  await stage(page, 4);
+  await page.reload();
+  await stage(page, 4);
+  await expect(page.getByTestId('quote-options-photoBooth')).toBeVisible();
+  await page.goBack();
+  await stage(page, 3);
+});
+
+test('picking another event asks before replacing the current setup', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await stage(page, 1);
+  await page.locator('#q-event-name').fill('우리 행사');
+  await page.getByTestId('quote-prev').click();
+  await page.getByTestId('quote-mobile-preset-perfume-gift').click();
+  const sheet = page.getByTestId('quote-confirm-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: '그대로 두기' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('quote-cart-count')).toHaveText('2');
+  await page.getByTestId('quote-mobile-preset-perfume-gift').click();
+  await page.getByTestId('quote-confirm-yes').click();
+  await stage(page, 1);
+  await expect(page.getByTestId('quote-cart-count')).toHaveText('1');
+});
+
+test('the bottom bar offers the estimate when the form button is out of view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 540 });
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await page.getByTestId('quote-mobile-to-final').click();
+  await stage(page, 5);
+  await expect(page.getByTestId('quote-next')).toHaveText('견적서 받기');
+  await page.getByTestId('quote-next').click();
+  await expect(page.locator('#q-email')).toBeFocused();
+  await expect(page.getByTestId('quote-email-required')).toBeVisible();
+});
+
+test('the perfume hint leaves once a number is typed and the empty stage says why it is blocked', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 3);
+  await expect(page.locator('[data-quote-bottom-bar]').getByTestId('quote-next-blocked')).toBeVisible();
+  await page.getByTestId('quote-add-acscent').click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await page.locator('#p-guests').fill('30');
+  await expect(page.locator('#p-guests-tip')).toBeHidden();
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('a wrong email is flagged without moving the fields below it', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await page.getByTestId('quote-mobile-to-final').click();
+  await stage(page, 5);
+  await page.waitForTimeout(500);
+  const optional = page.getByTestId('quote-optional-fields');
+  const before = (await optional.boundingBox())!.y;
+  await page.locator('#q-email').fill('abc');
+  await page.locator('#q-email').blur();
+  const error = page.getByTestId('quote-email-error');
+  await expect(error).toBeVisible();
+  expect((await optional.boundingBox())!.y).toBeCloseTo(before, 0);
+  const [label, message] = [await page.locator('label[for="q-email"]').boundingBox(), await error.boundingBox()];
+  expect(message!.x).toBeGreaterThan(label!.x + label!.width);
+});
+
+test('the logo stays under an open request window', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  await page.getByTestId('quote-mobile-to-final').click();
+  await page.getByTestId('quote-final-report').click();
+  await expect(page.getByTestId('quote-request-modal')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.mouse.click(90, 30);
+  await expect(page).toHaveURL(/\/quote/);
+  await stage(page, 5);
+});
