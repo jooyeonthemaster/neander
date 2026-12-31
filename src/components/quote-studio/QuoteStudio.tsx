@@ -1086,7 +1086,6 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
 
   const renderMobileStage = () => {
     if (mobileStage === 0) return <>
-      {mobileHeading(ko ? '어떤 행사를 준비하세요?' : 'What are you planning?', ko ? '비슷한 행사를 고르면 체험을 미리 담아 드려요. 담긴 뒤에도 하나하나 바꿀 수 있어요.' : 'Pick a similar event and we will fill in the experiences. You can change anything later.', false, true)}
       <MobileStart lang={lang} presets={quickPresets} more={morePresets} onPick={requestQuickPreset}
         onBlank={() => { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); }}
         recent={history[0] ? { no: history[0].no, href: estimateHref(history[0].token), total: history[0].total } : null} />
@@ -1297,7 +1296,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
               <div className="flex min-h-9 items-center justify-between gap-3">
                 <p className="min-w-0 truncate text-[13px] text-slate-500" aria-live="polite">
                   {mobileStage === 0
-                    ? <><b className="mr-1.5 font-semibold text-teal-700">{ko ? '온라인 견적' : 'Online estimate'}</b>{ko ? '연락처 없이 비용 확인' : 'No contact details needed'}</>
+                    ? <b className="font-semibold text-teal-700">{ko ? '온라인 견적' : 'Online estimate'}</b>
                     : <><b className="mr-1.5 font-semibold tabular-nums text-teal-700">{mobileStage} / {MOBILE_STAGES}</b>{MOBILE_STAGE_LABELS[lang][mobileStage]}</>}
                 </p>
                 <button type="button" data-testid="quote-price-open" aria-haspopup="dialog" onClick={() => { trackEvent('click_cta', 'quote_mobile:prices'); setPanel({ kind: 'prices', open: true }); }}

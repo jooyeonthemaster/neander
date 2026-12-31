@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { ChevronRight, Phone } from 'lucide-react';
+import { ArrowRight, ChevronRight, Phone } from 'lucide-react';
 import { CONTACT } from '@/lib/constants';
 import { trackEvent } from '@/lib/analytics/tracker';
 import type { Lang } from '@/lib/quote/catalog';
@@ -11,7 +11,7 @@ import { InfoButton } from '../QuoteControls';
 import { MobileSheet } from './MobileSheet';
 
 /* ─────────────────────────────────────────────────────────
-   휴대폰 견적 첫 화면 — 「어떤 행사를 준비하세요?」 (2026-12-30 모바일 단계 개편)
+   휴대폰 견적 첫 화면 — 「직접 하나씩 고르기」 + 비슷한 행사 타일 (2026-12-30 모바일 단계 개편)
    행사 종류 타일을 누르면 그 구성(체험 · 인원 · 일수)이 담기고 1단계로 넘어간다. 나머지 구성은 「다른 행사 더 보기」 창에.
    「직접 하나씩 고르기」는 빈 견적으로 1단계부터. 전화 상담(직통)은 예전 첫 화면처럼 남긴다 —
    견적 화면에서는 휴대폰 하단 연락 바가 숨겨져 있다.
@@ -65,6 +65,17 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
 
   return (
     <div data-testid="quote-mobile-quick">
+      {/* 직접 고르기를 맨 위에 가장 크게 — 구성 타일은 그 아래 보조 길 (2026-12-31 사용자: 직접 골라보게 하고 싶다) */}
+      <button type="button" data-testid="quote-mobile-blank" onClick={onBlank}
+        className="flex min-h-[5.5rem] w-full items-center justify-between gap-3 rounded-2xl bg-teal-700 px-5 text-left text-white transition-transform active:scale-[0.99] motion-reduce:transform-none short:min-h-[4.75rem]">
+        <span className="text-[22px] font-bold leading-tight tracking-tight [word-break:keep-all]">{ko ? '직접 하나씩 고르기' : 'Build it myself'}</span>
+        <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+      </button>
+      <div className="mb-1 mt-4 flex items-center short:mb-0 short:mt-2">
+        <h2 className="text-[15px] font-semibold text-slate-700">{ko ? '비슷한 행사로 시작하기' : 'Or start from a similar event'}</h2>
+        <InfoButton label={ko ? '비슷한 행사로 시작하기' : 'starting from a similar event'} className="-ml-2.5 -my-1"
+          info={ko ? '비슷한 행사를 고르면 체험을 미리 담아 드려요. 담긴 뒤에도 하나하나 바꿀 수 있어요.' : 'Pick a similar event and we will fill in the experiences. You can change anything later.'} />
+      </div>
       <div className="grid grid-cols-2 gap-2.5 short:gap-2">
         {presets.map((preset) => <Tile key={preset.id} preset={preset} lang={lang} onPick={pick} />)}
         {more.length > 0 && (
@@ -75,10 +86,6 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
           </button>
         )}
       </div>
-      <button type="button" data-testid="quote-mobile-blank" onClick={onBlank}
-        className="mt-3 inline-flex min-h-12 w-full short:mt-2 short:min-h-11 items-center justify-center rounded-2xl border border-slate-300 text-[15px] font-semibold text-slate-900 active:bg-slate-50">
-        {ko ? '직접 하나씩 고르기' : 'Build it myself'}
-      </button>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 short:mt-0">
         <a href={`tel:${CONTACT.mobile.replace(/[^0-9+]/g, '')}`} onClick={() => trackEvent('click_cta', 'quote_mobile:tel')}
           className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-slate-600 underline decoration-slate-300 underline-offset-4">
@@ -92,7 +99,7 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
       </div>
 
       <MobileSheet open={moreOpen} onClose={() => setMoreOpen(false)} testId="quote-mobile-more-sheet" closeLabel={ko ? '닫기' : 'Close'}
-        title={ko ? '어떤 행사를 준비하세요?' : 'What are you planning?'}>
+        title={ko ? '비슷한 행사로 시작하기' : 'Start from a similar event'}>
         <ul className="divide-y divide-slate-100">
           {more.map((preset) => (
             <li key={preset.id} className="flex items-center">

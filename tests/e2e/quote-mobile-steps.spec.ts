@@ -259,9 +259,9 @@ for (const lang of ['ko', 'en'] as const) for (const [width, height] of [[375, 6
 test('a stage opened from a scrolled start screen begins at the top', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 560 });
   await page.goto('/quote');
-  await page.getByTestId('quote-mobile-blank').scrollIntoViewIfNeeded();
+  await page.getByTestId('quote-mobile-more').scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollTo(0, 150));
-  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-mobile-preset-perfume-gift').click();
   await stage(page, 1);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
 });
@@ -385,6 +385,11 @@ test('small explanations stay behind the info buttons and open by touch', async 
   const quick = page.getByTestId('quote-mobile-quick');
   await expect(quick).toBeVisible();
   await expect(quick).not.toContainText('300명');
+  // 직접 고르기가 구성 타일보다 위에, 더 크게 있다
+  const blank = (await page.getByTestId('quote-mobile-blank').boundingBox())!;
+  const tile = (await page.getByTestId('quote-mobile-preset-campus-festival').boundingBox())!;
+  expect(blank.y + blank.height).toBeLessThanOrEqual(tile.y);
+  expect(blank.width).toBeGreaterThan(tile.width * 1.8);
   const pop = page.getByTestId('quote-info-pop');
   // (i) 를 눌러도 그 구성이 골라지지 않는다
   await page.getByTestId('quote-mobile-info-campus-festival').tap();
