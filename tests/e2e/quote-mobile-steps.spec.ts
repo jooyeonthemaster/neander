@@ -74,7 +74,7 @@ test('ko: a preset walks through five one-screen stages to the estimate form', a
 
   await page.getByTestId('quote-next').click();
   await stage(page, 5);
-  await expect(page.getByTestId('quote-estimate-submit')).toBeVisible();
+  await expect(page.getByTestId('quote-next')).toHaveText('견적서 받기');
   await expectOneScreen(page, 'stage 5');
   // 이름 · 회사 · 연락처는 펼쳐야 보인다
   await expect(page.locator('#q-name')).toBeHidden();
@@ -172,12 +172,12 @@ test('ko: the last stage checks the email and consent, then issues only a mocked
   await page.getByTestId('quote-mobile-to-final').click();
   await stage(page, 5);
   const form = page.getByTestId('quote-estimate-form');
-  await form.locator('button[type="submit"][value="pdf"]').click();
+  await page.getByTestId('quote-next').click();
   await expect(form.getByRole('alert')).toHaveText(c.required);
   await expect(page.locator('#q-email')).toBeFocused();
   await page.locator('#q-email').fill('quote-e2e@example.com');
   await form.locator('input[name="consent"]').check();
-  await form.locator('button[type="submit"][value="pdf"]').click();
+  await page.getByTestId('quote-next').click();
   await expect(page.getByRole('status').filter({ hasText: c.pdfDone(FAKE_ESTIMATE.no) })).toBeVisible();
   expect(estimates.map((entry) => entry.mode)).toEqual(['pdf']);
   await expect.poll(() => downloads).toEqual([`neander-estimate-${FAKE_ESTIMATE.no}.pdf`]);
@@ -252,7 +252,7 @@ for (const lang of ['ko', 'en'] as const) for (const [width, height] of [[375, 6
       if (n < 5) await page.getByTestId('quote-next').click();
     }
     // 받기 버튼이 실제로 눌리는 자리에 있다
-    await page.getByTestId('quote-estimate-submit').click({ trial: true });
+    await page.getByTestId('quote-next').click({ trial: true });
   });
 }
 
@@ -324,7 +324,7 @@ test('picking another event asks before replacing the current setup', async ({ p
   await expect(page.getByTestId('quote-cart-count')).toHaveText('1');
 });
 
-test('the bottom bar offers the estimate when the form button is out of view', async ({ page }) => {
+test('the bottom bar sends the estimate form and points at what is missing', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 540 });
   await page.goto('/quote');
   await page.getByTestId('quote-mobile-preset-campus-orientation').click();
@@ -419,3 +419,33 @@ test('small explanations stay behind the info buttons and open by touch', async 
   await page.getByTestId('quote-options-photoBooth').getByRole('button', { name: /설명 보기/ }).first().tap();
   await expect(pop).toContainText('QR');
 });
+
+/* 단계마다 버튼 위치 · 크기가 달라지지 않게 (2026-12-31 사용자) */
+for (const [width, height] of [[390, 664], [390, 844], [360, 740]]) for (const lang of ['ko', 'en'] as const) {
+  test(`${lang}: titles and buttons keep their place and size on every stage (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(lang === 'en' ? '/en/quote' : '/quote');
+    await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+    const box = async (id: string) => { const b = (await page.getByTestId(id).boundingBox())!; return [b.x, b.y, b.width, b.height].map(Math.round); };
+    const seen: Record<string, number[]>[] = [];
+    const control = height < 780 ? 44 : 48;
+    for (const n of [1, 2, 3, 4, 5]) {
+      await stage(page, n);
+      await page.waitForTimeout(500);
+      const title = (await page.locator('[data-quote-step] h2:visible').first().boundingBox())!;
+      expect(await page.locator('[data-quote-step] h2:visible').first().evaluate((el) => el.scrollWidth <= el.clientWidth), 'title is not squeezed').toBe(true);
+      seen.push({ next: await box('quote-next'), prev: await box('quote-prev'), cart: await box('quote-cart'), prices: await box('quote-price-open'), title: [title.x, title.y, title.height].map(Math.round) });
+      if (n === 1) expect((await box('quote-attendees-100'))[3]).toBe(control);
+      if (n === 3) {
+        const actions = await Promise.all(['quote-add-acscent', 'quote-add-photoBooth', 'quote-add-spatialDesign'].map(box));
+        expect(new Set(actions.map(([x, , w, h]) => `${x} ${w} ${h}`)).size, 'row buttons share one column').toBe(1);
+        expect(actions[0][3]).toBe(control);
+      }
+      if (n === 4) expect((await box('quote-mobile-tab-photoBooth'))[3]).toBe(control);
+      if (n === 5) expect((await box('quote-estimate-request'))[3]).toBe(control);
+      if (n < 5) await page.getByTestId('quote-next').click();
+    }
+    for (const entry of seen) expect(entry).toEqual(seen[0]);
+    expect(seen[0].next[3]).toBe(control);
+  });
+}

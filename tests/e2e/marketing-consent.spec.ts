@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enterExperienceStep, nextPreviewStep, openEstimateForm, openPreviewOptions } from './helpers/quote-preview-options';
+import { enterExperienceStep, estimateSubmit, nextPreviewStep, openEstimateForm, openPreviewOptions } from './helpers/quote-preview-options';
 import { MARKETING_COPY } from '../../src/components/site/MarketingConsent';
 
 /** 「제안 메일 수신 동의 (선택)」 — 처음엔 비어 있고, 비워도 요청이 되며, 고른 값이 그대로 전달된다. 실제 저장 · 메일은 막는다. */
@@ -44,10 +44,10 @@ for (const agree of [false, true]) {
     await form.locator('#q-email').fill('e2e@example.com');
     // 제안 메일만 체크해서는 보낼 수 없다 (필수 동의와 별개)
     if (agree) await box.check();
-    await form.getByTestId('quote-estimate-submit').click();
+    await (await estimateSubmit(page)).click();
     await expect(page.getByTestId('quote-consent-error')).toBeVisible();
     await form.locator('input[name="consent"]').check();
-    await form.getByTestId('quote-estimate-submit').click();
+    await (await estimateSubmit(page)).click();
     // 동의 여부와 관계없이 가견적서가 나온다 (Firestore 저장은 막아 두어 여기서 보지 않는다)
     await expect(page.getByTestId('quote-consent-error')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'NQ-TEST' })).toBeVisible();

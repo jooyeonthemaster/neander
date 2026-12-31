@@ -262,12 +262,18 @@ export async function mockQuoteSubmission(page: Page) {
   return { estimates, blockedWrites };
 }
 
+/** 「견적서 받기」 — PC 는 폼 안의 버튼, 휴대폰은 아래 막대의 주 버튼(「다음」과 같은 자리) */
+export async function estimateSubmit(page: Page) {
+  return await page.locator('[data-quote-bottom-bar]').count() ? page.getByTestId('quote-next') : page.getByTestId('quote-estimate-submit');
+}
+
 /** 가견적서 입력 칸 (e-mail · consent required; name · company · phone optional). */
 export async function openEstimateForm(page: Page) {
   // 2026-12-01: 팝업 없이 마지막 단계 본문에 바로 있다 (11-23~30 은 썸네일 → 팝업)
   const form = page.getByTestId('quote-estimate-form');
   await expect(form).toBeVisible();
-  await expect(form.locator('button[type="submit"][value="pdf"]')).toBeVisible();
+  // 휴대폰은 아래 막대의 주 버튼이 보낸다 (2026-12-31)
+  await expect(await estimateSubmit(page)).toBeVisible();
   return form;
 }
 
