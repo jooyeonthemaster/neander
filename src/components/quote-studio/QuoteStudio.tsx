@@ -1512,10 +1512,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
                 <h2 className="text-base font-bold text-slate-800">{c.sheetTitle}</h2>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-medium text-teal-600"><span className="size-1.5 rounded-full bg-teal-500" />{lang === 'ko' ? '실시간 반영' : 'Updates live'}</span>
               </div>
-              <button type="button" data-testid="quote-clear" onClick={() => setPanel({ kind: 'confirm-clear', open: true })} disabled={!canClearQuote || status === 'pdf' || status === 'request'}
+              {!mobile && <button type="button" data-testid="quote-clear" onClick={() => setPanel({ kind: 'confirm-clear', open: true })} disabled={!canClearQuote || status === 'pdf' || status === 'request'}
                 className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent motion-reduce:transition-none">
                 <Trash2 className="size-3.5" aria-hidden="true" />{c.clearQuote}
-              </button>
+              </button>}
               <button type="button" data-testid="quote-sheet-close" onClick={() => setSheetOpen(false)} aria-label={lang === 'ko' ? '닫기' : 'Close'}
                 className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 lg:hidden">
                 <X className="size-5" aria-hidden="true" />
@@ -1566,6 +1566,11 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
               {mobile || (visual && step < 2) ? <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></> : <><FileDown className="size-4" aria-hidden="true" />{c.toForm}</>}
             </button>}
             <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-500">{lang === 'ko' ? '선택 내용은 이 브라우저에 자동으로 저장돼요.' : 'Your selections are saved in this browser.'}</p>
+            {/* 휴대폰: 행사 정보까지 모두 지우는 버튼이라 닫기(×) 옆이 아니라 시트 맨 끝에 둔다 (2026-12-31 사용자) */}
+            {mobile && canClearQuote && <button type="button" data-testid="quote-clear" onClick={() => setPanel({ kind: 'confirm-clear', open: true })} disabled={status === 'pdf' || status === 'request'}
+              className="m-ctl mx-auto mt-2 flex items-center justify-center gap-1.5 px-4 text-[13px] font-medium text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-600 disabled:text-slate-300">
+              <Trash2 className="size-3.5" aria-hidden="true" />{ko ? '견적 모두 비우기' : 'Clear everything'}
+            </button>}
           </div>
 
         </aside>
