@@ -317,7 +317,7 @@ export function Segmented<T extends string>({ value, options, onChange, name, co
         <HoverInfo key={option.value} info={option.info} className={cols ? 'flex min-w-0' : 'flex min-w-[110px] flex-1'}>
         <label className="relative w-full cursor-pointer">
           <input type="radio" name={id} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" />
-          <span className={cn('flex h-full flex-col items-center justify-center gap-1.5 border text-center font-medium leading-snug text-balance transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-600 motion-reduce:transition-none', compact ? 'min-h-[60px] whitespace-pre-line rounded-xl px-2 py-2 text-[11px]' : 'min-h-[52px] whitespace-pre-line rounded-2xl px-3.5 py-3 text-sm',
+          <span className={cn('flex h-full flex-col items-center justify-center gap-1.5 border text-center font-medium leading-snug text-balance transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-600 motion-reduce:transition-none', compact ? 'min-h-[60px] whitespace-pre-line rounded-xl px-2 py-2 text-[11px]' : 'min-h-[52px] whitespace-pre-line rounded-2xl px-3.5 py-3 text-sm max-lg:text-xs',
             value === option.value ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50')}>
             {/* 라벨의 \n 은 줄바꿈으로 그린다 */}
             <span className="whitespace-pre-line">{option.label}</span>

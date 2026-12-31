@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { coreService, priceFrom, type CoreServiceKey } from '@/data/site';
 import { COMMON, KIOSK, PERFUME, REGIONS, REGION_NOTE, SERVICE_TEXT, type Lang, type RegionKey } from '@/lib/quote/catalog';
@@ -65,8 +66,8 @@ export function ServicePriceDetail({ service, lang, region }: { service: CoreSer
         {rows.map((row) => <Row key={row.label} row={row} />)}
         <Row row={travelRow(service, region, lang)} />
       </div>
-      <Link href={coreService(service).href} className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-800 underline decoration-slate-300 underline-offset-4">
-        {ko ? `${SERVICE_TEXT[service].name.ko} 옵션 · 운영 사례 보기` : `${SERVICE_TEXT[service].name.en} options & cases`} <span aria-hidden="true">→</span>
+      <Link href={coreService(service).href} className="mt-4 inline-flex min-h-11 items-center gap-0.5 text-xs font-semibold text-teal-700">
+        {ko ? `${SERVICE_TEXT[service].name.ko} 옵션 · 운영 사례 보기` : `${SERVICE_TEXT[service].name.en} options & cases`}<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
       </Link>
     </div>
   );
@@ -85,7 +86,7 @@ function CommonPrices({ lang }: { lang: Lang }) {
     <div data-testid="price-detail-common">
       {common.map((row) => <Row key={row.label} row={row} />)}
       <h3 className="mt-5 text-sm font-bold text-slate-900">{ko ? '지역별 운송 · 출장비' : 'Regional transport & travel'}</h3>
-      <table className="mt-2 w-full text-left text-xs text-slate-600">
+      <table className="mt-2 w-full text-left text-[10px] text-slate-600">
         <thead>
           <tr className="text-slate-500">
             <th scope="col" className="py-2 pr-2 font-medium">{ko ? '지역' : 'Region'}</th>
@@ -129,7 +130,7 @@ export function PriceTable({ lang, region, initial }: { lang: Lang; region: Regi
       <div role="tablist" aria-label={ko ? '가격표 종류' : 'Price list'} className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
         {tabs.map((item) => (
           <button key={item.value} type="button" role="tab" aria-selected={tab === item.value} data-testid={`price-tab-${item.value}`} onClick={() => setTab(item.value)}
-            className={cn('min-h-10 rounded-lg px-1 text-[13px] font-medium transition-colors [word-break:keep-all] motion-reduce:transition-none', tab === item.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>
+            className={cn('min-h-10 rounded-lg px-1 font-medium transition-colors [word-break:keep-all] motion-reduce:transition-none', ko ? 'text-[13px]' : 'text-[10px]', tab === item.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>
             {item.label}
           </button>
         ))}

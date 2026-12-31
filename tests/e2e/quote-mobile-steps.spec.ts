@@ -603,3 +603,29 @@ test('everything that folds uses the same arrow, and links to other sheets point
   await expect(page.getByTestId('quote-sheet-close')).toBeInViewport();
   await page.getByTestId('quote-sheet-close').tap();
 });
+
+for (const lang of ['ko', 'en'] as const) test(`${lang}: every stage uses the same four text sizes`, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(lang === 'en' ? '/en/quote' : '/quote');
+  const sizes = () => page.evaluate(() => {
+    const found: Record<string, string> = {};
+    for (const element of document.querySelectorAll<HTMLElement>('[data-quote-step] *')) {
+      const text = element.matches('input:not([type=checkbox]):not([type=radio])') ? `<${element.id}>` : [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent!.trim()).join('');
+      const { width, height } = element.getBoundingClientRect();
+      if (!text || width < 3 || height < 3 || element.closest('.sr-only')) continue;
+      const size = getComputedStyle(element).fontSize;
+      if (!['13px', '15px', '17px', '21px'].includes(size)) found[text.slice(0, 20)] = size;
+    }
+    return found;
+  });
+  await expect(page.getByTestId('quote-mobile-quick')).toBeVisible();
+  expect(await sizes(), 'start').toEqual({});
+  await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+  for (const n of [1, 2, 3, 4, 5]) {
+    await stage(page, n);
+    expect(await sizes(), `stage ${n}`).toEqual({});
+    const labels = await page.locator('[data-quote-step] label[for^="q-"]:visible > span:first-child').evaluateAll((all) => all.filter((e) => (e.id && e.textContent!.length > 1)).map((e) => getComputedStyle(e).fontSize));
+    expect(labels.every((size) => size === '17px'), `labels on stage ${n}`).toBe(true);
+    if (n === 4) await leaveMobileOptions(page); else if (n < 5) await page.getByTestId('quote-next').click();
+  }
+});

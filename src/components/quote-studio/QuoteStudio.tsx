@@ -1132,7 +1132,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       <div className="space-y-5 short:space-y-2">
         <Field label={c.eventName}><input id="q-event-name" type="text" maxLength={200} autoComplete="off" value={input.eventName ?? ''} onChange={(event) => update({ eventName: event.target.value })} placeholder={ko ? '예: 2027 새내기 새로배움터' : 'e.g. NEANDER brand pop-up'} className={inputClass} /></Field>
         <Field label={c.region} tip={REGION_NOTE[lang]}>
-          <div className={cn('[&_label>span]:px-1 [&_label>span]:leading-tight', ko ? 'short:[&_label>span]:text-[13px]' : '[&_label>span]:text-[11.5px]')}>
+          <div className={cn('[&_label>span]:px-1 [&_label>span]:leading-tight', !ko && '[&_label>span]:text-[0.8125rem]')}>
             <Segmented name={c.region} columns={3} value={input.region} onChange={(value) => update({ region: value as RegionKey })} options={REGIONS.map((region) => ({ value: region.key, label: region.label[lang] }))} />
           </div>
         </Field>
@@ -1141,7 +1141,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           <div className="grid grid-cols-4 gap-2" role="group" aria-label={ko ? '자주 고르는 인원' : 'Common sizes'}>
             {[100, 200, 300, 500].map((count) => (
               <button key={count} type="button" data-testid={`quote-attendees-${count}`} aria-pressed={input.attendees === count} onClick={() => update({ attendees: count })}
-                className={cn('m-ctl rounded-xl border text-sm tabular-nums transition-colors motion-reduce:transition-none', input.attendees === count ? 'border-teal-500 bg-teal-50 font-semibold text-teal-800' : 'border-slate-200 bg-white text-slate-600')}>
+                className={cn('m-ctl rounded-xl border text-xs tabular-nums transition-colors motion-reduce:transition-none', input.attendees === count ? 'border-teal-500 bg-teal-50 font-semibold text-teal-800' : 'border-slate-200 bg-white text-slate-600')}>
                 {count}
               </button>
             ))}
@@ -1182,16 +1182,16 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
               <span className="relative size-[3.25rem] shrink-0 overflow-hidden rounded-xl bg-slate-100 short:size-10">{renderArtwork ? renderArtwork(key) : <Image src={PRODUCT_BY_KEY[key].image} alt="" fill sizes="52px" className="object-cover" />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold leading-snug text-slate-900 [word-break:keep-all]">{name}</span>
-                <span className={cn('mr-2 whitespace-nowrap tabular-nums', ko ? 'text-[13px]' : 'text-[11.5px]', consultation ? 'text-slate-500' : 'font-semibold text-teal-700')}>{consultation ? c.tbd : `${manwon(startingPrice(key), lang)}${ko ? c.from : '+'}`}</span>
+                <span className={cn('mr-2 whitespace-nowrap tabular-nums', ko ? 'text-xs' : 'text-[10px]', consultation ? 'text-slate-500' : 'font-semibold text-teal-700')}>{consultation ? c.tbd : `${manwon(startingPrice(key), lang)}${ko ? c.from : '+'}`}</span>
                 {!consultation && <button type="button" data-testid={`quote-detail-${key}`} onClick={() => setPanel({ kind: 'detail', key, open: true })}
-                  className="-mx-2 -my-2.5 inline-flex items-center gap-0.5 px-2 py-2.5 align-middle text-xs text-slate-500">{ko ? '자세히' : 'Details'}{goIcon}</button>}
+                  className={cn('-mx-2 -my-2.5 inline-flex items-center gap-0.5 px-2 py-2.5 align-middle text-slate-500', ko ? 'text-xs' : 'text-[10px]')}>{ko ? '자세히' : 'Details'}{goIcon}</button>}
               </span>
               {consultation
                 ? <button type="button" data-testid={`quote-add-${key}`} onClick={() => setPanel({ kind: 'detail', key, open: true })} aria-haspopup="dialog"
-                    className="m-ctl m-row-action inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-300 text-[13px] font-semibold text-slate-700">{ko ? '문의' : 'Ask'}</button>
+                    className="m-ctl m-row-action inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">{ko ? '문의' : 'Ask'}</button>
                 : <button type="button" data-testid={`quote-add-${key}`} aria-pressed={included} onClick={() => toggleItem(key)}
                     aria-label={included ? `${name} ${c.remove}` : `${name} ${c.add}`}
-                    className={cn('m-ctl m-row-action inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border text-[13px] font-semibold transition-colors motion-reduce:transition-none', included ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-800')}>
+                    className={cn('m-ctl m-row-action inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border text-sm font-semibold transition-colors motion-reduce:transition-none', included ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-800')}>
                     {included ? <><CheckIcon className="quote-pop size-3.5" aria-hidden="true" />{ko ? '담음' : 'Added'}</> : <><Plus className="size-3.5" aria-hidden="true" />{c.add}</>}
                   </button>}
             </li>
@@ -1202,7 +1202,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
 
     if (mobileStage === 4) return <>
       {mobileHeading(ko ? '옵션을 정해 주세요' : 'Set the options', undefined, optionsItem
-        ? <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })} className={headingAction}>{ko ? '현장 미리보기' : '3D preview'}</button>
+        ? <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })} className={headingAction}>{ko ? '현장 미리보기' : '3D preview'}{goIcon}</button>
         : undefined)}
       {optionsItem ? <>
         {/* 체험마다 카드 한 장. 열린 카드는 머리줄과 내용이 한 테두리 안에 있고, 번호 → 체크로 어디까지 했는지 보인다.
@@ -1219,13 +1219,13 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
                 <button type="button" data-testid={`quote-mobile-tab-${item.key}`} data-done={done || undefined} aria-expanded={open} aria-controls={`qm-options-${item.key}`} onClick={() => toggleMobileOptions(item.key)}
                   className="m-ctl flex w-full items-center gap-2.5 rounded-2xl px-3.5 text-left focus-visible:-outline-offset-2">
                   <span aria-hidden="true" className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300 motion-reduce:transition-none', open ? 'bg-teal-700 text-white' : done ? 'bg-teal-50 text-teal-700' : 'border border-slate-300 text-slate-500')}>{done ? <CheckIcon className="quote-pop size-3.5" /> : index + 1}</span>
-                  <span className={cn('min-w-0 flex-1 truncate tracking-tight', open ? 'text-base font-bold text-slate-900' : 'text-sm font-medium text-slate-600', !ko && 'text-sm')}>{!ko && item.key === 'acscent' ? 'AI Perfume' : name}{done && <span className="sr-only">{ko ? ' 정함' : ' done'}</span>}</span>
-                  <span className={cn('shrink-0 text-sm font-semibold tabular-nums', open ? 'text-teal-700' : 'text-slate-500')}>{manwon(itemAmount(item.key), lang)}</span>
+                  <span className={cn('min-w-0 flex-1 truncate tracking-tight', 'text-sm', open ? 'font-bold text-slate-900' : 'font-medium text-slate-600')}>{!ko && item.key === 'acscent' ? 'AI Perfume' : name}{done && <span className="sr-only">{ko ? ' 정함' : ' done'}</span>}</span>
+                  <span className={cn('shrink-0 text-xs font-semibold tabular-nums', open ? 'text-teal-700' : 'text-slate-500')}>{manwon(itemAmount(item.key), lang)}</span>
                   <FoldChevron open={open} />
                 </button>
                 <div id={`qm-options-${item.key}`} role="group" aria-label={name} data-testid={`quote-options-${item.key}`} inert={!open ? true : undefined}
                   className={cn('grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0')}>
-                  <div className="min-h-0 overflow-hidden"><div className="px-3.5 pb-1 pt-2.5">
+                  <div className="min-h-0 overflow-hidden"><div className="px-3.5 pb-1 pt-2.5 short:pb-0.5 short:pt-1.5">
                   <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
                     enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={open} listed={{ topic: optionTopic, onTopic: setOptionTopic }} />
                   <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => toggleItem(item.key)}
@@ -1654,7 +1654,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
                 {/* 금액이 바뀌는 동안은 증감만 보인다 — 나란히 두면 「다음」 뒤로 들어간다 */}
                 <span className="flex items-center gap-1 overflow-hidden whitespace-nowrap text-[10px] text-slate-500 [&:has([data-testid=quote-total-delta])>.basis]:hidden">{input.items.length > 0 && <span data-testid="quote-cart-count" className="mr-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">{input.items.length}</span>}<span className={cn(!ko && 'basis')}>{ko ? c.mobileTotal : 'Total'}</span><span className="basis">{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
                 <span className="mt-0.5 flex items-center gap-1">
-                  <AnimatedAmount value={quote.total} lang={lang} className={cn('block whitespace-nowrap font-bold text-teal-700', ko ? 'text-base' : 'text-[13px]')} />
+                  <AnimatedAmount value={quote.total} lang={lang} className={cn('block whitespace-nowrap font-bold text-teal-700', ko ? 'text-[19px]' : 'text-[13px]')} />
                   <ChevronUp className={cn('size-4 shrink-0 text-slate-400 transition-transform', sheetActive && 'rotate-180')} aria-hidden="true" />
                 </span>
               </span>

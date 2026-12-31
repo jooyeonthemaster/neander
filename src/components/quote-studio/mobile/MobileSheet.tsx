@@ -48,7 +48,7 @@ export function MobileSheet({ open, onClose, title, subtitle, children, footer, 
     <>
       <div aria-hidden="true" onClick={onClose} data-lenis-prevent
         className={cn('fixed inset-0 z-[110] bg-black/60 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none', open ? 'opacity-100' : 'pointer-events-none opacity-0')} />
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid={testId} data-open={open ? '' : undefined} inert={!open ? true : undefined} data-lenis-prevent
+      <div role="dialog" aria-modal="true" data-quote-type="" aria-labelledby={titleId} data-testid={testId} data-open={open ? '' : undefined} inert={!open ? true : undefined} data-lenis-prevent
         className={cn('fixed inset-x-0 bottom-0 z-[111] flex max-h-[88svh] flex-col rounded-t-[24px] border-t border-slate-200 bg-white text-slate-900 shadow-2xl transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none',
           open ? 'visible translate-y-0' : 'invisible translate-y-full', className)}>
         <div className="shrink-0 px-5 pt-2.5">

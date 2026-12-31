@@ -41,7 +41,7 @@ function Tile({ preset, lang, onPick }: { preset: QuickPreset; lang: Lang; onPic
         <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,11,0.92)_0%,rgba(8,9,11,0.72)_58%,rgba(8,9,11,0.3)_100%)]" />
       </>}
       <span className={cn('relative line-clamp-2 shrink-0 pr-7 font-bold leading-snug text-slate-900 [word-break:keep-all]', ko ? 'text-base' : 'text-[13.5px]')}>{preset.title}</span>
-      <span className="relative mt-auto text-sm font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
+      <span className="relative mt-auto text-xs font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
     </button>
     <InfoButton info={preset.caption} label={preset.title} testId={`quote-mobile-info-${preset.id}`} className="absolute right-0 top-0" />
     </div>
@@ -68,7 +68,7 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
       {/* 직접 고르기를 맨 위에 가장 크게 — 구성 타일은 그 아래 보조 길 (2026-12-31 사용자: 직접 골라보게 하고 싶다) */}
       <button type="button" data-testid="quote-mobile-blank" onClick={onBlank}
         className="flex min-h-[5.5rem] w-full items-center justify-between gap-3 rounded-2xl bg-teal-700 px-5 text-left text-white transition-transform active:scale-[0.99] motion-reduce:transform-none short:min-h-[4.75rem]">
-        <span className="text-[22px] font-bold leading-tight tracking-tight [word-break:keep-all]">{ko ? '직접 하나씩 고르기' : 'Build it myself'}</span>
+        <span className="text-lg font-bold leading-tight tracking-tight [word-break:keep-all]">{ko ? '직접 하나씩 고르기' : 'Build it myself'}</span>
         <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
       </button>
       <div className="mb-1 mt-4 flex items-center short:mb-0 short:mt-2">

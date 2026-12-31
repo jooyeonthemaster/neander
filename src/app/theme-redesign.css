@@ -1375,3 +1375,26 @@ html:has(> body.theme-dark)::-webkit-scrollbar-thumb:hover {
   :is([data-testid='quote-studio'], #preview-options-popover) .text-\[12px\] { font-size: 15px; }
   :is([data-testid='quote-studio'], #preview-options-popover) .text-\[13px\] { font-size: 16px; }
 }
+
+/* ── 휴대폰 견적의 글자 크기는 네 가지뿐이다 (2026-12-31 사용자: 단계마다 글자 크기가 달라지는 게 싫다) ──
+     21 제목(단계 · 창) / 17 항목 이름 · 입력값 · 버튼 / 15 금액 · 고르는 칸 · 보조 글 · 링크 / 13 작은 설명
+   아래 고정 막대의 합계만 19. 아래에서 올라오는 창([data-quote-type])도 단계 화면과 같은 크기를 쓴다. */
+@media (max-width: 1023px) {
+  [data-testid='quote-studio'],
+  [data-quote-type] {
+    --text-xs: 0.9375rem;
+    --text-xs--line-height: 1.5;
+    --text-sm: 1.0625rem;
+    --text-sm--line-height: 1.55;
+    --text-base: 1.0625rem;
+    --text-lg: 1.3125rem;
+  }
+}
+/* 위의 데스크톱 규칙과 우선순위가 같아야 뒤에 온 이쪽이 이긴다 — 그래서 #preview-options-popover 도 함께 적는다 */
+@layer utilities {
+  @media (max-width: 1023px) {
+    :is([data-testid='quote-studio'], [data-quote-type], #preview-options-popover) .text-\[10px\] { font-size: 13px; }
+    :is([data-testid='quote-studio'], [data-quote-type], #preview-options-popover) :is(.text-\[11px\], .text-\[11\.5px\], .text-\[12px\], .text-\[12\.5px\], .text-\[13px\], .text-\[13\.5px\]) { font-size: 15px; }
+    :is([data-testid='quote-studio'], [data-quote-type], #preview-options-popover) .text-\[15px\] { font-size: 17px; }
+  }
+}
