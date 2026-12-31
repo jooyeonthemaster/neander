@@ -19,6 +19,8 @@ import { PhotoBoothTemplates } from './PhotoBoothTemplates';
 import { KioskExperienceAssignments } from './KioskExperienceAssignments';
 import { QuoteOptionPages, type QuoteOptionPage } from './QuoteOptionPages';
 import { ConsultationNotice } from './ConsultationNotice';
+import { optionTopicValue, type OptionTopicValue } from './option-summary';
+import { MobileOptionList, type ListedOptions } from './mobile/MobileOptionList';
 
 export type QuoteOptionsSetter = <K extends QuoteItem['key']>(key: K, patch: Partial<Extract<QuoteItem, { key: K }>['options']>) => void;
 
@@ -69,8 +71,9 @@ function OptionTopic({ children, inline = false }: OptionTopicProps) {
 
 /** Explicit group metadata lets both layouts share the exact same controls
  * and handlers. Only these known top-level option groups become topic pages. */
-function OptionsLayout({ children, lang, paged, leadingPage, flowActive }: {
+function OptionsLayout({ children, lang, paged, leadingPage, flowActive, listed, topicValue }: {
   children: ReactNode; lang: Lang; paged: boolean; leadingPage?: LeadingOptionPage | LeadingOptionPage[]; flowActive: boolean;
+  listed?: ListedOptions; topicValue: (id: string) => OptionTopicValue;
 }) {
   if (!paged) return <div className={optionGridClass}>{children}</div>;
   const basic: ReactNode[] = [];
@@ -97,6 +100,7 @@ function OptionsLayout({ children, lang, paged, leadingPage, flowActive }: {
       basic.push(child);
     }
   }
+  if (listed) return <MobileOptionList basic={basic} topics={topics} value={topicValue} lang={lang} active={flowActive} listed={listed} />;
   return <QuoteOptionPages lang={lang} active={flowActive} pages={[
     ...(leadingPage ? Array.isArray(leadingPage) ? leadingPage : [leadingPage] : []),
     { id: 'basic', label: lang === 'ko' ? '기본 구성' : 'Essentials', content: <div className={optionGridClass}>{basic}</div> },
@@ -187,8 +191,8 @@ function PerfumeGuestsPrompt({ ko, onPick }: { ko: boolean; onPick: (guests: num
           className="min-w-0 flex-1 bg-transparent text-base font-semibold tabular-nums text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400" />
         <span className="text-sm text-slate-500">{ko ? '명' : 'guests'}</span>
       </div>
-      {/* 말풍선 — 칸 바로 아래, 위쪽을 가리키는 꼬리. 숫자를 적기 시작하면 감춘다. 휴대폰은 옆 칸 가격을 가려서 칸 밑 글로 둔다 */}
-      <p id="p-guests-tip" role="status" hidden={Number(draft) > 0} className="absolute left-3 top-full z-10 mt-2.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-semibold text-white shadow-lg max-lg:static max-lg:mt-1.5 max-lg:whitespace-normal max-lg:bg-transparent max-lg:p-0 max-lg:text-xs max-lg:leading-snug max-lg:text-teal-700 max-lg:shadow-none">
+      {/* 말풍선 — 칸 바로 아래, 위쪽을 가리키는 꼬리. 숫자를 적기 시작하면 감춘다. 휴대폰은 질문이 바로 위에 있어 화면에서는 뺀다 */}
+      <p id="p-guests-tip" role="status" hidden={Number(draft) > 0} className="absolute left-3 top-full z-10 mt-2.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-semibold text-white shadow-lg max-lg:sr-only">
         <span aria-hidden="true" className="max-lg:hidden absolute -top-1.5 left-5 size-3 rotate-45 bg-slate-900" />
         <span className="relative">{ko ? '체험 인원을 선택해주세요.' : 'Please enter the number of guests.'}</span>
       </p>
@@ -211,7 +215,7 @@ function LongRunBubble({ service, units, months, schedule, lang }: { service: 'r
   );
 }
 
-export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOptions, renderExperienceIllustration, enablePhotoBoothTemplates = false, enableKioskAssignments = false, allowKioskSubscription = true, paged = false, leadingPage, flowActive = true }: {
+export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOptions, renderExperienceIllustration, enablePhotoBoothTemplates = false, enableKioskAssignments = false, allowKioskSubscription = true, paged = false, leadingPage, flowActive = true, listed }: {
   item: QuoteItem;
   /** 행사 정보 전체 — 운영일·시간·지역과, 조향 팀 시간 제안(perfumeHoursSuggestion)에 쓴다 */
   schedule: QuoteInput;
@@ -227,12 +231,18 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
   paged?: boolean;
   leadingPage?: LeadingOptionPage | LeadingOptionPage[];
   flowActive?: boolean;
+  /** 휴대폰 옵션 카드 — 꼭 정할 것만 바로 묻고 나머지는 한 줄씩, 누르면 창으로 (paged 와 함께 쓴다) */
+  listed?: ListedOptions;
 }) {
   const ko = lang === 'ko';
   // 전용 디자인 단박스를 고르며 300명으로 올린 경우, 원래 인원 (고객 안내용)
   const [bumpedFrom, setBumpedFrom] = useState<number | null>(null);
   const info = (key: Parameters<typeof optionInfo>[0]) => optionInfo(key, lang);
-  const layout = { lang, paged, leadingPage, flowActive };
+  const staffed = listed && item.key === 'acscent' ? getPerfumeStaffing(item.options, schedule) : undefined;
+  const topicValue = (id: string) => optionTopicValue(item, id, lang, { teams: staffed?.teams, needsConsultation: staffed?.requiresConsultation, experienceName: (slug) => kioskExperiences.find((experience) => experience.value === slug)?.label });
+  const layout = { lang, paged, leadingPage, flowActive, listed, topicValue };
+  // 휴대폰 카드에서는 항목 이름 대신 묻는 말로 적는다
+  const ask = (label: string, koText: string, enText: string) => (listed ? (ko ? koText : enText) : label);
   // 옵션 가격 표시 (부가세 별도) — add: 추가 요금(+), base: 고르면 정해지는 기본 금액, per/after: 단위
   const add = (amount: number, per?: string, after?: string): Price => ({ amount, per, after });
   const base = (amount: number, per?: string, after?: string): Price => ({ amount, add: false, per, after });
@@ -249,7 +259,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
       const staffing = getPerfumeStaffing(o, schedule);
       const guestCost = perfumeGuestCost(o.guests, o.volume);
       const perGuest = (volume: '10ml' | '50ml') => base(perfumeGuestCost(o.guests, volume).unit, u('1인', 'per guest'));
-      const guestsControl = <Field label={c.guests} price={perGuest(o.volume)} info={`${info('perfumeGuests')}${o.customBox ? ` ${c.customBoxGuestsLock}` : ''}`}
+      const guestsControl = <Field label={ask(c.guests, '몇 명이 체험하나요?', 'How many guests?')} price={perGuest(o.volume)} info={`${info('perfumeGuests')}${o.customBox ? ` ${c.customBoxGuestsLock}` : ''}`}
         hint={paged ? (o.customBox ? (ko ? '단박스는 300명부터' : 'Custom boxes: 300+ guests') : (ko ? `${PERFUME.minGuests}명부터` : `From ${PERFUME.minGuests} guests`)) : (ko ? `향수를 받아 갈 인원이에요. ${PERFUME.minGuests}명부터, 최소 99만원(서울)으로 시작해요.` : `Guests taking home a perfume. From ${PERFUME.minGuests} guests; minimum KRW 990,000 in Seoul.`)}>
         {o.guestsPending
           ? <PerfumeGuestsPrompt ko={ko} onPick={(value) => setOptions('acscent', { guests: value })} />
@@ -309,7 +319,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
         {breakdown.adjustment > 0 && <> + {u('최소 금액 보정', 'minimum charge')} {figure(breakdown.adjustment)}</>}
         {' = '}{ko && '소계 '}{figure(breakdown.subtotal, true)} {u('(부가세 별도)', 'excl. VAT')}
       </p>;
-      const volumeControl = <Field label={c.volume} info={info('volume')} hint={paged ? undefined : ko ? '가볍게 선물하는 10ml, 넉넉하게 즐기는 50ml' : '10ml for a small gift, 50ml for more to enjoy.'}>
+      const volumeControl = <Field label={ask(c.volume, '향수는 어떤 크기로 드릴까요?', 'Which bottle size?')} info={info('volume')} hint={paged ? undefined : ko ? '가볍게 선물하는 10ml, 넉넉하게 즐기는 50ml' : '10ml for a small gift, 50ml for more to enjoy.'}>
         <Segmented name={c.volume} compact={paged} value={o.volume} onChange={(value) => setOptions('acscent', { volume: value })} options={[{ value: '10ml', label: '10ml', price: perGuest('10ml') }, { value: '50ml', label: '50ml', price: perGuest('50ml') }]} />
       </Field>;
       const analysisCount = (o.analysisKiosks ?? 0) > 0 ? <div className="mt-4 max-w-64">
@@ -320,7 +330,10 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
       </div> : null;
       return (
         <OptionsLayout key={item.key} {...layout}>
-          {paged ? <div data-testid="perfume-basic-configuration" className="grid grid-cols-2 items-start gap-x-3 gap-y-2.5 sm:col-span-2 sm:gap-x-5">
+          {listed && guestsControl}
+          {listed && volumeControl}
+          {listed && <OptionTopic id="teams" label={ko ? '조향팀' : 'Perfumer teams'}><div className="space-y-3">{teamsControl}{teamsNotice}{!o.guestsPending && baseBreakdown}</div></OptionTopic>}
+          {listed ? null : paged ? <div data-testid="perfume-basic-configuration" className="grid grid-cols-2 items-start gap-x-3 gap-y-2.5 sm:col-span-2 sm:gap-x-5">
             <div className="min-w-0 space-y-4">{guestsControl}{teamsControl}</div>
             {/* 소계 식은 오른쪽 칸 팀 안내 아래에 — 두 칸 밑에 한 줄을 더 두면 글씨를 키운 뒤 낮은 화면(1366×768)에서 안쪽 스크롤이 생겼다 */}
             <div className="min-w-0 space-y-2.5">{volumeControl}{teamsNotice}{!o.guestsPending && baseBreakdown}</div>
@@ -392,7 +405,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
       const wrappingControl = <div className="sm:col-span-2"><Check id="b-wrap" checked={o.wrapping} onChange={(value) => setOptions('photoBooth', { wrapping: value })} label={c.wrapping} info={info('wrapping')} price={add(PHOTO_BOOTH.wrapping, u('대당', 'each'))} /></div>;
       return (
         <OptionsLayout key={item.key} {...layout}>
-          <Field label={c.booths} info={info('booths')} price={o.mode === 'monthly' ? base(PHOTO_BOOTH.monthlyPerBooth, u('대당', 'each'), u('/월', '/month')) : add(PHOTO_BOOTH.extraBooth, u('추가 대당', 'per extra booth'))} hint={ko ? '1대에 AI 스타일 2종, 인화 700장이 포함돼요.' : 'Each booth includes 2 AI styles and 700 prints.'}>
+          <Field label={ask(c.booths, '몇 대 놓을까요? (최대 3대)', 'How many booths? (up to 3)')} info={info('booths')} price={o.mode === 'monthly' ? base(PHOTO_BOOTH.monthlyPerBooth, u('대당', 'each'), u('/월', '/month')) : add(PHOTO_BOOTH.extraBooth, u('추가 대당', 'per extra booth'))} hint={ko ? '1대에 AI 스타일 2종, 인화 700장이 포함돼요.' : 'Each booth includes 2 AI styles and 700 prints.'}>
             <Stepper id="b-booths" value={o.booths} min={1} max={PHOTO_BOOTH.maxBooths} suffix={ko ? '대' : undefined} onChange={(value) => setOptions('photoBooth', { booths: value })} />
           </Field>
           {o.mode === 'monthly'
@@ -447,7 +460,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
             <Segmented name={c.mode} value={o.mode} onChange={(value) => setOptions('rental', { mode: value })}
               options={[{ value: 'event', label: c.modeEvent, info: info('modeEvent'), price: base(KIOSK.firstKiosk, u('1대', 'first kiosk'), u('/일', '/day')) }, { value: 'monthly', label: c.modeMonthly, info: info('modeMonthly'), price: base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) }]} />
           </Field>}
-          <Field label={c.kiosks} info={info('kiosks')} price={o.mode === 'monthly' ? base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) : add(KIOSK.extraKiosk, u('추가 대당', 'per extra kiosk'))} hint={enableKioskAssignments ? (ko ? '대수를 줄이면 뒤 번호 기기의 선택이 빠져요.' : 'Reducing the count removes choices for the last kiosks.') : undefined}>
+          <Field label={ask(c.kiosks, '몇 대 놓을까요? (최대 4대)', 'How many kiosks? (up to 4)')} info={info('kiosks')} price={o.mode === 'monthly' ? base(KIOSK.monthlyPerKiosk, u('대당', 'each'), u('/월', '/month')) : add(KIOSK.extraKiosk, u('추가 대당', 'per extra kiosk'))} hint={enableKioskAssignments ? (ko ? '대수를 줄이면 뒤 번호 기기의 선택이 빠져요.' : 'Reducing the count removes choices for the last kiosks.') : undefined}>
             <Stepper id="k-count" value={o.kiosks} min={1} max={Math.max(1, kioskRoom(schedule, 'rental'))} suffix={ko ? '대' : undefined} onChange={(value) => setOptions('rental', { kiosks: value })} />
           {kioskRoom(schedule, 'rental') < KIOSK.maxKiosks && <p data-testid="k-count-shared" className="mt-2 text-xs text-slate-500 [word-break:keep-all]">{ko ? `최대 ${kioskRoom(schedule, 'rental')}대 · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')}대는 향수 분석용` : `Up to ${kioskRoom(schedule, 'rental')} · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')} used for perfume analysis`}</p>}
           </Field>

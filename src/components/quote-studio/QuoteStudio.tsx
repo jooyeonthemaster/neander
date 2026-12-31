@@ -301,6 +301,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const mobile = !desktop;
   const [mobileStart, setMobileStart] = useState(false);
   const [mobileOptions, setMobileOptions] = useState(false);
+  /** 옵션 카드의 한 줄을 눌러 연 창 (사진 스타일 · 포장 …) */
+  const [optionTopic, setOptionTopic] = useState<string | null>(null);
   const [panel, setPanel] = useState<MobilePanel>({ kind: 'prices', open: false });
   const closePanel = useCallback(() => setPanel((previous) => ({ ...previous, open: false })), []);
   useEffect(() => { if (desktop) setSheetOpen(false); }, [desktop]);
@@ -807,13 +809,16 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   useEffect(() => { if (canReachFinal) setMobileBlocked(false); }, [canReachFinal]);
   // 옵션 단계의 접이식 목록 — 한 번에 하나만 열린다. 열린 것을 다시 누르면 모두 접힌다 (2026-12-31 사용자)
   const [optionsFolded, setOptionsFolded] = useState(false);
+  // 「다음」으로 지나온 체험 — 머리줄에 체크가 붙고, 모두 지나오면 「다음」이 5단계로 간다
+  const [optionsDone, setOptionsDone] = useState<ServiceKey[]>([]);
+  const showOptionsRow = (key: ServiceKey) => window.setTimeout(() => smoothScrollIntoView(document.querySelector(`[data-options-row="${key}"]`), { block: 'nearest', offset: 8 }), 60);
   const toggleMobileOptions = (key: ServiceKey) => {
     const closing = key === optionsKey && !optionsFolded;
     setOptionsFolded(closing);
     if (closing) return;
     setActiveOptions(key);
     // 위에 열려 있던 것이 접히면서 새로 연 것이 화면 밖으로 밀리지 않게 한다
-    window.setTimeout(() => smoothScrollIntoView(document.querySelector(`[data-options-row="${key}"]`), { block: 'nearest', offset: 8 }), 60);
+    showOptionsRow(key);
   };
   const toMobileOptions = (key?: ServiceKey) => {
     setOptionsFolded(false);
@@ -831,10 +836,17 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     if (mobileStage === 2) { goTo(2); return; }
     if (mobileStage === 3) { if (autoItems.length) toMobileOptions(autoItems[0].key); return; } // 처음 들어가면 맨 위 체험이 열려 있다
     if (mobileStage === 4) {
+      // 카드 하나씩 — 열린 체험을 마치면 아직 안 본 다음 체험을 연다. 적을 것이 남은 조향사는 넘어가지 않는다
+      const open = optionsFolded ? -1 : autoItems.findIndex((item) => item.key === optionsKey);
+      const current = autoItems[open];
+      const waiting = current?.key === 'acscent' && perfumeGuestsPending;
+      const upcoming = open < 0 || waiting ? undefined : autoItems.slice(open + 1).find((item) => !optionsDone.includes(item.key));
+      if (current && !waiting) setOptionsDone((previous) => (previous.includes(current.key) ? previous : [...previous, current.key]));
+      if (upcoming) { setActiveOptions(upcoming.key); track('quote_step', 'mobile_options_next'); showOptionsRow(upcoming.key); return; }
       if (!canReachFinal) {
         // 향수 인원을 아직 적지 않았다 — 조향사 탭을 열고 무엇을 해야 하는지 알린다
         setMobileBlocked(true);
-        if (perfumeGuestsPending) { setActiveOptions('acscent'); setOptionsFolded(false); revealTop(); }
+        if (perfumeGuestsPending) { setActiveOptions('acscent'); setOptionsFolded(false); revealTop(); window.setTimeout(() => document.getElementById('p-guests')?.focus({ preventScroll: true }), 80); }
         return;
       }
       goTo(3);
@@ -854,7 +866,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
      창(장바구니 · 가격표 · 옵션 · 상담 요청)이 열려 있으면 창만 닫는다. PC 단계는 1 · 2 · 3 · 5 번을 쓴다. */
   const trailRef = useRef<number[] | null>(null);
   const ignorePop = useRef(0);
-  const overlayOpen = sheetOpen || panel.open || openForm !== null || optionsOpen;
+  const overlayOpen = sheetOpen || panel.open || optionTopic !== null || openForm !== null || optionsOpen;
   const deskStage = step === 1 ? (conditionsPage === 0 ? 1 : 2) : step === 2 ? 3 : 5;
   useEffect(() => {
     if (!ready) return;
@@ -885,7 +897,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       const trail = readTrail(state);
       if (!trail || Date.now() < ignorePop.current) return;
       if (overlayOpen) {
-        setSheetOpen(false); closePanel(); setOpenForm(null); setConsultFor(null); setOptionsCloseSignal((n) => n + 1);
+        setSheetOpen(false); closePanel(); setOptionTopic(null); setOpenForm(null); setConsultFor(null); setOptionsCloseSignal((n) => n + 1);
         ignorePop.current = Date.now() + 600;
         window.history.go((trailRef.current?.length ?? trail.length) - trail.length);
         return;
@@ -1160,27 +1172,27 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         ? <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })} className={headingAction}>{ko ? '현장 미리보기' : '3D preview'}</button>
         : undefined)}
       {optionsItem ? <>
-        {/* 체험마다 접이식 한 칸. 안의 옵션 주제(기본 구성 · …)는 그대로 탭이고, 길면 페이지가 굴러간다 */}
-        <ul data-testid="quote-mobile-options" className={cn('space-y-2 [&_[data-option-navigation]]:hidden [&_[data-testid=option-page-more]]:hidden [&_[data-testid=option-page-scroll]]:overflow-visible [&_[data-testid=option-page-scroll]]:pr-0 [&_[data-testid=option-page-scroll]]:pb-1',
-          !ko && '[&_[data-price-tag]>span]:whitespace-normal [&_[data-price-tag]]:text-center [&_[role=tab]]:px-0.5 [&_[role=tab]]:text-[11px]')}>
-          {autoItems.map((item) => {
+        {/* 체험마다 카드 한 장. 열린 카드는 머리줄과 내용이 한 테두리 안에 있고, 번호 → 체크로 어디까지 했는지 보인다.
+            「다음」을 누르면 다음 카드가 열린다 (2026-12-31 사용자: 토스처럼 무엇을 하면 되는지 바로 알게) */}
+        <ul data-testid="quote-mobile-options" className="space-y-2.5">
+          {autoItems.map((item, index) => {
             const open = item.key === optionsKey && !optionsFolded;
+            const done = !open && optionsDone.includes(item.key);
             const name = SERVICE_TEXT[item.key].name[lang];
             return (
-              <li key={item.key} data-options-row={item.key}>
-                <button type="button" data-testid={`quote-mobile-tab-${item.key}`} aria-expanded={open} aria-controls={`qm-options-${item.key}`} onClick={() => toggleMobileOptions(item.key)}
-                  className={cn('m-ctl flex w-full items-center gap-2 rounded-xl border px-3.5 text-left font-semibold transition-colors motion-reduce:transition-none', ko ? 'text-sm' : 'text-[13px] tracking-tight', open ? 'border-teal-600 bg-teal-50 text-slate-900' : 'border-slate-200 text-slate-700')}>
-                  <span className="min-w-0 flex-1 truncate">{name}</span>
-                  <span className="shrink-0 tabular-nums text-teal-700">{manwon(itemAmount(item.key), lang)}</span>
+              <li key={item.key} data-options-row={item.key} className={cn('rounded-2xl border transition-colors motion-reduce:transition-none', open ? 'border-teal-600 bg-slate-50' : 'border-slate-200')}>
+                <button type="button" data-testid={`quote-mobile-tab-${item.key}`} data-done={done || undefined} aria-expanded={open} aria-controls={`qm-options-${item.key}`} onClick={() => toggleMobileOptions(item.key)}
+                  className="m-ctl flex w-full items-center gap-2.5 rounded-2xl px-3.5 text-left focus-visible:-outline-offset-2">
+                  <span aria-hidden="true" className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold', open ? 'bg-teal-700 text-white' : done ? 'bg-teal-50 text-teal-700' : 'border border-slate-300 text-slate-500')}>{done ? <CheckIcon className="size-3.5" /> : index + 1}</span>
+                  <span className={cn('min-w-0 flex-1 truncate tracking-tight', open ? 'text-base font-bold text-slate-900' : 'text-sm font-medium text-slate-600', !ko && 'text-sm')}>{!ko && item.key === 'acscent' ? 'AI Perfume' : name}{done && <span className="sr-only">{ko ? ' 정함' : ' done'}</span>}</span>
+                  <span className={cn('shrink-0 text-sm font-semibold tabular-nums', open ? 'text-teal-700' : 'text-slate-500')}>{manwon(itemAmount(item.key), lang)}</span>
                   <ChevronDown className={cn('size-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
                 </button>
-                <div id={`qm-options-${item.key}`} role="group" aria-label={name} data-testid={`quote-options-${item.key}`} hidden={!open} inert={!open ? true : undefined}>
+                <div id={`qm-options-${item.key}`} role="group" aria-label={name} data-testid={`quote-options-${item.key}`} hidden={!open} inert={!open ? true : undefined} className="px-3.5 pb-1 pt-2.5">
                   <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
-                    enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={open} />
-                  <div className="flex justify-end">
-                    <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => toggleItem(item.key)}
-                      className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-500"><Trash2 className="size-3.5" aria-hidden="true" />{ko ? `${name} 빼기` : `Remove ${name}`}</button>
-                  </div>
+                    enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={open} listed={{ topic: optionTopic, onTopic: setOptionTopic }} />
+                  <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => toggleItem(item.key)}
+                    className="mx-auto flex min-h-10 items-center gap-1.5 text-xs text-slate-500"><Trash2 className="size-3.5" aria-hidden="true" />{ko ? '이 체험 빼기' : 'Remove this'}</button>
                 </div>
               </li>
             );

@@ -470,7 +470,6 @@ body {
 @media (max-width: 1023px) {
   .quote-mobile-stage .h-\[52px\] { height: var(--m-ctl); }
   .quote-mobile-stage .min-h-\[52px\] { min-height: var(--m-ctl); padding-block: 0.375rem; }
-  .quote-mobile-stage [data-testid=option-page-progress] [role=tab] { min-height: var(--m-ctl); }
 }
 @media (max-width: 1023px) and (max-height: 779px) {
   .quote-mobile-stage .gap-2\.5 { gap: 0.375rem; }

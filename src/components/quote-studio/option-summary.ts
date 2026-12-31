@@ -66,3 +66,45 @@ export function optionSummary(item: QuoteItem, lang: Lang, experienceName?: (slu
   }
   return out;
 }
+
+/** 휴대폰 옵션 카드의 한 줄에 보여 줄 지금 값. todo = 아직 안 고른 것(눌러 보게), warn = 상담이 필요한 것 */
+export interface OptionTopicValue { text: string; tone?: 'todo' | 'warn' }
+
+export function optionTopicValue(item: QuoteItem, id: string, lang: Lang, context: { teams?: number; needsConsultation?: boolean; experienceName?: (slug: string) => string | undefined }): OptionTopicValue {
+  const t = (ko: string, en: string) => (lang === 'ko' ? ko : en);
+  const todo: OptionTopicValue = { text: t('골라 주세요', 'Choose'), tone: 'todo' };
+  if (item.key === 'acscent') {
+    const o = item.options;
+    if (id === 'teams') {
+      const teams = context.teams ?? PERFUME.includedTeams + o.extraTeams;
+      return context.needsConsultation ? { text: t(`${teams}팀 · 상담 필요`, `${teams} teams · consult us`), tone: 'warn' } : { text: t(`${teams}팀`, String(teams)) };
+    }
+    if (id === 'analysis') return { text: (o.analysisKiosks ?? 0) > 0 ? t(`현장 터치스크린 ${o.analysisKiosks}대`, `Touchscreen ×${o.analysisKiosks}`) : t('개인 휴대폰', 'Own phone') };
+    if (id === 'packaging') return { text: [o.customScent ? t('전용 향', 'Custom scent') : t('기본 향', 'Ready-made'), o.customBox ? t('전용 단박스', 'custom box') : o.premiumPackaging ? t('브랜드 포장', 'brand pack') : t('무지 포장', 'plain')].join(' · ') };
+  }
+  if (item.key === 'photoBooth') {
+    const o = item.options;
+    if (id === 'photo-styles') {
+      const names = getPhotoBoothTemplates(o.templateSlugs).map((template) => template.name[lang]);
+      const made = o.customStyles ?? 0;
+      if (!names.length && !made) return todo;
+      const first = names[0] ?? t(`새 스타일 ${made}종`, `${made} new`);
+      const more = names.length + made - (names.length ? 1 : made);
+      return { text: more > 0 ? t(`${first} 외 ${more}종`, `${first} +${more}`) : first };
+    }
+    if (id === 'prints') {
+      const parts = [o.extraPrintRolls > 0 && t(`인화지 +${o.extraPrintRolls}롤`, `+${o.extraPrintRolls} roll${o.extraPrintRolls > 1 ? 's' : ''}`), o.wrapping && t('외관 래핑', 'wrap')].filter(Boolean);
+      return { text: parts.join(' · ') || t('기본', 'Standard') };
+    }
+    if (id === 'branding') return { text: o.custom && o.custom !== 'none' ? CUSTOM_DEV_TEXT.booth[o.custom].name[lang] : t('기본', 'Standard') };
+  }
+  if (item.key === 'rental' && id === 'kiosk-1') {
+    const o = item.options;
+    const names = [...new Set(getKioskAssignments(o).filter((slug): slug is string => Boolean(slug)))].map((slug) => context.experienceName?.(slug) ?? getKioskExperience(slug)?.name[lang] ?? slug);
+    const custom = o.custom && o.custom !== 'none' ? CUSTOM_DEV_TEXT.kiosk[o.custom].name[lang] : null;
+    if (!names.length) return custom ? { text: custom } : todo;
+    const more = names.length - 1 + (custom ? 1 : 0);
+    return { text: more > 0 ? t(`${names[0]} 외 ${more}개`, `${names[0]} +${more}`) : names[0] };
+  }
+  return { text: '' };
+}

@@ -141,6 +141,8 @@ export function targetLabel(name: string): string {
     [/^event-focus-(.+)$/, (m) => `미리보기 체험 선택: ${serviceName(m[1])}`],
     [/^preview-photo-template-(.+)$/, (m) => `포토부스 스타일: ${m[1]}`],
     [/^option-tab-(.+)$/, (m) => `옵션 창 탭: ${m[1]}`],
+    [/^option-row-(.+)$/, (m) => `옵션 카드 줄 (휴대폰): ${m[1]}`],
+    [/^quote-mobile-tab-(.+)$/, (m) => `옵션 카드 열기 (휴대폰): ${serviceName(m[1])}`],
   ]
   for (const [pattern, format] of rules) {
     const match = name.match(pattern)

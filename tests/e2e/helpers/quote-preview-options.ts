@@ -102,6 +102,17 @@ export async function openPreviewOptions(page: Page, service: string) {
   return panel;
 }
 
+/** 휴대폰 4단계 — 「다음」이 체험 카드를 하나씩 넘기므로 5단계가 나올 때까지 누른다 */
+export async function leaveMobileOptions(page: Page) {
+  const options = page.getByTestId('quote-mobile-options');
+  const cards = await options.locator(':scope > li').count();
+  for (let i = 0; i < cards && await options.isVisible(); i += 1) {
+    await page.getByTestId('quote-next').click();
+    await page.waitForTimeout(150);
+  }
+  await expect(options).toBeHidden();
+}
+
 /** AI 조향사 인원 입력 칸이 떠 있으면 인원을 고른다 (이미 적었으면 아무것도 하지 않는다) */
 export async function fillPerfumeGuests(page: Page, guests: number) {
   const prompt = page.getByTestId('perfume-guests-prompt');
@@ -117,6 +128,14 @@ export async function fillPerfumeGuests(page: Page, guests: number) {
 
 export async function showOptionPage(page: Page, service: string, id: string) {
   const panel = await openPreviewOptions(page, service);
+  if (await isMobileFlow(page)) {
+    // 휴대폰: 카드의 한 줄을 누르면 그 주제만 창으로 뜬다 (기본 구성은 카드에 바로 있다)
+    if (id === 'basic') return panel;
+    await panel.getByTestId(`option-row-${id}`).click();
+    const sheet = page.getByTestId(`option-sheet-${id}`);
+    await expect(sheet).toHaveAttribute('data-open', '');
+    return sheet;
+  }
   const tab = panel.getByTestId(`option-tab-${id}`);
   if (await tab.getAttribute('aria-selected') !== 'true') await tab.click();
   await expect(panel.getByTestId(`option-page-${id}`)).toBeVisible();
@@ -150,8 +169,8 @@ export async function nextPreviewStep(page: Page) {
   await page.getByTestId('quote-next').click();
   if (inExperiences && !onOptions && !(await page.getByTestId('quote-next').isDisabled())) {
     await expect(options).toBeVisible();
-    await page.getByTestId('quote-next').click();
-  }
+    await leaveMobileOptions(page);
+  } else if (onOptions && await options.isVisible()) await leaveMobileOptions(page);
 }
 
 /** Preview controls are outside the nonmodal balloon. Reopen the same editor

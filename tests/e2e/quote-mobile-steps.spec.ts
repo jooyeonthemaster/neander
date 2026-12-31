@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
-import { FAKE_ESTIMATE, fillPerfumeGuests, mockQuoteSubmission, sidebarOptionSummaries } from './helpers/quote-preview-options';
+import { FAKE_ESTIMATE, fillPerfumeGuests, mockQuoteSubmission, sidebarOptionSummaries, leaveMobileOptions } from './helpers/quote-preview-options';
 import { calculateQuote, type QuoteInput } from '../../src/lib/quote/engine';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
 
@@ -249,7 +249,7 @@ for (const lang of ['ko', 'en'] as const) for (const [width, height] of [[375, 6
     for (const n of [1, 2, 3, 4, 5]) {
       await stage(page, n);
       await expectOneScreen(page, `stage ${n}`);
-      if (n < 5) await page.getByTestId('quote-next').click();
+      if (n === 4) await leaveMobileOptions(page); else if (n < 5) await page.getByTestId('quote-next').click();
     }
     // 받기 버튼이 실제로 눌리는 자리에 있다
     await page.getByTestId('quote-next').click({ trial: true });
@@ -442,7 +442,7 @@ for (const [width, height] of [[390, 664], [390, 844], [360, 740]]) for (const l
       }
       if (n === 4) expect((await box('quote-mobile-tab-photoBooth'))[3]).toBe(control);
       if (n === 5) expect((await box('quote-estimate-request'))[3]).toBe(control);
-      if (n < 5) await page.getByTestId('quote-next').click();
+      if (n === 4) await leaveMobileOptions(page); else if (n < 5) await page.getByTestId('quote-next').click();
     }
     for (const entry of seen) expect(entry).toEqual(seen[0]);
     expect(seen[0].next[3]).toBe(control);
@@ -470,8 +470,7 @@ test('the options stage opens the first experience and keeps one open at a time'
   await row('photoBooth').click();
   await expect(panel('photoBooth')).toBeVisible();
   await expect(panel('acscent')).toBeHidden();
-  // 긴 주제를 보던 중 아래 체험을 열어도 그 머리줄이 화면 안에 있다
-  await panel('photoBooth').getByTestId('option-tab-photo-styles').click();
+  // 위 카드가 접혀도 새로 연 카드의 머리줄이 화면 안에 있다
   await row('rental').click();
   await page.waitForTimeout(700);
   const header = (await page.locator('header').first().boundingBox())!;
@@ -491,4 +490,46 @@ test('the options stage opens the first experience and keeps one open at a time'
   await page.getByTestId('quote-remove-acscent').click();
   await expect(row('acscent')).toHaveCount(0);
   await expect(row('photoBooth')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('next walks the option cards one by one, and extra options open one at a time', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  for (const key of ['acscent', 'photoBooth', 'rental']) await page.getByTestId(`quote-add-${key}`).click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  const row = (key: string) => page.getByTestId(`quote-mobile-tab-${key}`);
+  const next = page.getByTestId('quote-next');
+
+  // 인원을 안 적으면 넘어가지 않고 그 칸에 커서를 둔다
+  await next.click();
+  await expect(row('acscent')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#p-guests')).toBeFocused();
+  await fillPerfumeGuests(page, 100);
+  await next.click();
+  await expect(row('photoBooth')).toHaveAttribute('aria-expanded', 'true');
+  await expect(row('acscent')).toHaveAttribute('data-done', 'true');
+
+  // 한 줄을 누르면 그 주제만 뜨고, 고른 값이 줄에 남는다. 브라우저 뒤로 가기는 창만 닫는다
+  const styles = page.getByTestId('option-row-photo-styles');
+  await expect(styles).toContainText('골라 주세요');
+  await styles.click();
+  const sheet = page.getByTestId('option-sheet-photo-styles');
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await sheet.getByTestId('booth-templates-gallery').locator('button[aria-pressed]').first().click();
+  await page.getByTestId('option-done-photo-styles').click();
+  await expect(sheet).not.toHaveAttribute('data-open', '');
+  await expect(styles).not.toContainText('골라 주세요');
+  await page.getByTestId('option-row-prints').click();
+  await expect(page.getByTestId('option-sheet-prints')).toHaveAttribute('data-open', '');
+  await page.goBack();
+  await expect(page.getByTestId('option-sheet-prints')).not.toHaveAttribute('data-open', '');
+  await stage(page, 4);
+
+  await next.click();
+  await expect(row('rental')).toHaveAttribute('aria-expanded', 'true');
+  await next.click();
+  await stage(page, 5);
 });
