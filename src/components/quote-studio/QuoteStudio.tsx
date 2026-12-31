@@ -1606,7 +1606,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         {/* 휴대폰 아래 고정 막대 — 이전 · 장바구니(담은 개수 · 합계) · 다음. 데스크톱은 오른쪽 칸이 같은 일을 한다 */}
         {mobile && <div data-quote-bottom-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur-xl">
           {mobileStage === 0 && input.items.length === 0
-            ? <p className="flex min-h-11 items-center justify-center text-[13px] text-slate-500">{ko ? '행사를 고르면 예상 합계가 여기에 나와요' : 'Pick an event to see the estimated total here'}</p>
+            ? <p className="flex min-h-11 items-center justify-center text-[13px] text-slate-500">{ko ? '고르면 예상 합계가 여기에 나와요' : 'Your estimated total will appear here'}</p>
             : <div className="mx-auto flex max-w-2xl items-center justify-between gap-2.5">
             {mobileStage > 0 && <button type="button" data-testid="quote-prev" onClick={mobileBack} aria-label={c.prev}
               className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 active:bg-slate-50"><ArrowLeft className="size-4" aria-hidden="true" /></button>}
