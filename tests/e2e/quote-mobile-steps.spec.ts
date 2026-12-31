@@ -533,3 +533,30 @@ test('next walks the option cards one by one, and extra options open one at a ti
   await next.click();
   await stage(page, 5);
 });
+
+/* 접이식 카드가 뚝 바뀌지 않고 부드럽게 여닫힌다 · 동작 줄이기를 켜면 바로 바뀐다 (2026-12-31 사용자) */
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`option cards ${motion === 'reduce' ? 'switch at once with reduced motion' : 'glide open and closed'}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/quote');
+    await page.getByTestId('quote-mobile-preset-campus-orientation').click();
+    for (const n of [1, 2, 3]) { await stage(page, n); await page.getByTestId('quote-next').click(); }
+    await stage(page, 4);
+    await page.waitForTimeout(500);
+    const heights = await page.evaluate(async () => {
+      const body = (key: string) => document.getElementById(`qm-options-${key}`)!;
+      const seen: [number, number][] = [[body('photoBooth').offsetHeight, body('rental').offsetHeight]];
+      document.querySelector<HTMLElement>('[data-testid="quote-mobile-tab-rental"]')!.click();
+      const start = performance.now();
+      while (performance.now() - start < 700) { await new Promise(requestAnimationFrame); seen.push([body('photoBooth').offsetHeight, body('rental').offsetHeight]); }
+      return seen;
+    });
+    const [first, last] = [heights[0], heights[heights.length - 1]];
+    expect(first[0]).toBeGreaterThan(100);
+    expect(first[1]).toBe(0);
+    expect(last[0]).toBe(0);
+    expect(last[1]).toBeGreaterThan(100);
+    const between = heights.filter(([a, b]) => a > 0 && a < first[0] && b > 0 && b < last[1]).length;
+    if (motion === 'reduce') expect(between).toBeLessThanOrEqual(2); else expect(between).toBeGreaterThan(2);
+  });
+}

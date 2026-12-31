@@ -29,7 +29,7 @@ export function MobileOptionList({ basic, topics, value, lang, active, listed }:
           <button type="button" data-testid={`option-row-${page.id}`} aria-haspopup="dialog" onClick={() => listed.onTopic(page.id)}
             className="m-ctl flex w-full items-center gap-3 text-left">
             <span className="shrink-0 text-sm text-slate-700">{label(page)}</span>
-            <span className={cn('min-w-0 flex-1 truncate text-right text-[13px]', current.tone === 'todo' ? 'font-semibold text-teal-700' : current.tone === 'warn' ? 'font-semibold text-amber-700' : 'text-slate-500')}>{current.text}</span>
+            <span key={current.text} className={cn('quote-rise min-w-0 flex-1 truncate text-right text-[13px]', current.tone === 'todo' ? 'font-semibold text-teal-700' : current.tone === 'warn' ? 'font-semibold text-amber-700' : 'text-slate-500')}>{current.text}</span>
             <ChevronRight className="-ml-1.5 size-4 shrink-0 text-slate-400" aria-hidden="true" />
           </button>
         </li>;
