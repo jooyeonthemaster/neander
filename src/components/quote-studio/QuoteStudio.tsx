@@ -619,7 +619,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
       const trail = [isPhoneWidth() ? 0 : 1];
       trailRef.current = trail;
       window.history.replaceState({ [TRAIL_KEY]: trail }, '', `${url.pathname}${url.search}${url.hash}`);
-      if (guardRef.current) { guardRef.current = false; cleanUrlRef.current = `${url.pathname}${url.search}${url.hash}`; ignorePop.current = Date.now() + 600; window.history.back(); }
+      if (guardRef.current) { guardRef.current = false; staleSearch.current = previousSearch; }
     }
     focusStep.current = 1;
     setStep(1);
@@ -935,7 +935,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const ignorePop = useRef(0);
   // 앞 단계가 없는 화면(첫 화면 · 바로 들어온 단계)에서 창을 열면 방문 기록을 한 칸 더 쌓아 둔다 — 뒤로 가기가 견적을 나가지 않고 창만 닫게 (2026-12-31 점검)
   const guardRef = useRef(false);
-  const cleanUrlRef = useRef<string | null>(null);
+  // 링크(?preset= 등)로 들어와 창에서 비우면 그 주소가 방문 기록 아래 칸에 남는다 — 뒤로 가다 만나면 그냥 지나간다
+  const staleSearch = useRef<string | null>(null);
   const overlayOpen = sheetOpen || moreOpen || panel.open || optionTopic !== null || openForm !== null || optionsOpen;
   const deskStage = step === 1 ? (conditionsPage === 0 ? 1 : 2) : step === 2 ? 3 : 5;
   useEffect(() => {
@@ -1000,11 +1001,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   useEffect(() => {
     // Next.js 의 popstate 처리보다 먼저 받는다(capture) — 뒤에 받으면 그 사이 다시 그려져 놓친다
     const onPop = (event: PopStateEvent) => {
-      // 견적을 비우며 창 몫의 칸을 되돌린 참이면 그 칸의 주소(?preset= 등)도 비운 주소로 바꾼다 — 비운 견적이 다시 담기지 않게
-      if (cleanUrlRef.current) {
-        event.stopImmediatePropagation();
-        window.history.replaceState({ ...event.state, [TRAIL_KEY]: trailRef.current }, '', cleanUrlRef.current);
-        cleanUrlRef.current = null;
+      if (staleSearch.current !== null && window.location.search === staleSearch.current) {
+        clearedSearch.current = new URLSearchParams(staleSearch.current).toString();
+        staleSearch.current = null;
+        window.history.back();
         return;
       }
       popHandler.current(event.state);
@@ -1292,7 +1292,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
                   <div className="min-h-0 overflow-hidden"><div className="px-3.5 pb-1 pt-2.5 short:pb-0.5 short:pt-1.5">
                   <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
                     enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={open} listed={{ topic: optionTopic, onTopic: setOptionTopic }} />
-                  <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => toggleItem(item.key)}
+                  <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => { toggleItem(item.key); revealTop(); }}
                     className="mx-auto flex min-h-10 items-center gap-1.5 text-xs text-slate-500"><Trash2 className="size-3.5" aria-hidden="true" />{ko ? '이 체험 빼기' : 'Remove this'}</button>
                   </div></div>
                 </div>
@@ -1302,7 +1302,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           })}
           </AnimatePresence>
         </ul>
-      </> : <p className="py-10 text-center text-sm text-slate-500">{c.needItemsNext}</p>}
+      </> : <button type="button" data-testid="quote-options-repick" onClick={mobileBack} className={cn(secondaryButton, 'm-ctl w-full')}>{ko ? '체험 다시 고르기' : 'Choose experiences'}</button>}
     </>;
 
     return <>

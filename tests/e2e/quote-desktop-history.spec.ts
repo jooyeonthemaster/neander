@@ -100,3 +100,15 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     });
   }
 }
+
+test('asking for the estimate without a perfume guest count opens that field', async ({ page }) => {
+  await toExperiences(page);
+  await page.getByTestId('quote-add-acscent').click();
+  await expect(page.getByTestId('quote-options-popover')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('quote-options-popover')).toBeHidden();
+  await page.getByTestId('quote-summary-action').click();
+  await expect(page.getByTestId('quote-options-popover')).toBeVisible();
+  await expect(page.locator('#p-guests')).toBeFocused();
+  await expect(page.locator('#p-guests')).toBeInViewport();
+});

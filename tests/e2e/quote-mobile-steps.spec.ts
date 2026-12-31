@@ -700,7 +700,7 @@ test('removing an experience can be undone and keeps its options', async ({ page
   await expect(page.locator('#b-booths')).toHaveValue('2');
   await expect(page.getByTestId('quote-removed')).toHaveCount(0);
   await page.getByTestId('quote-remove-photoBooth').click();
-  await page.getByTestId('quote-prev').click();
+  await page.getByTestId('quote-options-repick').click();
   await stage(page, 3);
   await page.getByTestId('quote-add-photoBooth').click();
   await page.getByTestId('quote-next').click();
