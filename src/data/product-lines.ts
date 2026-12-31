@@ -4,6 +4,8 @@
    · 어느 기기에서 도는지는 실제 프로그램 화면(onsite-flows)과 live-demos.ts 를 따른다
    · 목록 · 순서는 체험서비스 포트폴리오 PDF(2026-11-26, output/experience-portfolio-2026-11-site)와 같다 —
      포토부스 13 · 키오스크 19. 2026-11-26 사용자가 뺀 프로그램(뮤직비디오 메이커 · 추억 무비 · 팬 포토카드)은 없고, 관상은 포토부스에만 있다
+   · 2026-12-30 퍼스널 컬러(TONE!) 포토부스판을 새 프로그램으로 넣었다(손금 다음, 사용자) — 키오스크판 ai-personal-color 와 따로 둔다
+   · 2026-12-31 타로(TAROT!)를 키오스크 줄에 새로 넣어 키오스크는 20종이다 — 포트폴리오 PDF 는 아직 19종
    · 2026-12-09 손금(PALM!) 영상판이 나와 포토부스 줄에도 넣었다(관상 다음) — 키오스크 기본판도 그대로 있어 두 줄 모두에 있다
    ───────────────────────────────────────────────────────── */
 import { KIOSK_EXPERIENCES } from '@/lib/quote/kiosk-experiences';
@@ -65,14 +67,14 @@ const boothNames = new Map<string, { ko: string; en: string }>([
   ...Object.entries(PROGRAM_PREVIEWS).filter(([, p]) => p.device === 'booth').flatMap(([slug]) => (kioskName(slug) ? [[slug, kioskName(slug)!] as [string, { ko: string; en: string }]] : [])),
 ]);
 
-/** 포트폴리오 B-01 ~ B-13 순서 (+ 2026-12-09 손금 영상판) */
+/** 포트폴리오 B-01 ~ B-13 순서 (+ 2026-12-09 손금 영상판 · 2026-12-30 퍼스널 컬러 포토부스) */
 const BOOTH_ORDER = [
-  'ai-timecapsule-photo', 'ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading', 'ai-idol-makeup-booth', 'ai-future-family', 'ai-fashion-timemachine', 'ai-hanbok-booth',
+  'ai-timecapsule-photo', 'ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading', 'ai-personal-color-photobooth', 'ai-idol-makeup-booth', 'ai-future-family', 'ai-fashion-timemachine', 'ai-hanbok-booth',
   'ai-runway-photobooth', 'ai-graduation-booth', 'ai-history-travel', 'ai-brand-avatar', 'ai-traditional-painter', 'ai-wedding-booth',
 ];
-/** 포트폴리오 K-01 ~ K-19 순서 */
+/** 포트폴리오 K-01 ~ K-19 순서 (+ 2026-12-31 타로 — 실제 영상판이라 기기 그림에 보이도록 앞쪽에) */
 const KIOSK_ORDER = [
-  'ai-personal-color', 'ai-future-career', 'ai-celeb-lookalike', 'ai-caricature-artist', 'ai-sommelier', 'ai-palm-reading', 'ai-skincare-analysis',
+  'ai-personal-color', 'ai-future-career', 'ai-tarot-reading', 'ai-celeb-lookalike', 'ai-caricature-artist', 'ai-sommelier', 'ai-palm-reading', 'ai-skincare-analysis',
   'ai-style-profiler', 'ai-couple-chemistry', 'ai-nail-designer', 'ai-cocktail-creator', 'ai-barista-matching', 'ai-taste-dna', 'ai-coord-recommender',
   'ai-voice-lab', 'ai-aura-reading', 'ai-team-chemistry', 'ai-business-card', 'ai-travel-style',
 ];
@@ -86,6 +88,22 @@ export const BOOTH_PROGRAMS: LineProgram[] = BOOTH_ORDER.map((slug) => build(slu
 
 /** 키오스크에서 도는 프로그램 */
 export const KIOSK_PROGRAMS: LineProgram[] = KIOSK_ORDER.map((slug) => build(slug, named(slug, kioskName(slug)), 'kiosk'));
+
+/* 체험 서비스 「전체 프로그램」 목록 — 기기별 묶음 (2026-12-30 사용자: 포토부스와 키오스크를 구분해서).
+   예전에는 상세 페이지가 있는 프로그램만 세어 17종으로 나왔다. 손금은 두 기기 모두에 있어 합계에서는 한 번만 센다.
+   special: 기기 한 대로 끝나지 않는 공개 프로그램 (AI 조향사 · 스탬프 투어) */
+export type DeviceGroupId = 'booth' | 'kiosk';
+export type ProgramGroupId = DeviceGroupId | 'special';
+const inLines = new Set([...BOOTH_ORDER, ...KIOSK_ORDER]);
+export const DEVICE_GROUPS: { id: DeviceGroupId; slugs: string[] }[] = [
+  { id: 'booth', slugs: BOOTH_ORDER },
+  { id: 'kiosk', slugs: KIOSK_ORDER },
+];
+export const PROGRAM_GROUPS: { id: ProgramGroupId; slugs: string[] }[] = [
+  ...DEVICE_GROUPS,
+  { id: 'special', slugs: experiences.filter((e) => !inLines.has(e.slug)).map((e) => e.slug) },
+];
+export const PROGRAM_TOTAL = new Set(PROGRAM_GROUPS.flatMap((g) => g.slugs)).size;
 
 /** 기기 그림 안에서 미리 볼 수 있는 프로그램 — 영상판 첫 화면이 있거나, 결과 화면까지 캡처된 것 */
 export const stagePrograms = (list: LineProgram[]) => list.filter((p) => p.video || p.flow?.result);

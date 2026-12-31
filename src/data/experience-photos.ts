@@ -59,6 +59,20 @@ export const EXPERIENCE_PHOTOS: Partial<Record<string, ExperiencePhoto>> = {
     eventEn: 'Eunpyeong AI Festival 2026',
     portfolioSlug: 'eunpyeong-ai-festival-2026',
   },
+  // 은평구 AI 페스티벌: 'AI 타로 - 오늘의 운세' 부스에서 키오스크로 타로를 보는 방문객 (2026-12-31 사용자가 고른 사진)
+  'ai-tarot-reading': {
+    src: '/images/services/experiences/ai-tarot-reading.webp',
+    eventKo: '은평구 AI 페스티벌 2026',
+    eventEn: 'Eunpyeong AI Festival 2026',
+    portfolioSlug: 'eunpyeong-ai-festival-2026',
+  },
+  // 「19.99」(광교): 'COLOR! AI 퍼스널컬러 진단' 포토부스 2대
+  'ai-personal-color-photobooth': {
+    src: '/images/services/experiences/ai-personal-color-photobooth.webp',
+    eventKo: '「19.99」 (수원 광교) 2026',
+    eventEn: '19.99, Gwanggyo Suwon 2026',
+    portfolioSlug: 'gwanggyo-1999-ai-personal-color-2026',
+  },
   // 안산사이언스밸리 과학축제: AI 포토존 텐트에서 포토부스를 이용하는 가족
   'ai-timecapsule-photo': {
     src: '/images/services/experiences/ai-timecapsule-photo.webp',
@@ -100,6 +114,7 @@ export const EXPERIENCE_PHOTOS: Partial<Record<string, ExperiencePhoto>> = {
     여기 적은 포토부스 프로그램은 다른 포토부스 사례로 채우지 않는다. 없는 프로그램은 위 사진의 출처 사례를 먼저 쓴다. */
 export const PROGRAM_CASES: Partial<Record<string, string[]>> = {
   'ai-personal-color': ['gwanggyo-1999-ai-personal-color-2026', 'jemulpo-popup-campus-personal-color-2026', 'eunpyeong-ai-festival-2026'],
+  'ai-personal-color-photobooth': ['gwanggyo-1999-ai-personal-color-2026', 'jemulpo-popup-campus-personal-color-2026', 'funground-byeollae-photobooth-2026'],
   'ai-face-reading': ['nh-securities-the-stars-100-2026'],
   'ai-fortune-robot': ['sowon-festa-saju-photobooth-2026', 'korea-housing-welfare-festa-2026', 'jimff-winter-jimfflex-booth-2026'],
   'ai-future-family': ['korea-housing-welfare-festa-2026', 'pyeongtaek-ai-festa-2026'],

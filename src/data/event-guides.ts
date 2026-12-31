@@ -26,7 +26,12 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   {
     id: 'by-event',
     title: { ko: '행사 종류별', en: 'By event type' },
-    slugs: ['corporate-year-end-event-ai-booth', 'festival-experience-booth', 'school-library-ai-experience'],
+    // 2026-12-30: 봄 시즌 안내를 행사 달 순서로 앞에 (졸업식 1~2월 → OT 2~3월 → 진로체험 3~4월 → 과학의 날 4월 → 대학 축제 · 어린이날 5월)
+    //   — 시즌 글은 행사 6~8주 전에 노출돼야 한다
+    slugs: [
+      'graduation-ai-photo-booth', 'campus-orientation-ai-booth', 'career-experience-ai-booth', 'science-day-ai-experience-booth',
+      'university-festival-ai-booth', 'childrens-day-family-ai-experience', 'festival-experience-booth', 'school-library-ai-experience', 'corporate-year-end-event-ai-booth',
+    ],
   },
   {
     // 질문형 안내 (2026-11-27) — 예산에서 출발하거나 두 상품을 견주는 방문자용
@@ -36,14 +41,18 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   },
 ];
 
-/** 서비스 상세 아래에 붙일 안내 3개 — 체험이 속한 견적 서비스와 묶음으로 고른다 */
+/** 서비스 상세 아래에 붙일 안내 3개 — 체험이 속한 견적 서비스와 묶음으로 고른다
+ *  2026-12-30: 연말 안내(시즌이 끝남) 자리를 봄 시즌 안내로 바꿨다. 11월이 되면 연말 안내를 다시 넣는다 */
 export function guidesForExperience(slug: string, pillar: string): string[] {
   const service = serviceForExperience(slug, pillar);
   if (service === 'acscent') return ['event-ai-perfume-experience', 'event-perfume-gift', 'brand-scent-kiosk'];
-  if (service === 'photoBooth') return ['ai-photo-booth-rental', 'festival-experience-booth', 'corporate-year-end-event-ai-booth'];
-  if (slug === 'ai-personal-color') return ['ai-personal-color-booth', 'school-library-ai-experience', 'festival-experience-booth'];
-  if (pillar === 'ai-fortune') return ['ai-fortune-kiosk-rental', 'corporate-year-end-event-ai-booth', 'festival-experience-booth'];
-  return ['school-library-ai-experience', 'festival-experience-booth', 'corporate-year-end-event-ai-booth'];
+  if (slug === 'ai-graduation-booth') return ['graduation-ai-photo-booth', 'ai-photo-booth-rental', 'campus-orientation-ai-booth'];
+  if (slug === 'ai-future-career') return ['career-experience-ai-booth', 'school-library-ai-experience', 'science-day-ai-experience-booth'];
+  if (slug === 'ai-personal-color-photobooth') return ['ai-personal-color-booth', 'ai-photo-booth-rental', 'campus-orientation-ai-booth'];
+  if (service === 'photoBooth') return ['ai-photo-booth-rental', 'university-festival-ai-booth', 'campus-orientation-ai-booth'];
+  if (slug === 'ai-personal-color') return ['ai-personal-color-booth', 'campus-orientation-ai-booth', 'school-library-ai-experience'];
+  if (pillar === 'ai-fortune') return ['ai-fortune-kiosk-rental', 'university-festival-ai-booth', 'festival-experience-booth'];
+  return ['school-library-ai-experience', 'childrens-day-family-ai-experience', 'festival-experience-booth'];
 }
 
 /** 제목 「 — 」 앞을 큰 제목, 뒤를 부제로 */

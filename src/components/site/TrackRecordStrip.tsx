@@ -15,11 +15,11 @@ export function TrackRecordStrip({ locale, className }: { locale: string; classN
   return (
     <div className={className} data-testid="track-record-strip" data-cta-area="track_record">
       <p className="t-label text-paper/50">TRACK RECORD{ko && <span className="ml-2 font-body text-[11px] font-medium normal-case tracking-normal text-paper/40">운영 실적</span>}</p>
-      <ul className="mt-4 grid gap-x-6 gap-y-4 border-t border-paper/12 pt-5 sm:grid-cols-3">
+      <ul className="mt-4 grid gap-x-6 gap-y-4 border-t border-paper/12 pt-5">
         {TRACK_STATS[lang].map((s) => (
-          <li key={s.label} className="grid grid-cols-[7.25rem_minmax(0,1fr)] items-baseline gap-3 sm:block">
+          <li key={s.label} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-4">
             <span className="whitespace-nowrap font-display text-[clamp(1.9rem,3vw,2.5rem)] font-extrabold leading-none tracking-[-0.03em] text-paper">{s.n.toLocaleString(ko ? 'ko-KR' : 'en-US')}{s.suffix}</span>
-            <span className="min-w-0 sm:mt-2 sm:block">
+            <span className="min-w-0">
               <span className="block text-[0.95rem] font-semibold tracking-[-0.01em] text-paper/90">{s.label}</span>
               {s.note && <span className="mt-0.5 block text-[12px] leading-snug text-paper/45 [word-break:keep-all]">{s.note}</span>}
             </span>

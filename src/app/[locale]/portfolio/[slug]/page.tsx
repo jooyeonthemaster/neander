@@ -138,12 +138,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const study = (await getCaseStudies(locale)).find((s) => s.slug === slug);
   if (!study) return {};
 
+  // 검색 결과 제목에만 쓴 체험과 「운영 사례」를 붙인다 — 화면 제목 · Firestore 값은 그대로 (2026-12-30 검색 유입 정비)
+  const lang = locale === 'en' ? 'en' : 'ko';
+  const used = study.services.filter(isServiceKey).filter((k) => k !== 'custom' && k !== 'spatialDesign').slice(0, 2).map((k) => SERVICE_TEXT[k].name[lang]);
+  const searchTitle = study.category !== 'offline'
+    ? study.title
+    : lang === 'ko'
+      ? `${study.title} | ${used.length ? `${used.join('·')} ` : '행사 AI 체험 '}운영 사례`
+      : `${study.title} | ${used.length ? `${used.join(' & ')} ` : 'AI experience '}case study`;
+
   return {
     alternates: localeAlternates(`/portfolio/${slug}`, locale),
-    title: study.title,
+    title: searchTitle,
     description: study.description,
     openGraph: {
-      title: study.title,
+      title: searchTitle,
       description: study.description,
       images: study.heroImage ? [study.heroImage] : [DEFAULT_OG_IMAGE],
     },

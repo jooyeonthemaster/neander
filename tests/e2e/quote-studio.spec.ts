@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
 import { type Lang } from '../../src/lib/quote/catalog';
 import { calculateQuote, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
-import { closePreviewOptions, enterExperienceStep, nextPreviewStep, openEstimateForm, openPreviewOptions, openRequestForm, showOptionPage, toggleKioskExperience } from './helpers/quote-preview-options';
+import { closePreviewOptions, enterExperienceStep, nextPreviewStep, openEstimateForm, openPreviewOptions, openQuoteSheet, openRequestForm, showOptionPage, toggleKioskExperience } from './helpers/quote-preview-options';
 
 const STORAGE_KEY = 'neander-quote-v2';
 const stage = (page: Page, step: number) => page.locator(`[data-quote-step="${step}"]`);
@@ -53,6 +53,7 @@ test('event details open immediately with a name and direct numeric entry', asyn
 test('the summary region dropdown keeps keyboard selection, dismissal and viewport bounds', async ({ page, isMobile }) => {
   await page.goto('/quote?item=rental', { waitUntil: 'domcontentloaded' });
   await enterExperienceStep(page);
+  await openQuoteSheet(page);
   await page.getByTestId('event-info-edit').click();
   const summary = page.getByTestId('event-info-summary');
   const region = summary.getByRole('combobox', { name: QUOTE_COPY.ko.region, exact: true });
@@ -260,6 +261,7 @@ for (const entry of [
     await enterExperienceStep(page);
     await nextPreviewStep(page);
     await expect(stage(page, 3)).toBeVisible();
+    await openQuoteSheet(page);
     await page.getByTestId('quote-clear').click();
     await expect(stage(page, 1)).toBeVisible();
     await expect(stage(page, 1)).toHaveAttribute('data-quote-page', '1');

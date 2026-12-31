@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { getExperienceImage } from '@/data/experience-images';
 import { getProgramPreview, getProgramSteps } from '@/data/program-previews';
+import { getOnsiteFlow, type OnsiteDevice } from '@/data/onsite-flows';
 import { cn } from '@/lib/utils';
 import { BoothFrame, KioskFrame } from './DeviceFrame';
 
@@ -28,16 +29,25 @@ interface ProgramCardProps {
   oneLiner: string;
   /** 분류 (AI 진단 체험 등) */
   tag?: string;
+  /** 이 기기의 화면을 띄운다 — 두 기기에 다 있는 프로그램(손금)용. 없으면 기본 미리보기 */
+  device?: OnsiteDevice;
+  /** 상세 페이지가 없는 프로그램은 false — 링크 없이 보여 준다 */
+  linked?: boolean;
+  headingAs?: 'h3' | 'h4';
   className?: string;
 }
 
-export function ProgramCard({ slug, name, nameEn, oneLiner, tag, className }: ProgramCardProps) {
+export function ProgramCard({ slug, name, nameEn, oneLiner, tag, device, linked = true, headingAs: Heading = 'h3', className }: ProgramCardProps) {
   const t = useTranslations('services');
   const locale = useLocale();
   const ko = locale !== 'en';
   const image = getExperienceImage(slug);
-  const preview = getProgramPreview(slug);
-  const steps = useMemo(() => getProgramSteps(slug), [slug]);
+  const basePreview = getProgramPreview(slug);
+  const flow = getOnsiteFlow(slug);
+  // 기본 미리보기가 다른 기기 것이면 그 기기의 기본 화면으로 바꾼다
+  const deviceFlow = device && basePreview?.device !== device && flow?.device === device ? flow : undefined;
+  const preview = deviceFlow ? { device: deviceFlow.device, src: deviceFlow.start } : basePreview;
+  const steps = useMemo(() => (deviceFlow ? [...new Set([deviceFlow.start, ...deviceFlow.steps.map((s) => s.src)])] : getProgramSteps(slug)), [slug, deviceFlow]);
   const screens = useMemo(() => steps.map((src, i) => ({ src, alt: `${ko ? name : nameEn ?? name} — ${ko ? `화면 ${i + 1}` : `screen ${i + 1}`}` })), [steps, ko, name, nameEn]);
   const [playing, setPlaying] = useState(false);
   const [step, setStep] = useState(0);
@@ -54,8 +64,8 @@ export function ProgramCard({ slug, name, nameEn, oneLiner, tag, className }: Pr
   const caption = image ? (image.kind === 'case' ? `${t('photoCase')} · ${ko ? image.eventKo : image.eventEn}` : t('photoConcept')) : '';
   const alt = image ? (image.kind === 'case' ? `${name} — ${caption}` : `${name} — ${ko ? image.altKo : image.altEn} (${caption})`) : name;
 
-  return (
-    <Link href={`/services/${slug}`} data-cursor="VIEW" onMouseEnter={play} onMouseLeave={stop} onFocus={play} onBlur={stop} className={cn('group relative flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4', className)}>
+  const body = (
+    <>
       <div className="relative aspect-[16/10] overflow-hidden bg-ink-2">
         {image && (
           <Image
@@ -96,12 +106,22 @@ export function ProgramCard({ slug, name, nameEn, oneLiner, tag, className }: Pr
       </div>
       <div className="flex flex-1 flex-col border-b border-paper/15 pb-5 pt-4 transition-colors duration-500 group-hover:border-paper/60">
         <p className="t-label flex items-center gap-3 !text-[0.64rem] text-paper/45">
-          {tag && <span className="text-accent">{tag}</span>}
+          {tag && <span className="shrink-0 whitespace-nowrap text-accent">{tag}</span>}
           {ko && nameEn && <span className="truncate">{nameEn}</span>}
         </p>
-        <h3 className="t-kr-title mt-2 text-[1.2rem] text-paper">{name}</h3>
+        <Heading className="t-kr-title mt-2 flex items-baseline justify-between gap-3 text-[1.2rem] text-paper">
+          {name}
+          {linked && <span aria-hidden="true" className="font-display text-sm text-paper/40 transition-all duration-500 group-hover:translate-x-1 group-hover:text-paper">→</span>}
+        </Heading>
         <p className="mt-1.5 line-clamp-2 text-[0.92rem] leading-relaxed text-paper/55">{oneLiner}</p>
       </div>
+    </>
+  );
+
+  if (!linked) return <div onMouseEnter={play} onMouseLeave={stop} className={cn('group relative flex h-full flex-col', className)}>{body}</div>;
+  return (
+    <Link href={`/services/${slug}`} data-cursor="VIEW" onMouseEnter={play} onMouseLeave={stop} onFocus={play} onBlur={stop} className={cn('group relative flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4', className)}>
+      {body}
     </Link>
   );
 }

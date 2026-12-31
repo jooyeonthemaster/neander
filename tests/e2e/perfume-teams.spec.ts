@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enterExperienceStep, nextPreviewStep, showOptionPage, sidebarOptionSummaries } from './helpers/quote-preview-options';
+import { closeQuoteSheet, enterExperienceStep, nextPreviewStep, openQuoteSheet, showOptionPage, sidebarOptionSummaries } from './helpers/quote-preview-options';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
 import { calculateQuote, sanitizeInput, type QuoteInput } from '../../src/lib/quote/engine';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
@@ -58,9 +58,13 @@ for (const lang of ['ko', 'en'] as const) {
     await showOptionPage(page, 'acscent', 'basic');
     await expectTeams(5);
     await expect(plus).toBeEnabled();
-    await expect(page.getByRole('complementary', { name: QUOTE_COPY[lang].sheetTitle })).toBeVisible();
+    // 휴대폰에서는 요약이 장바구니 시트 안에 있다 (2026-12-30)
+    await openQuoteSheet(page);
+    await expect(page.getByTestId('quote-summary-sheet')).toBeVisible();
+    await expect(page.getByTestId('quote-summary-sheet')).toHaveAttribute('aria-label', QUOTE_COPY[lang].sheetTitle);
     // 요약 칸은 옵션 앞 두 개만 보이고 나머지는 title 에 — 전체 요약에서 찾는다
     await expect.poll(async () => (await sidebarOptionSummaries(page)).join('\n')).toContain(lang === 'ko' ? '조향 5팀' : '5 perfumer teams');
+    await closeQuoteSheet(page);
 
     // Saved quantities above the standard setup are retained.
     const legacy = sanitizeInput({ items: [{ key: 'acscent', options: { guests: 100 } }] });

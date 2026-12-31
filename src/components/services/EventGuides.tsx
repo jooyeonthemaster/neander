@@ -1,6 +1,6 @@
 import { GUIDE_GROUPS } from '@/data/event-guides';
 import { SectionHead } from './detail/SectionHead';
-import { GuideCards } from './GuideCards';
+import { GuideButtons, GuideCards } from './GuideCards';
 
 /* 체험 서비스의 「행사별 안내」 — 인사이트에 있는 서비스 안내 페이지를 쓰임새별로 묶어 보여 준다 (주소는 /insights 그대로) */
 export function EventGuides({ locale, no }: { locale: string; no?: string }) {
@@ -23,7 +23,7 @@ export function EventGuides({ locale, no }: { locale: string; no?: string }) {
                 <span aria-hidden="true" className="h-px w-8 bg-accent" />
                 {group.title[lang]}
               </h3>
-              <GuideCards slugs={group.slugs} lang={lang} />
+              {group.id === 'choose' ? <GuideButtons slugs={group.slugs} lang={lang} /> : <GuideCards slugs={group.slugs} lang={lang} />}
             </div>
           ))}
         </div>

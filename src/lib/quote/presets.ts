@@ -97,4 +97,104 @@ export const QUOTE_PRESETS: QuotePreset[] = [
       ],
     },
   },
+  {
+    // 2026-12-30: 「새내기 OT·입학식·신입생 환영회」 안내 글의 예시 구성
+    id: 'campus-orientation',
+    title: { ko: '새내기 OT·입학식', en: 'Freshman orientation' },
+    caption: { ko: '1일 · 300명 · AI 포토부스 2대 + AI 퍼스널 컬러 키오스크 + 운영 인력', en: '1 day · 300 students · 2 photo booths + personal color kiosk + staff' },
+    input: {
+      eventType: 'campus', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-idol-makeup-booth'] } },
+        { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-personal-color' } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「대학 축제(대동제)」 안내 글의 예시 구성 — 2일 축제, 하루 약 300명
+    id: 'university-festival',
+    title: { ko: '대학 축제 2일', en: '2-day university festival' },
+    caption: { ko: '2일 · 600명 · AI 포토부스 2대 + AI 닮은꼴 키오스크 + 운영 인력', en: '2 days · 600 guests · 2 photo booths + lookalike kiosk + staff' },
+    input: {
+      eventType: 'campus', eventName: '', eventDate: '', days: 2, hoursPerDay: 6, attendees: 600, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-idol-makeup-booth'] } },
+        { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-celeb-lookalike' } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「어린이날·가정의 달 가족 행사」 안내 글의 예시 구성 — 가족 타임캡슐 포토부스 2대 (안산 과학축제 사례)
+    id: 'childrens-day-family',
+    title: { ko: '어린이날 가족 행사', en: "Children's Day family event" },
+    caption: { ko: '1일 · 300명 · AI 타임캡슐 포토부스 2대 + 운영 인력', en: '1 day · 300 guests · 2 time-capsule photo booths + staff' },
+    input: {
+      eventType: 'public', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-timecapsule-photo'] } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「졸업식 포토존·포토부스」 안내 글의 예시 구성 — 졸업 사진 + 타임캡슐 (기본 포함 스타일 2종)
+    id: 'graduation-ceremony',
+    title: { ko: '졸업식 포토부스', en: 'Graduation photo booth' },
+    caption: { ko: '1일 · 300명 · AI 졸업 포토부스 2대 + 운영 인력', en: '1 day · 300 guests · 2 graduation photo booths + staff' },
+    input: {
+      eventType: 'campus', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-graduation-booth', 'ai-timecapsule-photo'] } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「진로체험·진로박람회·진로캠프」 안내 글의 예시 구성 — 키오스크마다 다른 체험
+    id: 'career-experience',
+    title: { ko: '진로체험·진로박람회', en: 'Career experience fair' },
+    caption: { ko: '1일 · 300명 · AI 미래직업·퍼스널컬러·캐리커처 키오스크 3대 + 운영 인력', en: '1 day · 300 students · future career, personal color and caricature kiosks + staff' },
+    input: {
+      eventType: 'exhibition', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'rental', options: { mode: 'event', kiosks: 3, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-future-career', experienceSlugs: ['ai-future-career', 'ai-personal-color', 'ai-caricature-artist'] } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「과학의 날·과학축제」 안내 글의 예시 구성 — 타임캡슐 포토부스 2대 (안산 과학축제 사례) + 캐리커처 키오스크
+    id: 'science-day',
+    title: { ko: '과학의 날·과학축제', en: 'Science Day / science festival' },
+    caption: { ko: '1일 · 300명 · AI 타임캡슐 포토부스 2대 + AI 캐리커처 키오스크 + 운영 인력', en: '1 day · 300 guests · 2 time-capsule photo booths + caricature kiosk + staff' },
+    input: {
+      eventType: 'festival', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 2, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-timecapsule-photo'] } },
+        { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-caricature-artist' } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「축제 체험 부스」 안내 글의 예시 구성 (사주 포토부스 + 손금 키오스크 + 운영 인력 1명) — 글의 견적 버튼이 연다
+    id: 'local-festival',
+    title: { ko: '지역 축제 체험 부스', en: 'Local festival booth' },
+    caption: { ko: '1일 · 80명 · AI 사주 포토부스 + AI 손금 키오스크 + 운영 인력', en: '1 day · 80 guests · saju photo booth + palm-reading kiosk + staff' },
+    input: {
+      eventType: 'festival', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 80, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'photoBooth', options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false, templateSlugs: ['ai-fortune-robot'] } },
+        { key: 'rental', options: { mode: 'event', kiosks: 1, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-palm-reading' } },
+      ],
+    },
+  },
+  {
+    // 2026-12-30: 「학교·도서관·청소년 행사」 안내 글의 예시 구성 (미래직업 · 퍼스널컬러 키오스크 + 운영 인력 1명)
+    id: 'school-library',
+    title: { ko: '학교·도서관 행사', en: 'School / library event' },
+    caption: { ko: '1일 · 200명 · AI 미래직업·퍼스널컬러 키오스크 2대 + 운영 인력', en: '1 day · 200 guests · future career and personal color kiosks + staff' },
+    input: {
+      eventType: 'campus', eventName: '', eventDate: '', days: 1, hoursPerDay: 6, attendees: 200, region: 'seoul', extraStaff: 1,
+      items: [
+        { key: 'rental', options: { mode: 'event', kiosks: 2, months: 1, printer: false, extraContents: 0, custom: 'none', experienceSlug: 'ai-future-career', experienceSlugs: ['ai-future-career', 'ai-personal-color'] } },
+      ],
+    },
+  },
 ];

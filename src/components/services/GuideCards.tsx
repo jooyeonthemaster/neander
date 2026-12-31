@@ -41,3 +41,31 @@ export function GuideCards({ slugs, lang }: { slugs: string[]; lang: 'ko' | 'en'
     </ul>
   );
 }
+
+/* 「예산 · 고르기」 — 사진 없는 버튼. 바로 위 행사별 카드와 같은 사진이 이어져 헷갈린다는 지적으로 모양을 나눴다 (2026-12-31 사용자) */
+export function GuideButtons({ slugs, lang }: { slugs: string[]; lang: 'ko' | 'en' }) {
+  const items = slugs.map((slug) => getInsight(slug)).filter((item) => item !== undefined);
+  return (
+    <ul className="grid gap-4 md:grid-cols-2">
+      {items.map((item, i) => {
+        const [main, sub] = splitGuideTitle(item[lang].title);
+        return (
+          <li key={item.slug}>
+            <Reveal delay={i * 80} className="h-full">
+              <Link
+                href={`/insights/${item.slug}`}
+                className="group flex h-full items-center justify-between gap-5 border border-paper/25 bg-ink-2 px-5 py-6 transition-colors duration-300 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-7 sm:py-7"
+              >
+                <span className="min-w-0">
+                  <span className="t-kr-title block text-[1.2rem] text-paper">{main}</span>
+                  {sub && <span className="mt-1.5 block text-[0.92rem] leading-snug text-paper/60">{sub}</span>}
+                </span>
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-paper/30 text-paper transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-ink">→</span>
+              </Link>
+            </Reveal>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

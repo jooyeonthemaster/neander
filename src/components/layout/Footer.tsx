@@ -36,10 +36,12 @@ const SUPPORT_LINKS = [
   { labelKey: 'quote' as const, href: QUOTE_HREF },
   { labelKey: 'faq' as const, href: '/faq' },
   { labelKey: 'brochure' as const, href: '/portfolio#download' },
+  // 행사 기획사·대행사 안내 (2026-12-30)
+  { labelKey: 'partners' as const, href: '/partners' },
 ];
 
 /** 이 주소들에서는 문의 구역을 넣지 않는다 (자체 문의·견적 흐름이 있는 화면) */
-const NO_CTA_PREFIXES = ['/quote', '/contact', '/demo', '/formula-lab', '/privacy', '/experience', '/development'];
+const NO_CTA_PREFIXES = ['/quote', '/contact', '/demo', '/formula-lab', '/privacy', '/experience', '/development', '/brief'];
 /** 이 주소 하나에서만 뺀다 — 포트폴리오 목록은 자체 마무리 띠(YOUR EVENT, NEXT.)가 있다. 사례 상세(/portfolio/…)에는 그대로 둔다 */
 const NO_CTA_EXACT = ['/portfolio'];
 

@@ -4,7 +4,7 @@
 // 개인 식별 정보는 보내지 않고, 브라우저마다 무작위 방문자 ID만 둔다.
 // ============================================================
 
-import { classifyOrigin, parseUserAgent, type SessionOrigin } from './sources'
+import { classifyOrigin, NAVER_AD_PARAMS, parseUserAgent, type AdParams, type SessionOrigin } from './sources'
 import type { InquiryAttribution } from '@/types/inquiry'
 
 const ENDPOINT = '/api/track'
@@ -18,7 +18,7 @@ const DEBUG_KEY = 'neander:analytics-debug'
 const FIRST_TOUCH_KEY = 'neander:analytics-first'
 const VISITS_KEY = 'neander:analytics-visits'
 /** 이 값이 붙은 주소로 한 번 들어오면 그 기기를 내부 방문으로 표시한다 */
-const INTERNAL_PARAM = 'nd_internal'
+export const INTERNAL_PARAM = 'nd_internal'
 
 /** 30분 동안 활동이 없으면 새 방문(세션)으로 센다 */
 const SESSION_IDLE_MS = 30 * 60 * 1000
@@ -152,6 +152,11 @@ function showNotice(message: string) {
   setTimeout(() => box.remove(), 4000)
 }
 
+/** 운영 도메인인지 (로컬·미리보기 배포는 false) */
+export function isTrackedHost(): boolean {
+  return TRACKED_HOSTS.includes(window.location.hostname)
+}
+
 function isEnabled(): boolean {
   if (typeof window === 'undefined' || isAnalyticsOptedOut()) return false
   try {
@@ -160,7 +165,7 @@ function isEnabled(): boolean {
     // 무시
   }
   if (navigator.webdriver) return false
-  return TRACKED_HOSTS.includes(window.location.hostname)
+  return isTrackedHost()
 }
 
 /** '/en/services/acscent/' → { path: '/services/acscent', locale: 'en' } */
@@ -224,6 +229,20 @@ function readUtm(): SessionOrigin['utm'] {
   return utm
 }
 
+/** 네이버 검색광고·구글 광고가 주소에 붙인 값. 광고로 들어온 게 아니면 undefined */
+function readAd(): AdParams | undefined {
+  const params = new URLSearchParams(window.location.search)
+  const ad: AdParams = {}
+  for (const key of NAVER_AD_PARAMS) {
+    const value = params.get(key)?.trim()
+    if (value) ad[key] = value.slice(0, 100)
+  }
+  const napm = params.get('NaPm')?.trim()
+  if (napm) ad.napm = napm.slice(0, 300)
+  if (params.get('gclid')) ad.gclid = true
+  return Object.keys(ad).length ? ad : undefined
+}
+
 function externalReferrer(): string {
   const ref = document.referrer
   if (!ref) return ''
@@ -237,22 +256,25 @@ function externalReferrer(): string {
 
 /**
  * 현재 세션을 이어가거나(30분 이내 활동) 새로 시작한다.
- * 새 캠페인 링크(utm)로 다시 들어온 경우에도 새 세션으로 본다.
+ * 새 캠페인 링크(utm)나 다른 광고 클릭으로 다시 들어온 경우에도 새 세션으로 본다.
  */
 function resolveSession(landingPath: string): StoredSession {
   const now = Date.now()
   // 리퍼러와 UTM은 페이지를 처음 불러왔을 때만 의미가 있다 (사이트 안 이동은 SPA 전환)
   const utm = firstPageOfLoad ? readUtm() : {}
+  const ad = firstPageOfLoad ? readAd() : undefined
   const saved = readSession()
   const newCampaign =
     !!utm.source && (saved?.origin.utm.source !== utm.source || saved?.origin.utm.campaign !== utm.campaign)
+  // 새로고침(같은 값)은 이어가고, 다시 누른 광고(NaPm 의 클릭 시각이나 키워드가 다름)는 새 세션
+  const newAdClick = !!ad && JSON.stringify(saved?.origin.ad) !== JSON.stringify(ad)
 
-  if (saved && now - saved.last < SESSION_IDLE_MS && !newCampaign) {
+  if (saved && now - saved.last < SESSION_IDLE_MS && !newCampaign && !newAdClick) {
     return saved
   }
 
   const visitor = readVisitor()
-  const origin: SessionOrigin = { ref: firstPageOfLoad ? externalReferrer() : '', utm, landing: landingPath }
+  const origin: SessionOrigin = { ref: firstPageOfLoad ? externalReferrer() : '', utm, landing: landingPath, ...(ad && { ad }) }
   rememberVisit(origin, now)
   return {
     id: randomId(16),
@@ -295,9 +317,11 @@ export function inquiryAttribution(): InquiryAttribution | null {
     const now = Date.now()
     const saved = readSession()
     const fresh = saved && now - saved.last < SESSION_IDLE_MS ? saved : null
+    const ad = readAd()
     const origin: SessionOrigin = fresh?.origin ?? {
       ref: externalReferrer(),
       utm: readUtm(),
+      ...(ad && { ad }),
       landing: normalizePath(window.location.pathname).path,
     }
     const inApp = parseUserAgent(navigator.userAgent, navigator.maxTouchPoints || 0).inApp
@@ -322,6 +346,12 @@ export function inquiryAttribution(): InquiryAttribution | null {
       visits: Number(local()?.getItem(VISITS_KEY)) || null,
       vid: visitor,
       sid: fresh?.id ?? null,
+      medium: current.medium,
+      keyword: current.keyword,
+      first_keyword: firstClass?.keyword ?? null,
+      ad_group: origin.ad?.n_ad_group ?? null,
+      ad_rank: origin.ad?.n_rank?.slice(0, 20) ?? null,
+      referrer: current.referrer?.slice(0, 200) ?? null,
     }
   } catch {
     return null
@@ -399,7 +429,9 @@ export function trackPageview(pathname: string) {
   saveSession({ ...session, seq: session.seq + 1, last: Date.now() })
 
   const id = randomId(20)
-  send({ t: 'pv', id, path, locale, entry, ...context(session) })
+  // 첫 방문의 유입도 같이 보낸다 — 관리자 화면에서 「첫 방문 기준」 문의 성과를 보기 위해
+  const first = readFirstTouch()
+  send({ t: 'pv', id, path, locale, entry, ...(first && { f: first.origin }), ...context(session) })
   current = {
     id,
     path,
@@ -487,7 +519,9 @@ function handleClick(e: MouseEvent) {
         : /^\/(?:en\/)?contact(?:\/|$)/.test(url.pathname) ? 'contact'
         : /^\/(?:en\/)?services\/(?:ai-photo-booth|ai-kiosk|ai-scent-soulmate)(?:\/|$)/.test(url.pathname) ? 'product'
         // case: 사례 상세 (2026-12-27 — 홈 · 회사 소개 · 체험 상세의 사례 카드). 어느 사례인지는 바로 뒤 페이지뷰로 안다
-        : /^\/(?:en\/)?portfolio\/[^/]+/.test(url.pathname) ? 'case' : null
+        : /^\/(?:en\/)?portfolio\/[^/]+/.test(url.pathname) ? 'case'
+        // brief: 한 장 요약 (2026-12-30 — 체험·상품 상세 첫 화면)
+        : /^\/(?:en\/)?brief\/[^/]+/.test(url.pathname) ? 'brief' : null
       if (kind) trackEvent('click_cta', `${area}:${kind}`)
     }
   } catch {

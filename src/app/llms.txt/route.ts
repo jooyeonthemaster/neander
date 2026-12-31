@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { deviceFacts } from '@/data/device-facts';
 import { CONTACT, SITE_URL } from '@/lib/constants';
 import { experiences } from '@/data/experiences';
 import { CREDENTIALS_KO, INSIGHTS } from '@/data/insights';
@@ -30,12 +31,13 @@ export async function GET() {
 
   const body = `# 네안데르 (NEANDER, (주)네안데르)
 
-> 행사·팝업·축제·전시 현장에서 방문객이 직접 참여하는 AI 체험(AI 향수 만들기, AI 포토부스, AI 운세·진단 키오스크, 인터랙티브 미디어아트)을 기획·제작하고 장비와 운영 인력까지 보내 현장에서 운영하는 서울 마포구의 AI 체험 콘텐츠 회사입니다. 2022년 설립, 190건 이상의 행사를 운영했습니다. 웹사이트·AI 솔루션 개발(외주 개발·AX)도 합니다.
+> 행사·팝업·축제·전시 현장에서 방문객이 직접 참여하는 AI 체험(AI 향수 만들기, AI 포토부스, AI 운세·진단 키오스크, 인터랙티브 미디어아트)을 기획·제작하고 장비와 운영 인력까지 보내 현장에서 운영하는 서울 마포구의 AI 체험 콘텐츠 회사입니다. 2023년 설립. 웹사이트·AI 솔루션 개발(외주 개발·AX)도 합니다.
 
 - 누구를 위한 서비스인가: 브랜드 팝업, 기업 행사(시상식·송년회·워크숍·사내 행사), 지역 축제, 전시·박람회, 대학 행사, 공공기관·문화재단 체험 프로그램, 팬 이벤트·공연
 - 운영 지역: 전국 출장 운영 (서울 기준 금액, 지역별 운송비 추가). 제주 및 도서 지역은 운영하지 않습니다.
-- 견적: [온라인 견적](${SITE_URL}/quote)에서 행사 조건을 고르면 연락처 없이 금액을 바로 확인하고, 이름과 이메일을 남기면 내부 결재용 가견적서 PDF를 받을 수 있습니다. 모든 금액은 VAT 별도입니다.
+- 견적: [온라인 견적](${SITE_URL}/quote)에서 행사 조건을 고르면 연락처 없이 금액을 바로 확인하고, 이메일을 남기면 내부 결재용 가견적서 PDF를 받을 수 있습니다. 모든 금액은 VAT 별도입니다.
 - 문의: ${CONTACT.email} · ${CONTACT.phone} · [문의하기](${SITE_URL}/contact)
+- 행사 기획사·대행사: 고객사 행사에 AI 체험을 넣는 기획사는 온라인 견적에서 고객사 이름을 수신으로 한 가견적서 PDF와 내부 결재용 보고서를 바로 받고, 체험별 한 장 요약(사진 · 시작가 · 예시 견적 · 사례)을 제안서에 쓸 수 있습니다. 장비 운반 · 설치 · 운영 인력 · 철수는 네안데르가 맡습니다. [기획사·대행사 안내](${SITE_URL}/partners)
 
 ## 서비스와 시작가 (VAT 별도, 서울 기준)
 
@@ -51,6 +53,7 @@ ${byService('mediaArt').join('\n')}
 - 공간 디자인(부스·포토존): 조립식 부스 3×3m ${man(SPACE.booth3x3)}부터.
 - 커스텀 AI 콘텐츠 개발: ${man(CUSTOM.scope.standard)}부터.
 - 현장 운영 인력 1인 1일 ${man(COMMON.staffPerDay)}, 1일 기본 운영 ${COMMON.baseHours}시간.
+- 설치 조건: AI 포토부스 1대 ${deviceFacts('booth', 'ko').power}, AI 키오스크 1대 ${deviceFacts('kiosk', 'ko').power}, 인터넷 필요. 공간은 기기마다 ${deviceFacts('booth', 'ko').space}. 설치는 ${deviceFacts('booth', 'ko').setup}.
 
 ## 등록·신고 (향수 체험)
 
@@ -69,6 +72,7 @@ ${cases.join('\n')}
 
 - [체험서비스 소개](${SITE_URL}/services)
 - [온라인 견적](${SITE_URL}/quote)
+- [행사 기획사·대행사 안내](${SITE_URL}/partners)
 - [포트폴리오](${SITE_URL}/portfolio)
 - [회사 소개](${SITE_URL}/about)
 - [자주 묻는 질문](${SITE_URL}/faq)

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FAKE_ESTIMATE, closePreviewOptions, enterExperienceStep, mockQuoteSubmission, nextPreviewStep, openEstimateForm, openPreviewDetails, openPreviewOptions, openReportForm, openRequestForm, showOptionPage } from './helpers/quote-preview-options';
+import { FAKE_ESTIMATE, closePreviewOptions, enterExperienceStep, mockQuoteSubmission, nextPreviewStep, openEstimateForm, openQuoteSheet, openPreviewDetails, openPreviewOptions, openReportForm, openRequestForm, showOptionPage } from './helpers/quote-preview-options';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
 import { RECIPIENT_FALLBACK } from '../../src/lib/quote/catalog';
 import { QUOTE_STORAGE_KEY } from '../../src/components/quote-studio/history';
@@ -189,6 +189,7 @@ test('a saved draft restores, reloads and clears while issued estimate history s
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(section(page, 1)).toBeVisible();
   await expect.poll(() => savedPreview(page)).toEqual(selected);
+  await openQuoteSheet(page);
   await page.getByTestId('quote-clear').focus();
   await page.keyboard.press('Space');
   await expect.poll(async () => (await savedPreview(page)).items).toEqual([]);

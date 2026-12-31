@@ -117,7 +117,7 @@ function developmentItem(project: DevelopmentProject, lang: 'ko' | 'en'): GridIt
 }
 
 /** 성과 문구의 모든 마디가 '숫자 + 단위'일 때만 큰 숫자로 나눠 보여 준다.
-    "이틀간 316팀 완성 · 약 860명 참여" → 316 「팀 완성 · 이틀간」, 860 「명 참여 (약)」. 아니면 문장 그대로 둔다 */
+    "이틀간 00팀 완성 · 약 00명 참여" → 00 「팀 완성 · 이틀간」, 00 「명 참여 (약)」. 아니면 문장 그대로 둔다 */
 function resultStats(result: string): { value: string; label: string }[] | null {
   const parts = result.split(/\s+·\s+|,\s+/).filter(Boolean);
   if (parts.length === 0 || parts.length > 3) return null;

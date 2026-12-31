@@ -4,12 +4,13 @@
 // 관리자 화면이 저장된 키를 한글 이름으로 보여줄 때 함께 쓴다.
 // ============================================================
 
-export const CHANNELS = ['direct', 'search', 'social', 'ai', 'email', 'referral', 'campaign', 'booth'] as const
+export const CHANNELS = ['direct', 'search', 'paid', 'social', 'ai', 'email', 'referral', 'campaign', 'booth'] as const
 export type Channel = (typeof CHANNELS)[number]
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
   direct: '직접 유입',
   search: '검색',
+  paid: '검색 광고',
   social: '소셜·커뮤니티',
   ai: 'AI 서비스',
   email: '이메일',
@@ -21,6 +22,7 @@ export const CHANNEL_LABELS: Record<Channel, string> = {
 export const CHANNEL_DESCRIPTIONS: Record<Channel, string> = {
   direct: '주소 직접 입력, 북마크, 리퍼러를 남기지 않는 앱',
   search: '네이버·구글·다음 등 검색 결과와 지도',
+  paid: '네이버 파워링크 등 유료 광고 클릭',
   social: '인스타그램, 블로그, 카페, 카카오톡 등',
   ai: 'ChatGPT, Perplexity, Gemini 등 AI 답변의 링크',
   email: '웹메일에서 누른 링크',
@@ -43,6 +45,13 @@ const SOURCE_RULES: SourceRule[] = [
   { key: 'naver_cafe', label: '네이버 카페', channel: 'social', host: /^(m\.)?cafe\.naver\.com$/ },
   { key: 'naver_mail', label: '네이버 메일', channel: 'email', host: /^(m\.)?mail\.naver\.com$/ },
   { key: 'naver_place', label: '네이버 지도·플레이스', channel: 'search', host: /^(m\.|pcmap\.)?(map|place)\.naver\.com$/ },
+  {
+    key: 'naver_store',
+    label: '네이버 스마트스토어',
+    channel: 'referral',
+    host: /^(m\.)?(smartstore|brand)\.naver\.com$|^((m|search|msearch)\.)?shopping\.naver\.com$/,
+  },
+  { key: 'naver_clip', label: '네이버 클립', channel: 'social', host: /^(m\.)?clip\.naver\.com$/ },
   { key: 'naver', label: '네이버 검색', channel: 'search', host: /^((m|www)\.)?(search\.)?naver\.com$/ },
   // 카카오·다음
   { key: 'daum_mail', label: '다음 메일', channel: 'email', host: /^(m\.)?mail\.daum\.net$/ },
@@ -112,6 +121,10 @@ const UTM_SOURCE_ALIASES: Record<string, string> = {
   twitter: 'x',
   blog: 'naver_blog',
   naverblog: 'naver_blog',
+  smartstore: 'naver_store',
+  place: 'naver_place',
+  navermap: 'naver_place',
+  clip: 'naver_clip',
 }
 
 const EXTRA_SOURCE_LABELS: Record<string, string> = {
@@ -119,6 +132,13 @@ const EXTRA_SOURCE_LABELS: Record<string, string> = {
   unknown: '알 수 없음',
   'booth-photo': '부스 사진 QR',
   'booth-video': '부스 영상 QR',
+  naver_ads: '네이버 검색광고',
+  google_ads: 'Google 광고',
+  // docs/utm-guide.md 에서 정한 utm_source
+  mail_signature: '메일 서명',
+  brochure_pdf: '회사소개서 PDF',
+  portfolio_pdf: '포트폴리오 PDF',
+  press: '보도자료',
   ...IN_APP_LABELS,
 }
 
@@ -139,6 +159,25 @@ export function inAppLabel(key: string): string {
 // 분류 (서버 전용으로 쓰지만 순수 함수라 어디서든 import 가능)
 // ============================================================
 
+/** 광고 클릭 주소에 붙어 오는 값 (네이버 검색광고 자동 추적 파라미터, NaPm, 구글 gclid) */
+export const NAVER_AD_PARAMS = [
+  'n_media',
+  'n_query',
+  'n_keyword',
+  'n_keyword_id',
+  'n_ad_group',
+  'n_ad',
+  'n_rank',
+  'n_campaign_type',
+] as const
+
+export type AdParams = Partial<Record<(typeof NAVER_AD_PARAMS)[number], string>> & {
+  /** NaPm 원문 (예: ct=…|ci=…|tr=sa|hk=…) */
+  napm?: string
+  /** 구글 광고 클릭 식별자가 있었는지. 값 자체는 남기지 않는다 */
+  gclid?: boolean
+}
+
 export interface SessionOrigin {
   /** 세션 첫 페이지의 document.referrer (사이트 내부 이동이면 빈 문자열) */
   ref: string
@@ -149,6 +188,8 @@ export interface SessionOrigin {
     term?: string
     content?: string
   }
+  /** 광고를 눌러 들어왔을 때만 있다 (2026-12-30 이전 기록에는 없음) */
+  ad?: AdParams
   /** 세션 첫 페이지 경로 */
   landing: string
 }
@@ -214,8 +255,20 @@ export function boothSourceOf(landing: string | null | undefined): 'booth-photo'
   return /\/booth\/video(?:\/|$)/.test(landing ?? '') ? 'booth-video' : 'booth-photo'
 }
 
+const PAID_MEDIUMS = new Set(['cpc', 'ppc', 'paid', 'sa'])
+
 /**
- * 세션 시작 정보(첫 페이지·리퍼러·UTM)와 인앱 브라우저 여부로 유입 채널과 소스를 정한다.
+ * NaPm 의 tr 값 가운데 광고인 것. wcslog.js 가 광고 클릭으로 처리하는 값에서 골랐다:
+ * 파워링크(sa · sa2), 쇼핑검색(pla…), 브랜드검색(brnd · brz…), 파워컨텐츠(pwrcnt), 성과형 디스플레이(gfa · pmax)
+ */
+const NAPM_AD = /(?:^|\|)tr=(?:sa2?|pla[a-z]*|brnd|brz[a-z]*|pwrcnt|gfa|pmax)(?:_[a-z]+)?(?:\||$)/
+
+function isNaverAd(ad: AdParams | undefined): boolean {
+  return !!ad && (!!clean(ad.n_media, 100) || !!clean(ad.n_keyword, 100) || NAPM_AD.test(ad.napm ?? ''))
+}
+
+/**
+ * 세션 시작 정보(첫 페이지·리퍼러·UTM·광고 파라미터)와 인앱 브라우저 여부로 유입 채널과 소스를 정한다.
  * @param ownHosts 사이트 자신의 호스트 (여기서 온 리퍼러는 내부 이동으로 보고 직접 유입 처리)
  */
 export function classifyOrigin(
@@ -225,7 +278,11 @@ export function classifyOrigin(
 ): ClassifiedOrigin {
   const refUrl = parseReferrer(origin.ref)
   const refHost = refUrl && !ownHosts.includes(refUrl.hostname) ? refUrl.hostname.toLowerCase() : null
-  const keyword = clean(origin.utm.term, 100) ?? (refUrl && refHost ? extractKeyword(refUrl) : null)
+  const keyword =
+    clean(origin.ad?.n_keyword, 100) ??
+    clean(origin.ad?.n_query, 100) ??
+    clean(origin.utm.term, 100) ??
+    (refUrl && refHost ? extractKeyword(refUrl) : null)
 
   const utmSource = clean(origin.utm.source, 60)?.toLowerCase() ?? null
   const utmMedium = clean(origin.utm.medium, 60)?.toLowerCase() ?? null
@@ -239,6 +296,27 @@ export function classifyOrigin(
       medium: utmMedium,
       campaign: clean(origin.utm.campaign, 100),
       keyword: null,
+      referrer: refHost,
+    }
+  }
+
+  // 광고 클릭은 리퍼러가 네이버 검색이라 먼저 가려내지 않으면 무료 검색으로 섞인다
+  const paidSource = isNaverAd(origin.ad)
+    ? 'naver_ads'
+    : origin.ad?.gclid
+      ? 'google_ads'
+      : utmMedium && PAID_MEDIUMS.has(utmMedium)
+        ? utmSource
+          ? UTM_SOURCE_ALIASES[utmSource] ?? utmSource
+          : refHost ?? 'unknown'
+        : null
+  if (paidSource) {
+    return {
+      channel: 'paid',
+      source: paidSource,
+      medium: utmMedium ?? 'cpc',
+      campaign: clean(origin.utm.campaign, 100),
+      keyword,
       referrer: refHost,
     }
   }

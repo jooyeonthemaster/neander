@@ -103,16 +103,12 @@ export const TRACK_RECORD: Record<Lang, string[]> = {
 };
 
 /** 실적 숫자 — 홈 「WHO WE ARE」와 상품 가격표 · 견적 「가격 한눈에」 아래 실적 띠가 같이 쓴다 (2026-12-09 사용자: 가격 옆에 실적).
- *  모두 공개된 근거가 있는 값이다 (190+: 기존 홈 문구, 316팀: 안산 과학축제 2026 포트폴리오, 250명+: 한스경제 2026-09-08 보도). */
+ *  공개된 근거가 있는 값만 둔다 (250명+: 한스경제 2026-09-08 보도). 누적 행사 수와 행사별 참여 인원은 싣지 않는다 (2026-12-30 사용자). */
 export const TRACK_STATS: Record<Lang, { n: number; suffix: string; label: string; note: string }[]> = {
   ko: [
-    { n: 190, suffix: '+', label: '운영한 행사', note: '' },
-    { n: 316, suffix: '', label: '팀이 이틀 동안 완성', note: '안산사이언스밸리 과학축제 2026 · AI 포토부스' },
     { n: 250, suffix: '+', label: '명이 참여, 조기 마감', note: '평택 AI 페스타 2026 · AI 조향 (한스경제 보도)' },
   ],
   en: [
-    { n: 190, suffix: '+', label: 'events delivered', note: '' },
-    { n: 316, suffix: '', label: 'groups in two days', note: 'Ansan Science Festival 2026 · AI photo booth' },
     { n: 250, suffix: '+', label: 'guests, closed early', note: 'Pyeongtaek AI Festa 2026 · AI perfume (press report)' },
   ],
 };

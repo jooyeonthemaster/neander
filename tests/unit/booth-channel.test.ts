@@ -24,6 +24,13 @@ test('카카오톡 · 네이버 앱으로 열어도, 리퍼러 · utm 이 있어
   assert.deepEqual(pick('/booth/photo/xxx', '', '', { source: 'instagram', medium: 'social' }), ['booth', 'booth-photo']);
 });
 
+test('부스 QR 은 광고 표시가 붙어 있어도 광고보다 먼저, 다른 페이지의 광고 클릭은 유료 광고', () => {
+  const ad = { n_media: '27758', n_keyword: '포토부스 대여' };
+  const at = (landing: string) => classifyOrigin({ ref: '', utm: {}, ad, landing }, null, OWN).channel;
+  assert.equal(at('/booth/photo/xxx'), 'booth');
+  assert.equal(at('/quote'), 'paid');
+});
+
 test('영어 주소(/en/booth/video/…)도 부스 영상 QR', () => {
   assert.deepEqual(pick('/en/booth/video/xxx'), ['booth', 'booth-video']);
 });
@@ -84,7 +91,8 @@ test('세션 단위: 홈으로 들어와 나중에 부스 페이지를 보면 �
 test('집계: 부스 밖 페이지까지 간 부스 방문만 「홈으로 넘어간 손님」', () => {
   const ev = (sid: string, path: string, channel: AnalyticsEvent['channel'], s: number): AnalyticsEvent => ({
     id: `${sid}${s}`, type: 'pageview', name: null, label: null, path, locale: 'ko', vid: `v${sid}`, sid, new_visitor: true, entry: s === 0,
-    internal: false, channel, source: 'x', medium: null, campaign: null, keyword: null, referrer: null, landing: null, device: 'mobile',
+    internal: false, channel, source: 'x', medium: null, campaign: null, keyword: null, referrer: null, landing: null,
+    first_channel: null, first_source: null, first_keyword: null, first_landing: null, device: 'mobile',
     browser: 'Safari', os: 'iOS', inapp: null, country: 'KR', region: null, city: null, lang: 'ko', dur: 5000, scroll: 10,
     ts: new Date(Date.UTC(2026, 11, 31, 3, 0, s)),
   });

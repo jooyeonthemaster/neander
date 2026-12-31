@@ -6,6 +6,7 @@ import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
 import { redirect } from '@/i18n/navigation';
 import { QUOTE_HREF, getServiceContactHref } from '@/lib/constants';
 import { PageHero } from '@/components/site/PageHero';
+import { Link } from '@/i18n/navigation';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -83,6 +84,15 @@ export default async function ContactPage({ params, searchParams }: Props) {
             initialService={initialService}
             developmentInquiry={developmentInquiry}
           />
+          {/* 기획사·대행사 안내로 가는 길 (2026-12-30 — 새 페이지가 검색 · AI 검색에 걸리도록 내부 링크) */}
+          {!developmentInquiry && (
+            <p className="mt-10 text-sm text-paper/60 [word-break:keep-all]">
+              {locale === 'en' ? 'Planning for a client as an event agency? ' : '고객사 행사를 준비하는 기획사·대행사이신가요? '}
+              <Link href="/partners" className="font-semibold text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">
+                {locale === 'en' ? 'Estimates and proposal materials for agencies →' : '고객사 제안용 견적서 · 자료 안내 →'}
+              </Link>
+            </p>
+          )}
         </div>
       </section>
     </main>

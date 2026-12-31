@@ -14,7 +14,8 @@ import {
   RETIRED_PROGRAMS,
   formerProgramPillar,
 } from '@/data/experiences';
-import { DEFAULT_OG_IMAGE, localeAlternates, localePath } from '@/lib/seo';
+import { DEVICE_GROUPS } from '@/data/product-lines';
+import { localeAlternates, localePath, ogImageFor } from '@/lib/seo';
 import { getExperienceSpec } from '@/data/experience-specs';
 import { getExperienceImage } from '@/data/experience-images';
 import { getOnsiteFlow } from '@/data/onsite-flows';
@@ -25,6 +26,7 @@ import { getPhotoBoothTemplates } from '@/lib/quote/photo-booth-templates';
 import { formatPrice } from '@/lib/quote/format';
 import { serviceJsonLd, serviceLanding, serviceSearchDescription, serviceSearchTitle } from '@/lib/seo-service';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { deviceFacts } from '@/data/device-facts';
 import { GuideCards } from '@/components/services/GuideCards';
 import { guidesForExperience } from '@/data/event-guides';
 import { EXPERIENCE_PHOTOS, PROGRAM_CASES } from '@/data/experience-photos';
@@ -35,6 +37,7 @@ import { Reveal, ScrollWords } from '@/components/fx';
 import { ArrowLink, Btn, PhotoTag } from '@/components/site/ui';
 import { cn } from '@/lib/utils';
 import { ServiceHero, type HeroFact } from '@/components/services/detail/ServiceHero';
+import { HeroShareRow } from '@/components/services/detail/HeroShareRow';
 import { SectionHead } from '@/components/services/detail/SectionHead';
 import { DeviceFlow } from '@/components/services/DeviceFlow';
 import { TakeHome } from '@/components/services/TakeHome';
@@ -93,7 +96,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImageFor(`services-${slug}`, title)],
     },
   };
 }
@@ -155,6 +158,10 @@ export default async function ExperienceDetailPage({ params }: Props) {
     title: t(`${exp.useCasesKey}.${i}.title`),
     description: t(`${exp.useCasesKey}.${i}.description`),
   }));
+  // 「전체 보기」는 이 프로그램이 도는 기기의 목록으로 (2026-12-30 분류 버튼을 기기로 바꿨다)
+  const deviceGroup = DEVICE_GROUPS.find((g) => g.slugs.includes(slug))?.id;
+  const allLabel = deviceGroup === 'booth' ? (ko ? 'AI 포토부스 전체' : 'All AI Photo Booth programs')
+    : deviceGroup === 'kiosk' ? (ko ? 'AI 키오스크 전체' : 'All AI Kiosk programs') : (ko ? '체험 프로그램 전체' : 'All programs');
   const pillarName = pillar ? t(pillar.nameKey) : '';
   const industryName = industry ? t(industry.nameKey) : '';
 
@@ -180,17 +187,22 @@ export default async function ExperienceDetailPage({ params }: Props) {
       ? (ko ? '세로형 AI 키오스크 — 터치 화면 · 웹캠 · 80mm 영수증 프린터' : 'Portrait AI kiosk — touch screen, webcam, 80mm receipt printer')
       : (ko ? 'AI 포토부스 — 가로 화면 · DSLR 카메라 · 4×6 사진 프린터 · 조명' : 'AI photo booth — landscape screen, DSLR camera, 4×6 photo printer, light')
     : '';
+  // 포토부스 · 키오스크로 운영하는 체험은 확인된 설치 조건(전력 · 공간 · 설치 시간)을 보여 준다 — src/data/device-facts.ts
+  const device = quoteService === 'photoBooth' ? 'booth' : quoteService === 'rental' ? 'kiosk' : null;
+  const facts0 = device ? deviceFacts(device, lang) : null;
   const specRows = spec
     ? [
         ...(priceText ? [{ label: t('spec.startingPrice'), value: priceText }] : []),
         ...(deviceText ? [{ label: ko ? '기기' : 'Device', value: deviceText }] : []),
         { label: t('spec.input'), value: spec.input.map((k) => t(`spec.inputs.${k}`)).join(' · ') },
         { label: t('spec.output'), value: spec.text?.output?.[lang] ?? spec.output.map((k) => t(`spec.outputs.${k}`)).join(' · ') },
-        { label: t('spec.power'), value: t('spec.powerValue') },
+        { label: t('spec.power'), value: facts0?.power ?? t('spec.powerValue') },
         { label: t('spec.internet'), value: t('spec.internetValue') },
         { label: t('spec.minutes'), value: spec.text?.minutes?.[lang] ?? (spec.minutesPerGuest ? t('spec.minutesValue', { n: spec.minutesPerGuest }) : onRequest) },
-        { label: t('spec.throughput'), value: spec.guestsPerHour ? t('spec.countValue', { n: spec.guestsPerHour }) : onRequest },
-        { label: t('spec.footprint'), value: spec.footprint ?? onRequest },
+        // 확인된 값이 있을 때만 — 「상담 시 안내」로 비워 두면 공개하지 않는 처리 인원을 묻게 만든다 (2026-12-30 점검)
+        ...(spec.guestsPerHour ? [{ label: t('spec.throughput'), value: t('spec.countValue', { n: spec.guestsPerHour }) }] : []),
+        { label: t('spec.footprint'), value: spec.footprint ?? facts0?.space ?? onRequest },
+        ...(facts0 ? [{ label: ko ? '설치 시간' : 'Setup', value: facts0.setup }] : []),
         { label: t('spec.staff'), value: spec.text?.staff?.[lang] ?? (spec.staff ? t('spec.countValue', { n: spec.staff }) : onRequest) },
       ]
     : [];
@@ -249,6 +261,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
         primary={{ label: t('ctaQuote'), href: getServiceContactHref(slug) }}
         secondary={{ label: t('inquiryBtn'), href: getServiceContactHref(slug, false) }}
         facts={facts}
+        extra={<HeroShareRow slug={slug} name={name} lang={lang} />}
       />
 
       {/* ── OVERVIEW ───────────────────────────────────── */}
@@ -407,7 +420,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
             <div className="wrap section-y">
               <SectionHead no={next()} label="PRICE" en={['CLEAR', 'PRICING.']} ko={ko ? '가격 안내' : undefined} />
               <div className="mt-12"><ProductPricing service="acscent" locale={locale} /></div>
-              {landing && <p className="mt-6"><ArrowLink href={landing.href}>{landing.text}</ArrowLink></p>}
+              {landing && <p className="mt-6"><ArrowLink href={landing.href}>{landing.text.replace(/ →$/, '')}</ArrowLink></p>}
             </div>
           </section>
         </>
@@ -465,7 +478,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
       {related.length > 0 && (
         <section className="border-t border-paper/10 bg-ink">
           <div className="wrap section-y">
-            <SectionHead no={next()} label="MORE" en={['RELATED.']} ko={ko ? t('relatedExperiences') : undefined} aside={<Btn href={`/services?pillar=${exp.pillar}`} arrow>{ko ? `${pillarName} 전체` : `All ${pillarName}`}</Btn>} />
+            <SectionHead no={next()} label="MORE" en={['RELATED.']} ko={ko ? t('relatedExperiences') : undefined} aside={<Btn href={deviceGroup ? `/services?device=${deviceGroup}` : '/services#experiences'} arrow>{allLabel}</Btn>} />
             <ul className="mt-12 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((r, i) => {
                 const rPillar = getPillarById(r.pillar);

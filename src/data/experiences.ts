@@ -130,7 +130,7 @@ const industryCatalog: Industry[] = [
     id: 'festival',
     nameKey: 'industries.festival',
     icon: 'party',
-    experiences: ['fest-01', 'fest-02', 'fest-03', 'fest-04', 'fest-05'],
+    experiences: ['fest-01', 'fest-02', 'fest-03', 'fest-04', 'fest-05', 'fest-06'],
   },
   {
     id: 'corporate',
@@ -161,6 +161,7 @@ const experienceCatalog: Experience[] = [
   { id: 'beauty-03', slug: 'ai-virtual-makeup', pillar: 'ai-photo', industry: 'beauty', nameKey: 'exp.beauty03.name', oneLinerKey: 'exp.beauty03.oneLiner', descriptionKey: 'exp.beauty03.description', featuresKey: 'exp.beauty03.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.beauty03.processSteps', highlightCount: 3, highlightsKey: 'exp.beauty03.highlights', useCaseCount: 3, useCasesKey: 'exp.beauty03.useCases' },
   { id: 'beauty-04', slug: 'ai-scent-soulmate', pillar: 'ai-creative', industry: 'beauty', nameKey: 'exp.beauty04.name', oneLinerKey: 'exp.beauty04.oneLiner', descriptionKey: 'exp.beauty04.description', featuresKey: 'exp.beauty04.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.beauty04.processSteps', highlightCount: 3, highlightsKey: 'exp.beauty04.highlights', useCaseCount: 3, useCasesKey: 'exp.beauty04.useCases' },
   { id: 'beauty-05', slug: 'ai-nail-designer', pillar: 'ai-creative', industry: 'beauty', nameKey: 'exp.beauty05.name', oneLinerKey: 'exp.beauty05.oneLiner', descriptionKey: 'exp.beauty05.description', featuresKey: 'exp.beauty05.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.beauty05.processSteps', highlightCount: 3, highlightsKey: 'exp.beauty05.highlights', useCaseCount: 3, useCasesKey: 'exp.beauty05.useCases' },
+  { id: 'beauty-06', slug: 'ai-personal-color-photobooth', pillar: 'ai-photo', industry: 'beauty', nameKey: 'exp.beauty06.name', oneLinerKey: 'exp.beauty06.oneLiner', descriptionKey: 'exp.beauty06.description', featuresKey: 'exp.beauty06.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.beauty06.processSteps', highlightCount: 3, highlightsKey: 'exp.beauty06.highlights', useCaseCount: 3, useCasesKey: 'exp.beauty06.useCases' },
 
   // ── F&B ──
   { id: 'fnb-01', slug: 'ai-sommelier', pillar: 'ai-diagnosis', industry: 'fnb', nameKey: 'exp.fnb01.name', oneLinerKey: 'exp.fnb01.oneLiner', descriptionKey: 'exp.fnb01.description', featuresKey: 'exp.fnb01.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.fnb01.processSteps', highlightCount: 3, highlightsKey: 'exp.fnb01.highlights', useCaseCount: 3, useCasesKey: 'exp.fnb01.useCases' },
@@ -194,6 +195,8 @@ const experienceCatalog: Experience[] = [
   { id: 'fest-03', slug: 'ai-palm-reading', pillar: 'ai-fortune', industry: 'festival', nameKey: 'exp.fest03.name', oneLinerKey: 'exp.fest03.oneLiner', descriptionKey: 'exp.fest03.description', featuresKey: 'exp.fest03.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.fest03.processSteps', highlightCount: 3, highlightsKey: 'exp.fest03.highlights', useCaseCount: 3, useCasesKey: 'exp.fest03.useCases' },
   { id: 'fest-04', slug: 'ai-caricature-artist', pillar: 'ai-creative', industry: 'festival', nameKey: 'exp.fest04.name', oneLinerKey: 'exp.fest04.oneLiner', descriptionKey: 'exp.fest04.description', featuresKey: 'exp.fest04.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.fest04.processSteps', highlightCount: 3, highlightsKey: 'exp.fest04.highlights', useCaseCount: 3, useCasesKey: 'exp.fest04.useCases' },
   { id: 'fest-05', slug: 'ai-aura-reading', pillar: 'ai-fortune', industry: 'festival', nameKey: 'exp.fest05.name', oneLinerKey: 'exp.fest05.oneLiner', descriptionKey: 'exp.fest05.description', featuresKey: 'exp.fest05.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.fest05.processSteps', highlightCount: 3, highlightsKey: 'exp.fest05.highlights', useCaseCount: 3, useCasesKey: 'exp.fest05.useCases' },
+  // 2026-12-31 타로(TAROT!) — 상세 페이지 없이 기기별 전체 목록에만 나온다 (publishedSlugs 에 넣지 않음)
+  { id: 'fest-06', slug: 'ai-tarot-reading', pillar: 'ai-fortune', industry: 'festival', nameKey: 'exp.fest06.name', oneLinerKey: 'exp.fest06.oneLiner', descriptionKey: 'exp.fest06.description', featuresKey: 'exp.fest06.features', featureCount: 3, processStepCount: 3, processStepsKey: 'exp.fest06.processSteps', highlightCount: 3, highlightsKey: 'exp.fest06.highlights', useCaseCount: 3, useCasesKey: 'exp.fest06.useCases' },
 
   // ── Corporate ──
   { id: 'corp-01', slug: 'ai-brand-avatar', pillar: 'ai-photo', industry: 'corporate', nameKey: 'exp.corp01.name', oneLinerKey: 'exp.corp01.oneLiner', descriptionKey: 'exp.corp01.description', featuresKey: 'exp.corp01.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.corp01.processSteps', highlightCount: 3, highlightsKey: 'exp.corp01.highlights', useCaseCount: 3, useCasesKey: 'exp.corp01.useCases' },
@@ -215,10 +218,14 @@ const experienceCatalog: Experience[] = [
   { id: 'wed-04', slug: 'ai-memory-movie', pillar: 'ai-creative', industry: 'wedding', nameKey: 'exp.wed04.name', oneLinerKey: 'exp.wed04.oneLiner', descriptionKey: 'exp.wed04.description', featuresKey: 'exp.wed04.features', featureCount: 5, processStepCount: 3, processStepsKey: 'exp.wed04.processSteps', highlightCount: 3, highlightsKey: 'exp.wed04.highlights', useCaseCount: 3, useCasesKey: 'exp.wed04.useCases' },
 ];
 
+/** 운영 사진은 있지만 상세 페이지를 아직 만들지 않은 프로그램 — 목록에만 나온다 (2026-12-31) */
+const LIST_ONLY = new Set(['ai-tarot-reading']);
+
 // Keep unlisted programs in the source for demos shared on request.
 // Every public list, related recommendation and service route uses this selection.
 const publishedSlugs = new Set([
   'ai-personal-color',
+  'ai-personal-color-photobooth',
   'ai-skincare-analysis',
   'ai-sommelier',
   'ai-style-profiler',
@@ -231,7 +238,7 @@ const publishedSlugs = new Set([
   'ai-caricature-artist',
   'ai-stamp-tour',
   'ai-couple-chemistry',
-  ...Object.keys(EXPERIENCE_PHOTOS),
+  ...Object.keys(EXPERIENCE_PHOTOS).filter((slug) => !LIST_ONLY.has(slug)),
 ]);
 
 experienceCatalog.push({
@@ -270,6 +277,11 @@ export const industries: Industry[] = industryCatalog
 /** 개편 전에는 모든 프로그램에 상세 주소(/services/<slug>)가 있었다 — 지금 공개하지 않는 프로그램의 예전 분류 (2026-11-27: 22곳이 404였다) */
 export function formerProgramPillar(slug: string): PillarId | null {
   return experienceCatalog.find((e) => e.slug === slug)?.pillar ?? null;
+}
+
+/** 상세 페이지가 없는 프로그램까지 포함해 찾는다 — 기기별 전체 목록의 이름 · 한 줄 설명 · 분류용 */
+export function getCatalogExperience(slug: string): Experience | undefined {
+  return experienceCatalog.find((e) => e.slug === slug);
 }
 
 export function getExperienceBySlug(slug: string): Experience | undefined {

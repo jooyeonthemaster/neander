@@ -7,9 +7,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'motion/react';
 import { Input, Textarea, Select } from '@/components/ui';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { createInquiry } from '@/lib/firebase/inquiries';
 import { trackEvent } from '@/lib/analytics/tracker';
+import { sendNaverLead } from '@/lib/analytics/naver-wcs';
 import { getExperienceBySlug } from '@/data/experiences';
 import { REFERRAL_OPTIONS } from '@/lib/inquiry-referral';
 
@@ -26,6 +29,8 @@ const contactSchema = z.object({
   // 2026-12-12: 10자 이상 → 비어 있지만 않으면 된다. 문의 페이지 25명 중 4명만 보냈고 30초 넘게 머물고 안 보낸 사람이 8명.
   //   (Firestore 규칙에는 최소 길이가 없다 — 짧은 「전화 주세요」도 받는다)
   message: z.string().trim().min(1, 'required').max(MAX_LENGTH.message, 'maxLength'),
+  // 개인정보 수집 · 이용 동의 — 견적 · 자료 받기 폼과 같게 (2026-12-30 점검). 저장하는 값은 아니다
+  consent: z.boolean().refine((value) => value, 'consent'),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -64,6 +69,7 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
       subject: developmentInquiry ? 'development' : 'general',
       referral: '',
       message: '',
+      consent: false,
     },
   });
 
@@ -99,6 +105,7 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
         referral: data.referral || null,
       });
       trackEvent('inquiry_submit', 'contact');
+      sendNaverLead();
       setStatus('success');
       reset();
     } catch (error) {
@@ -276,6 +283,15 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
                 />
               )}
             />
+
+            {/* 수집 항목 · 보관 기간은 개인정보처리방침(src/data/privacy-policy.ts)의 문의 항목과 같게 둔다 */}
+            <div>
+              <label data-track="consent" className={cn('flex items-start gap-3 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500', errors.consent && 'ring-1 ring-red-300')}>
+                <Checkbox {...register('consent')} aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'contact-consent-error' : undefined} className="mt-0.5 size-4" />
+                <span>{t('form.consent')} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{t('form.privacy')}</Link></span>
+              </label>
+              {errors.consent && <p id="contact-consent-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{t('form.consentRequired')}</p>}
+            </div>
 
             {/* Submit button */}
             <motion.button

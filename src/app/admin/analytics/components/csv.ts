@@ -1,4 +1,13 @@
-import { emptySummary, metricsOf, type Summary } from '@/lib/analytics/aggregate'
+import {
+  emptyFunnelStats,
+  emptySummary,
+  FUNNEL_DIMENSIONS,
+  FUNNEL_TOUCHES,
+  metricsOf,
+  sortedFunnel,
+  type Summary,
+} from '@/lib/analytics/aggregate'
+import { FUNNEL_DIMENSION_LABELS, FUNNEL_TOUCH_LABELS, funnelLabel } from './funnel-label'
 import { pastDays, type Report } from '../useAnalyticsReport'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -6,7 +15,8 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 // 보고용으로 기간 데이터를 CSV로 내려받는다 (엑셀에서 바로 열 수 있게 BOM을 붙인다)
 
 function escape(value: string | number): string {
-  const text = String(value)
+  // 검색어·유입 소스는 주소에서 온 값이라, 엑셀이 수식으로 읽지 않게 막는다
+  const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value)
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
@@ -59,6 +69,33 @@ export function buildCsv(report: Report): string {
         .map(escape)
         .join(',')
     )
+  }
+
+  // 문의로 이어진 방문 — 화면의 전환 버튼마다 나오는 표를 모두 넣는다
+  lines.push('')
+  lines.push(['문의로 이어진 방문', '기준', '항목', '채널', '세션', '견적 시작', '견적 요청', '문의', '문의 전환율(%)'].join(','))
+  const funnels = report.current.funnels ?? emptyFunnelStats()
+  for (const dimension of FUNNEL_DIMENSIONS) {
+    for (const touch of FUNNEL_TOUCHES) {
+      for (const [key, stat] of sortedFunnel(funnels[touch][dimension])) {
+        const { label, meta } = funnelLabel(dimension, key)
+        lines.push(
+          [
+            FUNNEL_DIMENSION_LABELS[dimension],
+            FUNNEL_TOUCH_LABELS[touch],
+            label,
+            meta ?? '',
+            stat.ss,
+            stat.view,
+            stat.request,
+            stat.inquiry,
+            Math.round((stat.inquiry / stat.ss) * 1000) / 10,
+          ]
+            .map(escape)
+            .join(',')
+        )
+      }
+    }
   }
 
   return `﻿${lines.join('\n')}`

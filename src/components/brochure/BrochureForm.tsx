@@ -5,6 +5,7 @@ import { COMPANY_PROFILE, PORTFOLIO_FULL } from '@/data/portfolio-downloads';
 import { useLocale } from 'next-intl';
 import { Input, Textarea } from '@/components/ui';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MarketingConsent } from '@/components/site/MarketingConsent';
 import { Link } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics/tracker';
 
@@ -17,7 +18,7 @@ const COPY = {
     consent: '자료 발송과 상담 연락을 위해 이름·이메일·회사명을 수집하며, 요청일로부터 1년간 보관합니다. 동의하지 않으면 요청할 수 없습니다.',
     privacy: '개인정보처리방침',
     pick: '받을 자료',
-    docs: { portfolio: ['체험서비스 포트폴리오', `${PORTFOLIO_FULL.pages}쪽 · 프로그램 33가지 · 행사 사례 27곳`], profile: ['회사소개서', `${COMPANY_PROFILE.pages}쪽 · 회사 개요 · 서비스 · 대표 사례`] },
+    docs: { portfolio: ['체험서비스 포트폴리오', `${PORTFOLIO_FULL.pages}쪽 · 프로그램 35가지 · 실제 운영 사례`], profile: ['회사소개서', `${COMPANY_PROFILE.pages}쪽 · 회사 개요 · 서비스 · 대표 사례`] },
     submit: { portfolio: '포트폴리오 받기', profile: '회사소개서 받기' },
     sending: '준비 중…',
     doneTitle: '다운로드가 시작됩니다',
@@ -34,7 +35,7 @@ const COPY = {
     consent: 'We collect your name, email and company to send the document and follow up, and keep them for 1 year. You cannot request it without consenting.',
     privacy: 'Privacy Policy',
     pick: 'Document',
-    docs: { portfolio: ['Experience portfolio', `${PORTFOLIO_FULL.pages} pages · 33 programs · 27 events`], profile: ['Company profile', `${COMPANY_PROFILE.pages} pages · overview · services · featured events`] },
+    docs: { portfolio: ['Experience portfolio', `${PORTFOLIO_FULL.pages} pages · 35 programs · real projects`], profile: ['Company profile', `${COMPANY_PROFILE.pages} pages · overview · services · featured events`] },
     submit: { portfolio: 'Get the portfolio', profile: 'Get the company profile' },
     sending: 'Preparing…',
     doneTitle: 'Your download is starting',
@@ -66,6 +67,7 @@ export function BrochureForm() {
       company: String(form.get('company') ?? '').trim(),
       purpose: String(form.get('purpose') ?? '').trim(),
       consent: form.get('consent') === 'on',
+      marketing: form.get('marketing') === 'on',
       locale,
       doc,
     };
@@ -145,6 +147,7 @@ export function BrochureForm() {
           </Link>
         </span>
       </label>
+      <MarketingConsent lang={locale === 'en' ? 'en' : 'ko'} years={1} className="text-sm text-slate-600" />
       {status === 'error' && (
         <p className="text-sm text-red-600" role="alert">{message}</p>
       )}

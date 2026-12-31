@@ -201,6 +201,9 @@ export default function AdminInquiriesPage() {
                       <span className="px-2 py-0.5 rounded-full bg-gray-100 text-xs font-medium text-gray-600">
                         {item.kind === 'quote' ? '견적 요청' : '일반 문의'}
                       </span>
+                      {item.marketing_opt_in && (
+                        <span className="px-2 py-0.5 rounded-full bg-sky-100 text-xs font-medium text-sky-700">제안 메일 동의</span>
+                      )}
                       <span className="text-xs text-gray-400">{formatDate(item.created_at)}</span>
                     </div>
                     <h2 className="mt-2 text-base font-semibold text-gray-900">

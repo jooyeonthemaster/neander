@@ -30,6 +30,7 @@ export interface ExperienceSpec {
 
 export const EXPERIENCE_SPECS: Record<string, ExperienceSpec> = {
   'ai-personal-color': { input: ['touch'], output: ['print', 'qr'] }, // AI 퍼스널 컬러 진단
+  'ai-personal-color-photobooth': { input: ['camera', 'touch'], output: ['print', 'qr'] }, // TONE! 퍼스널 컬러 포토부스 (진단 카드 · 컬러 포스터 4×6 인화 + QR 저장)
   'ai-skincare-analysis': { input: ['camera', 'touch'], output: ['print'] }, // AI 스킨케어 분석관
   'ai-virtual-makeup': { input: ['camera', 'touch'], output: ['print', 'qr'] }, // AI 버추얼 메이크업 스튜디오
   // 시간당 인원은 조향 1팀(조향사 1 + 보조 1) 기준, 온라인 견적 카탈로그 값 (2026-11-11 확인)
@@ -63,7 +64,7 @@ export const EXPERIENCE_SPECS: Record<string, ExperienceSpec> = {
   'ai-timecapsule-photo': { input: ['camera', 'touch'], output: ['print', 'qr'] }, // AI 타임캡슐 포토 (안산 과학축제 2026: 네 컷 띠지 인화 + QR 저장)
   'ai-fortune-robot': { input: ['touch'], output: ['print'] }, // AI 원소 운세
   'ai-face-reading': { input: ['camera', 'touch'], output: ['print'] }, // AI 관상 분석
-  'ai-palm-reading': { input: ['camera', 'touch'], output: ['print'] }, // AI 손금 로봇
+  'ai-palm-reading': { input: ['camera', 'touch'], output: ['print'] }, // AI 손금
   'ai-caricature-artist': { input: ['camera', 'touch'], output: ['print'] }, // AI 캐리커처 아티스트
   'ai-aura-reading': { input: ['camera', 'touch'], output: ['print'] }, // AI 오라 리딩
   'ai-brand-avatar': { input: ['camera', 'touch'], output: ['print'] }, // AI 브랜드 아바타 메이커

@@ -29,11 +29,21 @@ export function referralLabel(value: string | null | undefined, locale: 'ko' | '
 /* ── 방문 기록에서 읽은 유입 경로를 사람이 읽는 문장으로 ───────── */
 
 
-function originText(channel: string | null, source: string | null): string {
-  if (!channel) return '-'
+/** '네이버 검색' · '네이버 검색광고' → '네이버' (채널 이름이 앞에 따로 붙을 때) */
+function shortSource(source: string): string {
+  return sourceLabel(source).replace(/ (검색|검색광고|광고)$/, '')
+}
+
+/** 이번 방문: 채널과 소스를 나눠 적는다 (예: 검색 광고 · 네이버) */
+function currentText(channel: string, source: string | null): string {
   const label = CHANNEL_LABELS[channel as Channel] ?? channel
-  if (!source || source === 'direct' || channel === 'direct') return label
-  return `${sourceLabel(source)} (${label})`
+  return !source || channel === 'direct' ? label : `${label} · ${shortSource(source)}`
+}
+
+/** 첫 방문: 소스 이름 하나로 줄인다 (예: 네이버 검색) */
+function firstText(channel: string, source: string | null): string {
+  if (!source || channel === 'direct') return CHANNEL_LABELS[channel as Channel] ?? channel
+  return sourceLabel(source)
 }
 
 function kstDate(iso: string): string {
@@ -41,15 +51,21 @@ function kstDate(iso: string): string {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`
 }
 
-/** 예: "ChatGPT (AI 서비스) → /services · 첫 방문 11/9 직접 유입 → / · 4번째 방문" */
+/**
+ * 예: 검색 광고 · 네이버 · "졸업식포토부스" · 도착 /insights/graduation-ai-photo-booth
+ *     · 첫 방문: 네이버 검색 "ai 포토부스" (12/28) · 방문 3회
+ */
 export function describeAttribution(a: InquiryAttribution | null | undefined): string | null {
-  if (!a) return null
-  const parts = [`${originText(a.channel, a.source)} → ${a.landing || '/'}`]
+  if (!a?.channel) return null
+  const parts = [currentText(a.channel, a.source)]
+  if (a.keyword) parts.push(`"${a.keyword}"`)
+  parts.push(`도착 ${a.landing || '/'}`)
+  if (a.campaign) parts.push(`캠페인 ${a.campaign}`)
   const sameAsFirst = a.first_channel === a.channel && a.first_source === a.source && a.first_landing === a.landing
   if (a.first_at && a.first_channel && !(sameAsFirst && (a.visits ?? 1) <= 1)) {
-    parts.push(`첫 방문 ${kstDate(a.first_at)} ${originText(a.first_channel, a.first_source)} → ${a.first_landing || '/'}`)
+    const keyword = a.first_keyword ? ` "${a.first_keyword}"` : ''
+    parts.push(`첫 방문: ${firstText(a.first_channel, a.first_source)}${keyword} (${kstDate(a.first_at)})`)
   }
-  if (a.visits && a.visits > 1) parts.push(`${a.visits}번째 방문`)
-  if (a.campaign) parts.push(`캠페인 ${a.campaign}`)
+  if (a.visits && a.visits > 1) parts.push(`방문 ${a.visits}회`)
   return parts.join(' · ')
 }

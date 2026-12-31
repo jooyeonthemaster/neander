@@ -33,9 +33,11 @@ interface ServiceHeroProps {
   primary: { label: string; href: LinkHref };
   secondary?: { label: string; href: LinkHref };
   facts: HeroFact[];
+  /** 버튼 줄 아래 작은 버튼들 (동료에게 공유 · 한 장 요약 — 2026-12-30) */
+  extra?: ReactNode;
 }
 
-export function ServiceHero({ eyebrow, nameEn, nameKo, lead, image, imageAlt, caption, imagePosition, crumbs, primary, secondary, facts }: ServiceHeroProps) {
+export function ServiceHero({ eyebrow, nameEn, nameKo, lead, image, imageAlt, caption, imagePosition, crumbs, primary, secondary, facts, extra }: ServiceHeroProps) {
   const lines = displayLines(nameEn);
   return (
     <section className="under-header relative isolate flex min-h-[min(58rem,100svh)] flex-col justify-end overflow-hidden bg-ink">
@@ -64,6 +66,7 @@ export function ServiceHero({ eyebrow, nameEn, nameKo, lead, image, imageAlt, ca
               <Btn href={primary.href} variant="fill" arrow>{primary.label}</Btn>
               {secondary && <Btn href={secondary.href}>{secondary.label}</Btn>}
             </div>
+            {extra && <div className="rise mt-3 flex flex-wrap gap-3" data-cta-area="service_hero" style={{ '--i': lines.length + 5 } as React.CSSProperties}>{extra}</div>}
           </div>
 
           {facts.length > 0 && (

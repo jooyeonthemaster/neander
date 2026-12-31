@@ -216,12 +216,6 @@ export const PHOTO_BOOTH = {
    *  2026-11-27 400만 → 2026-12-01 500만 (사용자): 400만이면 6일(하루 단위 420만)보다 7일이 싸지는 역전이 있었다.
    *  시세 — 일반 부스 1개월 300만(포토네모), AI 부스는 1일 100만 + 하루 35만(치키) · 월 가격 비공개. */
   monthlyPerBooth: 5_000_000,
-  /** 부스 1대가 시간당 받을 수 있는 인원 — 넘으면 견적 화면이 「부스를 늘리세요」라고 알린다 (2026-12-09 사용자).
-   *  standard: 1인 약 1.5~2분(롯데 견적 26-281 「시간당 최대 약 30명」)에서 교대 여유를 뺀 값.
-   *  reading: 생년월일 입력·풀이를 읽는 테마는 1인 3~5분(대전 견적 26-249 원가표 「시간당 12~20명」의 가운데). */
-  guestsPerHour: { standard: 25, reading: 15 },
-  /** reading 속도로 세는 테마 (photo-booth-templates.ts 의 slug) */
-  readingTemplates: ['ai-fortune-robot', 'ai-face-reading', 'ai-palm-reading'] as readonly string[],
 };
 
 /** 오래 운영하는 행사 (2026-11-27 사용자): 운영일이 minDays 이상이고 하루 단위 요금이 상시 운영(월 단위)보다 비싸면

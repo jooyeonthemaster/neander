@@ -6,6 +6,7 @@
    · 1인 소요 시간처럼 재지 않은 수치는 쓰지 않는다 (experience-specs.ts 규칙)
    ───────────────────────────────────────────────────────── */
 import { COMMON, CUSTOM_DEV, KIOSK, PHOTO_BOOTH } from '@/lib/quote/catalog';
+import { deviceFacts, deviceFaq } from './device-facts';
 import { phonesText } from '@/lib/constants';
 import { formatPrice } from '@/lib/quote/format';
 import { BOOTH_PROGRAMS, KIOSK_PROGRAMS } from './product-lines';
@@ -58,7 +59,8 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
     const n = BOOTH_PROGRAMS.length;
     return {
       path: '/services/ai-photo-booth',
-      metaTitle: ko ? `AI 포토부스 — 테마 ${n}종 · 가격 · 진행 순서` : `AI Photo Booth — ${n} themes, pricing and how it works`,
+      // 검색하는 말(「포토부스 대여」)과 가격을 앞에 (2026-12-30 검색 유입 정비)
+      metaTitle: ko ? `AI 포토부스 대여 — 1일 ${p(PHOTO_BOOTH.firstBooth)}부터 · 기업행사·축제·졸업식 · 테마 ${n}종` : `AI Photo Booth Rental — from ${p(PHOTO_BOOTH.firstBooth)} a day · ${n} themes`,
       metaDescription: ko
         ? `촬영한 사진을 AI가 행사 테마 속 모습으로 바꾸고 그 자리에서 4×6으로 인화합니다. 1대 1일 ${p(PHOTO_BOOTH.firstBooth)}부터(VAT 별도, 서울 기준), 최대 ${PHOTO_BOOTH.maxBooths}대 동시 운영. 실제 프로그램 화면과 운영 사례를 확인하세요.`
         : `AI restyles each guest photo into your event theme and prints it as a 4×6 on the spot. From ${p(PHOTO_BOOTH.firstBooth)} per booth per day (excl. VAT, Seoul), up to ${PHOTO_BOOTH.maxBooths} booths at once.`,
@@ -67,12 +69,12 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
         : 'Shoot, choose, transform, take it home.\nA scene from your event becomes each guest’s photo.',
       numbers: ko
         ? [
-            { value: '316', unit: '팀', label: '이틀 동안 완성', note: '안산사이언스밸리 과학축제 2026' },
+            { value: '4×6', label: '사진을 그 자리에서 인화', note: 'QR로 휴대폰에도 저장' },
             { value: String(PHOTO_BOOTH.maxBooths), unit: '대', label: '까지 동시 운영', note: '평택 AI 페스타 2026에서 3대 운영' },
             { value: String(n), unit: '종', label: '바로 쓰는 AI 테마', note: '행사 전용 스타일 추가 가능' },
           ]
         : [
-            { value: '316', label: 'groups in two days', note: 'Ansan Science Festival 2026' },
+            { value: '4×6', label: 'photo printed on the spot', note: 'Also saved to phones by QR' },
             { value: String(PHOTO_BOOTH.maxBooths), label: 'booths at once', note: 'Three ran at Pyeongtaek AI Festa 2026' },
             { value: String(n), label: 'ready-made AI themes', note: 'Dedicated styles available' },
           ],
@@ -93,6 +95,9 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
             { label: '상시 운영', value: `대당 월 ${p(PHOTO_BOOTH.monthlyPerBooth)} · 인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함` },
             { label: '운영 인력', value: `별도 · 1명 1일 ${p(COMMON.staffPerDay)}` },
             { label: '운영 시간', value: `1일 기본 ${COMMON.baseHours}시간` },
+            { label: '전력', value: deviceFacts('booth', 'ko').power },
+            { label: '설치 공간', value: deviceFacts('booth', 'ko').space },
+            { label: '설치 시간', value: deviceFacts('booth', 'ko').setup },
           ]
         : [
             { label: 'Device', value: 'Landscape screen, DSLR camera, 4×6 photo printer, light' },
@@ -103,6 +108,9 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
             { label: 'Long-term', value: `${p(PHOTO_BOOTH.monthlyPerBooth)} per booth per month · ${PHOTO_BOOTH.printsPerRoll} prints a month` },
             { label: 'Staff', value: `Extra · ${p(COMMON.staffPerDay)} per person per day` },
             { label: 'Hours', value: `${COMMON.baseHours} hours per day as standard` },
+            { label: 'Power', value: deviceFacts('booth', 'en').power },
+            { label: 'Space', value: deviceFacts('booth', 'en').space },
+            { label: 'Setup', value: deviceFacts('booth', 'en').setup },
           ],
       lineupSub: ko ? '같은 부스에 행사에 맞는 테마를 담습니다.' : 'One booth, themed for your event.',
       caseSlugs: ['nh-securities-the-stars-100-2026', 'jimff-winter-jimfflex-booth-2026', 'ansan-science-festival-2026', 'kwave-dance-festival-2026', 'sowon-festa-saju-photobooth-2026', 'pyeongtaek-ai-festa-2026'],
@@ -112,6 +120,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
             { q: '한 번에 몇 대까지 운영할 수 있나요?', a: `최대 ${PHOTO_BOOTH.maxBooths}대까지 함께 운영합니다. 첫 부스는 1일 ${p(PHOTO_BOOTH.firstBooth)}, 2 · 3번째 부스는 대당 ${p(PHOTO_BOOTH.extraBooth)}입니다.` },
             { q: '행사 전용 테마를 만들 수 있나요?', a: `준비된 테마는 기본 ${PHOTO_BOOTH.includedStyles}종이 포함되고 1종 추가마다 ${p(PHOTO_BOOTH.extraStyle)}입니다. 행사만을 위한 전용 AI 스타일은 1종 ${p(CUSTOM_DEV.boothStyle)}(${CUSTOM_DEV.leadDays.style}일 전 확정), 화면과 프레임까지 바꾸는 커스텀은 ${p(CUSTOM_DEV.booth.flow)}(${weeks(CUSTOM_DEV.leadDays.flow)}주 전 확정)입니다.` },
             { q: '인화는 몇 장까지 되나요?', a: `인화지 1롤(${PHOTO_BOOTH.printsPerRoll}장)이 기본으로 포함됩니다. 더 필요하면 1롤에 ${p(PHOTO_BOOTH.extraPrintRoll)}으로 추가합니다.` },
+            deviceFaq('booth', 'ko'),
             prep,
             region,
           ]
@@ -119,6 +128,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
             { q: 'How many booths can run at once?', a: `Up to ${PHOTO_BOOTH.maxBooths}. The first booth is ${p(PHOTO_BOOTH.firstBooth)} per day; the 2nd and 3rd are ${p(PHOTO_BOOTH.extraBooth)} each.` },
             { q: 'Can you make a theme just for our event?', a: `${PHOTO_BOOTH.includedStyles} ready-made styles are included and each extra one is ${p(PHOTO_BOOTH.extraStyle)}. A dedicated AI style is ${p(CUSTOM_DEV.boothStyle)} (confirm ${CUSTOM_DEV.leadDays.style} days ahead); customizing screens and frames is ${p(CUSTOM_DEV.booth.flow)} (confirm ${weeks(CUSTOM_DEV.leadDays.flow)} weeks ahead).` },
             { q: 'How many prints are included?', a: `One roll of ${PHOTO_BOOTH.printsPerRoll} prints. Extra rolls are ${p(PHOTO_BOOTH.extraPrintRoll)} each.` },
+            deviceFaq('booth', 'en'),
             prep,
             region,
           ],
@@ -128,7 +138,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
   const n = KIOSK_PROGRAMS.length;
   return {
     path: '/services/ai-kiosk',
-    metaTitle: ko ? `AI 키오스크 — 프로그램 ${n}종 · 가격 · 진행 순서` : `AI Kiosk — ${n} programs, pricing and how it works`,
+    metaTitle: ko ? `AI 키오스크 대여 — 1일 ${p(KIOSK.firstKiosk)}부터 · 퍼스널컬러·사주·미래직업 등 ${n}종` : `AI Kiosk Rental — from ${p(KIOSK.firstKiosk)} a day · ${n} programs`,
     metaDescription: ko
       ? `퍼스널 컬러 · 손금 · 미래직업 같은 AI 체험을 세로형 키오스크로 운영하고, 결과는 내장 영수증 프린터와 QR로 건넵니다. 1대 1일 ${p(KIOSK.firstKiosk)}부터(VAT 별도, 서울 기준), 최대 ${KIOSK.maxKiosks}대. 실제 프로그램 화면을 확인하세요.`
       : `Run AI experiences such as personal color, palm reading and career tests on a portrait kiosk; results print on the built-in receipt printer and download by QR. From ${p(KIOSK.firstKiosk)} per kiosk per day (excl. VAT, Seoul), up to ${KIOSK.maxKiosks}.`,
@@ -161,6 +171,9 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
           { label: '대수', value: `최대 ${KIOSK.maxKiosks}대 · 대마다 다른 체험` },
           { label: '운영 인력', value: `별도 · 1명 1일 ${p(COMMON.staffPerDay)}` },
           { label: '상시 운영', value: `대당 월 ${p(KIOSK.monthlyPerKiosk)} · 콘텐츠 월 1회 교체` },
+          { label: '전력', value: deviceFacts('kiosk', 'ko').power },
+          { label: '설치 공간', value: deviceFacts('kiosk', 'ko').space },
+          { label: '설치 시간', value: deviceFacts('kiosk', 'ko').setup },
         ]
       : [
           { label: 'Device', value: 'Portrait touch screen, webcam, built-in 80mm receipt printer' },
@@ -170,6 +183,9 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
           { label: 'Units', value: `Up to ${KIOSK.maxKiosks} kiosks, each with its own experience` },
           { label: 'Staff', value: `Extra · ${p(COMMON.staffPerDay)} per person per day` },
           { label: 'Long-term', value: `${p(KIOSK.monthlyPerKiosk)} per kiosk per month · monthly content refresh` },
+          { label: 'Power', value: deviceFacts('kiosk', 'en').power },
+          { label: 'Space', value: deviceFacts('kiosk', 'en').space },
+          { label: 'Setup', value: deviceFacts('kiosk', 'en').setup },
         ],
     lineupSub: ko ? '준비된 체험을 그대로 운영합니다. 대마다 다른 체험을 넣을 수 있습니다.' : 'Run a ready-made experience as-is — a different one on each kiosk.',
     caseSlugs: ['nh-securities-the-stars-100-2026', 'korea-housing-welfare-festa-2026', 'eunpyeong-ai-festival-2026', 'pyeongtaek-ai-festa-2026', 'jimff-2026-ost-fair'],
@@ -179,6 +195,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
           { q: '한 대에 여러 체험을 넣을 수 있나요?', a: `키오스크 한 대에는 체험 하나를 운영합니다. 여러 체험을 하려면 대수를 늘려 대마다 다른 체험을 넣습니다. 최대 ${KIOSK.maxKiosks}대까지 함께 운영할 수 있고, 2대째부터는 대당 ${p(KIOSK.extraKiosk)}입니다.` },
           { q: '질문이나 결과를 우리 행사에 맞게 바꿀 수 있나요?', a: `로고 · 색 · 문구만 바꾸는 브랜드 적용은 ${p(CUSTOM_DEV.kiosk.brand)}(${weeks(CUSTOM_DEV.leadDays.brand)}주 전 확정), 질문 · 결과 유형 · 화면까지 바꾸는 콘텐츠 커스텀은 ${p(CUSTOM_DEV.kiosk.content)}(${weeks(CUSTOM_DEV.leadDays.content)}주 전 확정)입니다. 새 체험을 만드는 전용 개발은 ${p(CUSTOM_DEV.kiosk.dedicated)}부터입니다.` },
           { q: '행사 말고 매장에 오래 둘 수 있나요?', a: `상시 운영은 대당 월 ${p(KIOSK.monthlyPerKiosk)}이며, 콘텐츠를 한 달에 한 번 바꿔 드립니다.` },
+          deviceFaq('kiosk', 'ko'),
           prep,
           region,
         ]
@@ -186,6 +203,7 @@ export function productPageCopy(kind: ProductPageKind, lang: Lang): ProductPageC
           { q: 'Can one kiosk run several experiences?', a: `Each kiosk runs one experience. For more, add kiosks and put a different one on each — up to ${KIOSK.maxKiosks}, at ${p(KIOSK.extraKiosk)} each from the second.` },
           { q: 'Can you adapt the questions and results to our event?', a: `Branding (logo, colors, copy) is ${p(CUSTOM_DEV.kiosk.brand)} (confirm ${weeks(CUSTOM_DEV.leadDays.brand)} week ahead). Content customization of questions, result types and screens is ${p(CUSTOM_DEV.kiosk.content)} (confirm ${weeks(CUSTOM_DEV.leadDays.content)} weeks ahead). A dedicated new experience starts at ${p(CUSTOM_DEV.kiosk.dedicated)}.` },
           { q: 'Can a kiosk stay in a store long-term?', a: `Yes — ${p(KIOSK.monthlyPerKiosk)} per kiosk per month, with a content refresh once a month.` },
+          deviceFaq('kiosk', 'en'),
           prep,
           region,
         ],

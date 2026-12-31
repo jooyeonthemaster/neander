@@ -120,6 +120,12 @@ function Artwork({ slug }: { slug: string }) {
       <Palm /><path d="M29 57Q40 49 48 57M31 64Q40 58 48 63M28 51Q39 65 34 74M42 55V73" fill="none" stroke={P.tealDark} strokeWidth="2" />
       <Spark x={65} y={22} size={7} /><circle cx="66" cy="54" r="4" fill={P.tealLight} />
     </>;
+    case 'ai-tarot-reading': return <>
+      <rect x="11" y="31" width="25" height="42" rx="4" fill={P.tealDark} transform="rotate(-14 23 52)" /><rect x="45" y="31" width="25" height="42" rx="4" fill={LILAC} transform="rotate(14 57 52)" />
+      <rect x="26" y="22" width="29" height="50" rx="4" fill={P.paper} stroke={P.navy} strokeWidth="1.8" /><rect x="30" y="26" width="21" height="42" rx="2.5" fill={P.navy} />
+      <path d="M43 36A11 11 0 1 0 48 53 13 13 0 0 1 43 36Z" fill={P.ochre} /><Spark x={46} y={40} size={4} color={P.paper} />
+      <path d="M22 81H59" stroke={P.ochre} strokeWidth="3" /><Spark x={66} y={20} size={6} /><Spark x={14} y={24} size={4} color={P.teal} />
+    </>;
     case 'ai-caricature-artist': return <>
       <rect x="10" y="17" width="49" height="66" rx="5" fill={P.paper} stroke={P.tealLight} strokeWidth="2" /><Bust x={35} y={57} scale={1.06} shirt={P.tealLight} bob />
       <path d="M27 50Q35 61 44 49" fill={P.paper} stroke={P.navy} strokeWidth="1.4" /><circle cx="25" cy="45" r="3" fill={P.coral} />

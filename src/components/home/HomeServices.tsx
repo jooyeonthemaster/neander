@@ -13,6 +13,13 @@ import { Title } from '@/components/site/Title';
 import { ArrowLink, PhotoTag, SectionLabel } from '@/components/site/ui';
 import { cn } from '@/lib/utils';
 
+/* 행사별 안내 글 — 검색 유입을 받는 글로 홈에서 바로 간다. 철에 맞는 두 편만 둔다.
+   1~2월 졸업식 · 입학/OT → 3~4월 진로체험 → 4~5월 대학 축제 → 11~12월 송년회 (2026-12-31) */
+const EVENT_GUIDES = [
+  { slug: 'graduation-ai-photo-booth', ko: ['졸업식', '포토존 · 졸업 포토부스 대여'], en: ['Graduation', 'Photo zones and AI photo booths'] },
+  { slug: 'campus-orientation-ai-booth', ko: ['입학식 · 새내기 OT', '신입생 환영회 AI 체험 부스'], en: ['New-student welcome', 'AI booths for orientation and entrance days'] },
+] as const;
+
 /* ─────────────────────────────────────────────────────────
    홈 「WHAT WE DO」 — 주력 3종은 큰 사진 칸, 상담형 3종은 아래 목록.
    넓은 화면에서는 마우스를 올린 칸이 넓어지며 설명 · 시작가 · 견적 버튼이 나온다.
@@ -110,7 +117,24 @@ export function HomeServices() {
       </Reveal>
 
       {/* ── 상담형 3종 ───────────────────────────────── */}
-      <ConsultServices className="wrap pb-[clamp(4.5rem,9vw,8rem)]" />
+      <ConsultServices className="wrap" />
+
+      {/* ── 행사별 안내 글 ───────────────────────────── */}
+      <nav aria-label={ko ? '행사별 안내' : 'Guides by event'} data-cta-area="home_event_guides" className="wrap pb-[clamp(4.5rem,9vw,8rem)]">
+        <ul className="grid border-b border-paper/15 sm:grid-cols-2">
+          {EVENT_GUIDES.map((g) => (
+            <li key={g.slug} className="border-b border-paper/15 last:border-b-0 sm:border-b-0 sm:first:border-r sm:first:pr-8 sm:last:pl-8">
+              <Link href={`/insights/${g.slug}`} className="group flex min-h-24 items-center justify-between gap-6 py-6">
+                <span>
+                  <span className="block text-lg font-bold tracking-[-0.02em] text-paper transition-colors group-hover:text-accent lg:text-xl">{g[lang][0]}</span>
+                  <span className="mt-1 block text-[0.95rem] text-paper/60">{g[lang][1]}</span>
+                </span>
+                <span className="t-label shrink-0 text-paper/80 transition-colors group-hover:text-accent">{ko ? '안내 보기' : 'GUIDE'} <span aria-hidden="true">→</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </section>
   );
 }

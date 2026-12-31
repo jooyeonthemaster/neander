@@ -18,6 +18,7 @@ import { HoverPreviewList, HoverPreviewRow, Reveal } from '@/components/fx';
 import { Toc } from '@/components/insights/Toc';
 import { Faq } from '@/components/site/Faq';
 import { Btn, PhotoTag } from '@/components/site/ui';
+import { cn } from '@/lib/utils';
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -118,15 +119,16 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
     case 'table':
       return (
         <Reveal className="mt-7 overflow-x-auto border-y border-paper/20">
-          <table className="w-full min-w-[440px] text-left text-[0.95rem]">
+          {/* 휴대폰에서는 표를 화면 너비에 맞춘다 — 오른쪽 금액 칸이 화면 밖에 숨어 있었다 (2026-12-30 점검) */}
+          <table className={cn('w-full text-left text-[0.95rem] [word-break:keep-all] max-sm:text-[0.86rem]', block.head.length > 4 ? 'min-w-[440px]' : 'sm:min-w-[440px]')}>
             <thead>
-              <tr>{block.head.map((h) => <th key={h} className="t-label px-4 py-3.5 !text-[0.66rem] font-semibold text-paper/50 first:pl-0">{h}</th>)}</tr>
+              <tr>{block.head.map((h) => <th key={h} className="t-label px-4 py-3.5 !text-[0.66rem] font-semibold text-paper/50 first:pl-0 max-sm:px-2 max-sm:first:pl-0 max-sm:last:pr-0">{h}</th>)}</tr>
             </thead>
             <tbody>
               {block.rows.map((row) => (
                 <tr key={row.join('|')} className="border-t border-paper/12 transition-colors duration-300 hover:bg-paper/[0.04]">
                   {row.map((cell, i) => (
-                    <td key={i} className={i === 0 ? 'px-4 py-3.5 font-semibold text-paper first:pl-0' : 'px-4 py-3.5 text-paper/70'}>{cell}</td>
+                    <td key={i} className={i === 0 ? 'px-4 py-3.5 font-semibold text-paper first:pl-0 max-sm:px-2 max-sm:first:pl-0' : 'px-4 py-3.5 text-paper/70 max-sm:px-2 max-sm:last:pr-0'}>{cell}</td>
                   ))}
                 </tr>
               ))}
@@ -182,6 +184,56 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
               </CardLink>
             </li>
           ))}
+        </ul>
+      );
+    case 'setups':
+      return (
+        <ul className={`mt-7 grid gap-4 ${block.compact ? 'sm:grid-cols-2' : ''}`}>
+          {block.items.map((item, index) => {
+            // 넓은 카드(그림 왼쪽 · 내용 오른쪽)와 두 줄로 놓는 카드. 두 줄에서 홀수로 남는 마지막 카드는 넓게
+            const wide = !block.compact || (block.items.length % 2 === 1 && index === block.items.length - 1);
+            return (
+              <Reveal as="li" key={item.title} className={`overflow-hidden border border-paper/15 ${wide ? `grid sm:grid-cols-[1.45fr_1fr] ${block.compact ? 'sm:col-span-2' : ''}` : 'flex flex-col'}`}>
+                {/* 내용이 길어 칸이 그림보다 높아지면 그림이 칸을 채운다 */}
+                <div className={`relative aspect-[3/2] bg-ink-2 ${wide ? 'sm:aspect-auto sm:min-h-[300px]' : ''}`}>
+                  <Image src={item.image.src} alt={item.image.alt} fill sizes={wide ? '(min-width: 1024px) 460px, (min-width: 640px) 58vw, 100vw' : '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw'} className="object-cover" />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="t-kr-title text-[1.1rem] leading-snug text-paper [word-break:keep-all]">{item.title}</h3>
+                  <ul className="mt-3 border-t border-paper/12 text-[0.92rem] text-paper/75">
+                    {item.parts.map((part, i) => (
+                      <li key={part.name} className="flex items-center gap-2.5 border-b border-paper/12 py-2">
+                        {/* 그림 속 번호표와 같은 번호 */}
+                        <b aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper font-display text-[10px] font-extrabold text-ink">{i + 1}</b>
+                        <span className="flex-1 [word-break:keep-all]">{part.name}</span>
+                        <span className="shrink-0 font-semibold text-paper">{part.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {item.text && <p className="mt-3 text-[0.88rem] leading-relaxed text-paper/60 [word-break:keep-all]">{item.text}</p>}
+                  <div className="mt-auto pt-4">
+                    {item.prices.length > 1 ? (
+                      <>
+                        <dl className="grid grid-cols-3 gap-2">
+                          {item.prices.map((p) => (
+                            <div key={p.label}>
+                              <dt className="text-[12px] text-paper/55">{p.label}</dt>
+                              <dd className={`mt-1 font-extrabold leading-tight tracking-[-0.03em] text-paper ${lang === 'ko' ? 'text-[1.15rem]' : 'text-[0.95rem]'}`}>{p.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                        <p className="mt-2 text-[12px] text-paper/55">{item.note}</p>
+                      </>
+                    ) : (
+                      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5 text-[1.45rem] font-extrabold leading-none tracking-[-0.03em] text-paper">
+                        {item.prices[0].value}<span className="text-[12px] font-normal tracking-normal text-paper/55">{item.note}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
         </ul>
       );
     case 'prices':
@@ -262,7 +314,7 @@ function Block({ block, lang, headingId }: { block: InsightBlock; lang: 'ko' | '
           {block.items.map((stat) => (
             <div key={stat.label} className="border-paper/12 px-4 py-6 first:pl-0 [&:not(:first-child)]:border-l max-sm:[&:nth-child(odd)]:border-l-0 max-sm:[&:nth-child(odd)]:pl-0 max-sm:[&:nth-child(n+3)]:border-t">
               <dt className="sr-only">{stat.label}</dt>
-              <dd className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-none tracking-[-0.03em] text-paper">{stat.value}</dd>
+              <dd className="text-[clamp(1.25rem,3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.03em] text-paper [word-break:keep-all] sm:leading-none">{stat.value}</dd>
               <dd className="mt-2.5 text-xs leading-snug text-paper/55 sm:text-[13px]">{stat.label}</dd>
             </div>
           ))}

@@ -26,6 +26,12 @@ const TARGETS = [
   ['ai-face-reading', 'booth', 'mode=nh-face&demo=1&camera=webcam&lab=video', 0], // FACE! 영상판
   ['ai-fortune-robot', 'booth', 'mode=nh-saju&demo=1&camera=webcam&lab=video', 1], // SAJU! 영상판
   ['ai-timecapsule-photo', 'booth', 'mode=later&demo=1&camera=webcam', 0], // LATER! (늘 영상판)
+  // 2026-12-31 새 영상판
+  ['ai-future-career', 'kiosk', 'mode=studio-career&demo=1&lab=video', 3], // NEXT! 영상판
+  ['ai-tarot-reading', 'kiosk', 'mode=ai-tarot&demo=1&lab=video', 2], // TAROT! 영상판
+  ['ai-fashion-timemachine', 'booth', 'mode=fashion-time&demo=1&lab=video', 5], // ERA! 영상판
+  ['ai-future-family', 'booth', 'mode=future-family&demo=1&lab=video', 1], // FAMILY! 영상판
+  ['ai-idol-makeup-booth', 'booth', 'mode=idol-makeup&demo=1&lab=video', 3], // IDOL! 영상판
   ['ai-musicvideo-maker', 'booth', 'mode=music-video&demo=1', 0], // MV! (영상판 없음)
 ];
 

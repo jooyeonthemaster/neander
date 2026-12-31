@@ -3,23 +3,23 @@ import { test, expect } from '@playwright/test';
 test('service filter URLs survive back, forward and reload', async ({ page }) => {
   await page.goto('/services?source=e2e', { waitUntil: 'domcontentloaded' });
   const filters = page.locator('#experiences');
-  const diagnosis = filters.getByRole('button', { name: 'AI 진단 체험', exact: true });
-  const photo = filters.getByRole('button', { name: 'AI 포토 체험', exact: true });
-  await diagnosis.click();
-  await expect(page).toHaveURL(/pillar=ai-diagnosis/);
-  await expect(diagnosis).toHaveAttribute('aria-pressed', 'true');
-  await photo.click();
-  await expect(page).toHaveURL(/pillar=ai-photo/);
+  const kiosk = filters.getByRole('button', { name: 'AI 키오스크', exact: true });
+  const booth = filters.getByRole('button', { name: 'AI 포토부스', exact: true });
+  await kiosk.click();
+  await expect(page).toHaveURL(/device=kiosk/);
+  await expect(kiosk).toHaveAttribute('aria-pressed', 'true');
+  await booth.click();
+  await expect(page).toHaveURL(/device=booth/);
   await page.goBack();
-  await expect(page).toHaveURL(/pillar=ai-diagnosis/);
-  await expect(diagnosis).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/device=kiosk/);
+  await expect(kiosk).toHaveAttribute('aria-pressed', 'true');
   expect(new URL(page.url()).searchParams.get('source')).toBe('e2e');
   await page.goBack();
   await expect(filters.getByRole('button', { name: '전체', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.goForward();
-  await expect(diagnosis).toHaveAttribute('aria-pressed', 'true');
+  await expect(kiosk).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
-  await expect(diagnosis).toHaveAttribute('aria-pressed', 'true');
+  await expect(kiosk).toHaveAttribute('aria-pressed', 'true');
 });
 
 const serviceNames: Record<string, string> = {
@@ -95,4 +95,22 @@ test('contact subject dropdown preserves required validation and selected values
   await expect(subject).toBeFocused();
   await expect(page.getByRole('listbox')).toHaveCount(0);
   expect(writes).toEqual([]);
+});
+
+test('programs are split into all, photo booth and kiosk only', async ({ page }) => {
+  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  const section = page.locator('#experiences');
+  const cards = (group: string) => section.locator(`[data-program-group="${group}"] li`);
+  await expect(section.locator('button[aria-pressed]')).toHaveCount(3);
+  await expect(cards('booth')).toHaveCount(8);
+  await expect(cards('kiosk')).toHaveCount(8);
+  await expect(cards('special')).toHaveCount(2);
+  await section.getByRole('button', { name: 'AI 키오스크 20종 모두 보기', exact: true }).click();
+  await expect(page).toHaveURL(/device=kiosk/);
+  await expect(cards('kiosk')).toHaveCount(20);
+  await expect(cards('booth')).toHaveCount(0);
+  await expect(cards('special')).toHaveCount(0);
+  await section.getByRole('button', { name: 'AI 포토부스', exact: true }).click();
+  await expect(cards('booth')).toHaveCount(15);
+  await expect(cards('kiosk')).toHaveCount(0);
 });

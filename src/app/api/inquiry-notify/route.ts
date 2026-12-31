@@ -40,6 +40,7 @@ const bodySchema = z.object({
   locale: z.string().max(10),
   quote: quoteSchema,
   referral: z.string().max(40).nullish(),
+  marketing_opt_in: z.boolean().optional(),
   attribution: z
     .object({
       channel: z.string().max(20),
@@ -53,6 +54,12 @@ const bodySchema = z.object({
       visits: z.number().nullable(),
       vid: z.string().max(40).nullable(),
       sid: z.string().max(40).nullable(),
+      medium: z.string().max(100).nullish(),
+      keyword: z.string().max(100).nullish(),
+      first_keyword: z.string().max(100).nullish(),
+      ad_group: z.string().max(100).nullish(),
+      ad_rank: z.string().max(20).nullish(),
+      referrer: z.string().max(200).nullish(),
     })
     .nullish(),
 });
@@ -88,7 +95,8 @@ function rows(body: Body): [string, string][] {
     if (q.estimateNo) list.push(['견적번호', q.estimateNo]);
   }
   list.push(['알게 된 경로', referralLabel(body.referral) ?? '(선택 안 함)']);
-  list.push(['유입 경로', describeAttribution(body.attribution) ?? '-']);
+  list.push(['유입', describeAttribution(body.attribution) ?? '-']);
+  if (body.marketing_opt_in !== undefined) list.push(['제안 메일 수신', body.marketing_opt_in ? '동의' : '동의 안 함']);
   list.push(['언어', body.locale]);
   return list;
 }

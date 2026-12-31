@@ -12,13 +12,11 @@ import { SectionHead } from '@/components/services/detail/SectionHead';
 import { ConsultServices } from '@/components/site/ConsultServices';
 import { Title } from '@/components/site/Title';
 import { PhotoTag } from '@/components/site/ui';
-import { experiences, type PillarId } from '@/data/experiences';
-import { BOOTH_PROGRAMS, KIOSK_PROGRAMS, stagePrograms } from '@/data/product-lines';
+import { getCatalogExperience } from '@/data/experiences';
+import { BOOTH_PROGRAMS, DEVICE_GROUPS, KIOSK_PROGRAMS, PROGRAM_GROUPS, stagePrograms } from '@/data/product-lines';
 import { CORE_SERVICES, priceFrom } from '@/data/site';
 import { SERVICE_TEXT } from '@/lib/quote/catalog';
-import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
-
-const VALID_PILLARS: PillarId[] = ['ai-photo', 'ai-diagnosis', 'ai-fortune', 'ai-creative', 'ai-immersive'];
+import { localeAlternates, ogImageFor } from '@/lib/seo';
 
 // 첫 화면: 향수 바 · AI 키오스크 · AI 포토부스가 함께 있는 행사장을 그린 생성 이미지(실제 기기 사진 참고).
 // 실제 행사 사진이 아니므로 카드의 콘셉트 이미지처럼 「체험 콘셉트 이미지」로 표시한다.
@@ -28,7 +26,7 @@ const ANCHOR = { acscent: 'perfume', photoBooth: 'photo-booth', rental: 'kiosk' 
 
 interface Props {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ pillar?: string }>;
+  searchParams: Promise<{ device?: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: t('metaTitle'),
       description: t('metaDescription'),
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImageFor('services')],
     },
   };
 }
@@ -54,14 +52,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ServicesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { pillar: pillarParam } = await searchParams;
+  const { device: deviceParam } = await searchParams;
   const t = await getTranslations({ locale, namespace: 'services' });
   const tEn = await getTranslations({ locale: 'en', namespace: 'services' });
   const ko = locale !== 'en';
   const lang = ko ? 'ko' : 'en';
 
-  const initialPillar = VALID_PILLARS.includes(pillarParam as PillarId) ? (pillarParam as PillarId) : undefined;
-  const namesEn = Object.fromEntries(experiences.map((e) => [e.slug, tEn(e.nameKey).toUpperCase()]));
+  const initialDevice = DEVICE_GROUPS.find((g) => g.id === deviceParam)?.id;
+  const namesEn = Object.fromEntries(PROGRAM_GROUPS.flatMap((g) => g.slugs).map((slug) => [slug, tEn(getCatalogExperience(slug)!.nameKey).toUpperCase()]));
   const labels = { quote: t('addToQuote'), detail: t('viewDetail') };
   const [perfume, booth, kiosk] = CORE_SERVICES;
 
@@ -111,7 +109,7 @@ export default async function ServicesPage({ params, searchParams }: Props) {
             device="booth"
             programs={stagePrograms(BOOTH_PROGRAMS)}
             lang={lang}
-            limit={6}
+            limit={8} // 실제 영상판 8종이 모두 보이게 (2026-12-31)
             // 흰색 부스 옆에 AI 사주 로봇 (2026-12-08 사용자)
             robot={{ href: SAJU_ROBOT_PATH, boothLabel: lang === 'ko' ? 'AI 포토부스' : 'AI PHOTO BOOTH', robotLabel: lang === 'ko' ? 'AI 사주 로봇' : 'AI SAJU ROBOT' }}
           />
@@ -126,13 +124,20 @@ export default async function ServicesPage({ params, searchParams }: Props) {
       />
 
       {/* ── 전체 프로그램 ─────────────────────────────── */}
-      <ProgramExplorer key={initialPillar ?? 'all'} initialPillar={initialPillar} namesEn={namesEn} no="04" />
+      <ProgramExplorer key={initialDevice ?? 'all'} initialDevice={initialDevice} namesEn={namesEn} no="04" />
 
       {/* ── 상담형 서비스 ─────────────────────────────── */}
       <section className="border-t border-paper/10 bg-ink">
         <div className="wrap section-y">
           <SectionHead no="05" label="MADE TO ORDER" en={['BUILT FOR', 'YOUR EVENT.']} ko={ko ? '공간 · 미디어 아트 · 커스텀 콘텐츠' : undefined} aside={ko ? '행사에 맞춰 새로 만드는 일은 상담 후 견적을 드립니다.' : 'Work built for a single event is quoted after a consultation.'} />
           <ConsultServices className="mt-12" startNo={1} />
+          {/* 기획사·대행사 안내 (2026-12-30 — 내부 링크) */}
+          <p className="mt-10 text-sm text-paper/60 [word-break:keep-all]">
+            {ko ? '고객사 행사를 준비하는 기획사·대행사라면 ' : 'Event agency planning for a client? '}
+            <Link href="/partners" className="font-semibold text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">
+              {ko ? '견적서 · 제안 자료 · 현장 운영 안내 →' : 'Estimates, proposal materials and on-site operation →'}
+            </Link>
+          </p>
         </div>
       </section>
 

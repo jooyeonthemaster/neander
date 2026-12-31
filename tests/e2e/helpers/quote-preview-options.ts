@@ -14,6 +14,25 @@ export async function enterExperienceStep(page: Page) {
   await expect(experiences).toBeVisible();
 }
 
+/** 휴대폰: 「지금까지 고른 견적」은 아래 고정 막대의 장바구니 버튼을 눌러야 시트로 올라온다 (2026-12-30). 데스크톱은 그대로 둔다. */
+export async function openQuoteSheet(page: Page) {
+  const cart = page.getByTestId('quote-cart');
+  if (!(await cart.isVisible())) return;
+  // 옵션 말풍선이 열려 있으면 첫 탭은 말풍선만 닫는다 — 열릴 때까지 다시 누른다
+  await expect(async () => {
+    if ((await cart.getAttribute('aria-expanded')) !== 'true') await cart.click();
+    await expect(cart).toHaveAttribute('aria-expanded', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** 시트를 닫는다 — 휴대폰에서 시트 뒤 본문을 다시 누르기 전에. 열려 있지 않으면 그대로 둔다. */
+export async function closeQuoteSheet(page: Page) {
+  const cart = page.getByTestId('quote-cart');
+  if (!(await cart.isVisible()) || (await cart.getAttribute('aria-expanded')) !== 'true') return;
+  await page.getByTestId('quote-sheet-close').click();
+  await expect(cart).toHaveAttribute('aria-expanded', 'false');
+}
+
 /** Close the live-updating editor without changing any selected option. */
 export async function closePreviewOptions(page: Page) {
   const popover = page.getByTestId('quote-options-popover');

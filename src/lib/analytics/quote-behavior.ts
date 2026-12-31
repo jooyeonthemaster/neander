@@ -124,6 +124,7 @@ const TARGET_LABELS: Record<string, string> = {
   'preview-zoom-out': '미리보기: 축소',
   'preview-zoom-reset': '미리보기: 전체 보기',
   consent: '개인정보 수집 동의',
+  'marketing-consent': '제안 메일 수신 동의 (선택)',
 }
 
 /** 클릭·머무름 대상 이름을 사람이 읽는 이름으로 바꾼다 */

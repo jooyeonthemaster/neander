@@ -7,6 +7,7 @@
 
 import { LANDINGS } from './insights-landings';
 import { QUESTION_GUIDES } from './insights-questions';
+import { SEASON_GUIDES } from './insights-season';
 import { coreCards } from './insight-visuals';
 
 /** 본문 사진 한 장. staged = AI로 만든 연출 이미지(관리용 표시, 화면에는 따로 표시하지 않음 — 2026-11-21 사용자 결정) */
@@ -40,7 +41,9 @@ export type InsightBlock =
   /** 가격 카드 — 큰 금액 · 기준 · 포함 내역, 아래에 계산 예시 (2026-12-01) */
   | { type: 'prices'; items: { name: string; price: string; unit: string; includes: string[] }[]; example?: { title: string; text: string } }
   /** 강조 상자 — 계산 예시 · 한 줄 요점 (2026-12-01) */
-  | { type: 'callout'; title: string; text: string };
+  | { type: 'callout'; title: string; text: string }
+  /** 행사별 추천 구성 — 배치 그림 + 기기 · 인력 수 + 예시 금액. setups.ts 의 setups() 로 만든다 */
+  | { type: 'setups'; compact: boolean; items: { title: string; image: InsightImage; parts: { name: string; count: string }[]; text?: string; prices: { label?: string; value: string }[]; note: string }[] };
 
 export interface InsightCopy {
   title: string;
@@ -114,7 +117,7 @@ export const INSIGHTS: Insight[] = [
             '현장 운영 인력 1인 1일 30만원, 전날 사전 설치 +30만원(2인), 기본 6시간 초과 시간당 5만원, 지역 운송비 경기·인천 +5만 · 충청·강원 영서 +20만 · 전라·강원 영동 +30만 · 경상 +35만원, AI 키오스크만이면 +5만 / +10만 / +20만 / +25만원 (제주 및 도서 지역은 운영하지 않음)',
           ],
         },
-        { type: 'p', text: '온라인 견적에서 인원·기간·지역을 넣으면 연락처 없이 바로 금액을 볼 수 있고, 이름과 이메일만 남기면 내부 결재용 가견적서 PDF도 받을 수 있습니다.' },
+        { type: 'p', text: '온라인 견적에서 인원·기간·지역을 넣으면 연락처 없이 바로 금액을 볼 수 있고, 이메일만 남기면 내부 결재용 가견적서 PDF도 받을 수 있습니다.' },
         { type: 'links', items: [
           { text: '행사 AI 체험, 예산별로 고르기 — 100만·200만·300만·500만원 구성', href: '/insights/event-ai-experience-by-budget' },
           { text: 'AI 포토부스와 AI 키오스크, 무엇이 다른가', href: '/insights/ai-photo-booth-vs-kiosk' },
@@ -378,6 +381,8 @@ export const INSIGHTS: Insight[] = [
 INSIGHTS.push(...LANDINGS);
 // 질문형 안내 (예산별 · 포토부스 대 키오스크, 2026-11-27) — src/data/insights-questions.ts
 INSIGHTS.push(...QUESTION_GUIDES);
+// 봄 시즌 행사 (새 학기 OT · 대학 축제 · 어린이날, 2026-12-30) — src/data/insights-season.ts
+INSIGHTS.push(...SEASON_GUIDES);
 
 export function getInsight(slug: string): Insight | undefined {
   return INSIGHTS.find((i) => i.slug === slug);

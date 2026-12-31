@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -14,6 +15,7 @@ import Footer from '@/components/layout/Footer';
 import SmoothScrollProvider from '@/components/layout/SmoothScrollProvider';
 import CustomCursor from '@/components/layout/CustomCursor';
 import AnalyticsTracker from '@/components/analytics/AnalyticsTracker';
+import NaverWcs from '@/components/analytics/NaverWcs';
 import KoreanPageSuggestion from '@/components/layout/KoreanPageSuggestion';
 import MobileContactBar from '@/components/layout/MobileContactBar';
 
@@ -136,10 +138,13 @@ export default async function LocaleLayout({
               id="main-content"
               className="pt-16 lg:pt-20 [&>*:first-child]:scroll-mt-16 lg:[&>*:first-child]:scroll-mt-20"
             >
-              {children}
+              {/* key 있는 Fragment 로 한 겹 감싼다 — 페이지 내용이 늦게 도착하면 React 가 <main> 을 두 번 맞추다
+                  가끔 하이드레이션 오류(#418)를 낸다. Fragment 에서 기다리면 생기지 않는다 (2026-12-31) */}
+              <Fragment key="page">{children}</Fragment>
             </main>
             <Footer />
             <AnalyticsTracker />
+            <NaverWcs />
             <MobileContactBar />
             {locale === 'en' && <KoreanPageSuggestion />}
           </SmoothScrollProvider>

@@ -33,8 +33,7 @@
     "ctaQuote": "Get a price in 3 minutes",
     "ctaDocs": "Download our company profile & portfolio (PDF) →",
     "ctaSecondary": "View Portfolio",
-    "scrollIndicator": "Scroll to explore",
-    "badge": "190+ Events Delivered"
+    "scrollIndicator": "Scroll to explore"
   },
 
   "heroGame": {
@@ -112,7 +111,7 @@
       "power": "Power",
       "internet": "Internet",
       "minutes": "Time per guest",
-      "throughput": "Guests per hour (per unit)",
+      "throughput": "Guests per hour (per team)",
       "footprint": "Space",
       "staff": "On-site staff",
       "startingPrice": "Starting price",
@@ -287,6 +286,33 @@
           { "title": "Beauty Pop-ups", "description": "Gift AI-custom nail art at nail brand pop-ups to drive viral sharing" },
           { "title": "Fashion Week Booths", "description": "Run trendy nail design experience booth at fashion events" },
           { "title": "Gen Z Events", "description": "Maximize SNS virality with unique AI nail art experiences for young audiences" }
+        ]
+      },
+      "beauty06": {
+        "name": "AI Personal Color Photo Booth",
+        "oneLiner": "A photo booth that finds your personal color from one photo and prints it as a color card",
+        "description": "Yuchae, a color director, greets guests in a museum of color. One photo is enough to measure skin and hair color and find your type out of eight across spring, summer, autumn and winter. After eight colors that suit you, four to avoid, and tips on makeup, hair, fashion and accessories, it prints a 4×6 color card or poster",
+        "features": [
+          "Video version with an on-screen host guiding each step",
+          "Automatic shot when you face the camera",
+          "Clothes change color on screen, like trying on drapes",
+          "Eight best colors, four to avoid and a style guide",
+          "4×6 color card or color poster print · save to phone by QR"
+        ],
+        "processSteps": [
+          { "title": "One photo", "description": "Face the screen and it counts down and takes the shot by itself" },
+          { "title": "Measure and match", "description": "Skin and hair color are measured from the photo and matched to one of eight types" },
+          { "title": "Colors and print", "description": "See your colors and style tips, then print a 4×6 color card or poster" }
+        ],
+        "highlights": [
+          { "value": "8 Types", "label": "Spring · summer · autumn · winter" },
+          { "value": "8 Colors", "label": "That suit you best" },
+          { "value": "4×6", "label": "Color card · color poster" }
+        ],
+        "useCases": [
+          { "title": "Youth & Cultural Events", "description": "Friends compare results and leave with a photo" },
+          { "title": "Beauty & Fashion Pop-ups", "description": "Lead guests from their color type to products in matching shades" },
+          { "title": "Schools & Youth Spaces", "description": "Runs as a one-day activity or a permanent booth at festivals, libraries and youth centers" }
         ]
       },
       "fnb01": {
@@ -743,7 +769,7 @@
         ]
       },
       "fest03": {
-        "name": "AI Palm Reading Robot",
+        "name": "AI Palm Reading",
         "oneLiner": "Open your palm and hear a New Year story measured from your own hand",
         "description": "A palace embroiderer in hanbok greets guests on screen. Open your palm to the camera and the booth measures your hand shape and four main lines, reads them by classic Korean palmistry and Western chirology across nine pages, then prints a 4×6 palm chart. It is for fun and never judges lifespan, health or relationships",
         "features": ["Video version with an on-screen host guiding each step", "Measures hand shape, thumb, index-to-ring ratio and little finger", "Reads the life, head, heart and fate lines", "4×6 palm chart print with the hand cut out and lines drawn · save to phone by QR", "Reading runs on the device — the hand photo is not sent to an outside AI"],
@@ -803,6 +829,58 @@
           { "title": "Wellness Fairs", "description": "Attract visitors with aura reading at health/healing expos" },
           { "title": "Festivals / Markets", "description": "Drive SNS virality with mystical aura experiences" },
           { "title": "Couples / Groups", "description": "Fun comparing aura compatibility between couples and friends" }
+        ]
+      },
+      "fest06": {
+        "name": "AI Tarot",
+        "oneLiner": "AI reads your past, present and future from three cards you pick",
+        "description": "Guests pick three tarot cards and AI reads them as one story of past, present and future",
+        "features": [
+          "Choose a topic and question",
+          "Pick three tarot cards yourself",
+          "Past, present and future reading"
+        ],
+        "processSteps": [
+          {
+            "title": "Choose a topic",
+            "description": "Pick the topic and question on your mind"
+          },
+          {
+            "title": "Pick your cards",
+            "description": "Choose three cards from the spread"
+          },
+          {
+            "title": "Card reading",
+            "description": "AI reads the three cards as past, present and future"
+          }
+        ],
+        "highlights": [
+          {
+            "value": "3 cards",
+            "label": "Picked by you"
+          },
+          {
+            "value": "AI",
+            "label": "Card reading"
+          },
+          {
+            "value": "Touch",
+            "label": "On-screen flow"
+          }
+        ],
+        "useCases": [
+          {
+            "title": "Festivals",
+            "description": "A light fortune experience for festival visitors"
+          },
+          {
+            "title": "Youth events",
+            "description": "A program for friends to share their readings"
+          },
+          {
+            "title": "Company events",
+            "description": "A conversation starter for attendees"
+          }
         ]
       },
       "corp01": {
@@ -1820,6 +1898,9 @@
       "subject": "Inquiry Type",
       "referral": "How did you hear about us? (Optional)",
       "referralPlaceholder": "Choose one",
+      "consent": "We collect your name, email, phone, company and message to answer your inquiry, and keep them for 3 years. You cannot send an inquiry without consenting.",
+      "privacy": "Privacy Policy",
+      "consentRequired": "Please agree to the collection of your personal information.",
       "subjectOptions": {
         "general": "General Inquiry",
       "development": "Development & AX consultation",
@@ -1947,6 +2028,7 @@
         "faq": "FAQ",
         "demo": "Try Demo",
         "brochure": "PDF downloads",
+        "partners": "For event agencies",
         "terms": "Terms of Service",
         "privacy": "Privacy Policy"
       }
@@ -2228,6 +2310,10 @@
         "answer": "Yes, on request. After the event we prepare a results report in the standard Korean institutional reporting format: an overview, tables of operating figures, notable on-site cases, outcomes and improvements, and next steps, with installation photos, a layout plan and detailed logs attached. We also hand over the raw operating data (Excel), so you can use it directly in your internal reporting. Below is the first page of a sample report made for a fictional event.",
         "imageAlt": "First page of a sample results report — summary, overview, and a table of daily participants, prints and perfumes",
         "imageCaption": "Sample: first page of a results report for a fictional event (event, organizers and figures are illustrative)"
+      },
+      "q7": {
+        "question": "Can you provide the documents a public institution needs?",
+        "answer": "Yes. We provide our quotation, business registration certificate and a copy of our bankbook for private contracts. For internal approval you can first download an estimate PDF from the online estimator with just your email."
       }
     },
     "contactCta": "Still have questions?",

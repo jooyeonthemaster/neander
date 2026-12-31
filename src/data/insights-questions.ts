@@ -9,6 +9,7 @@
 
 import type { Insight, InsightBlock } from './insights';
 import { coreCards } from './insight-visuals';
+import { SETUP_NOTE, setups, type SetupPart } from './setups';
 import { BOOTH_PROGRAMS, KIOSK_PROGRAMS } from './product-lines';
 import { COMMON, CUSTOM_DEV, KIOSK, PERFUME, PHOTO_BOOTH, perfumeTierFor, perfumeTierLabel } from '@/lib/quote/catalog';
 import { monthlyFromDay, perfumeGuestCost } from '@/lib/quote/engine';
@@ -51,8 +52,10 @@ const B = BUDGET_EXAMPLES;
 const BOOTH_N = BOOTH_PROGRAMS.length;
 const KIOSK_N = KIOSK_PROGRAMS.length;
 
-/** 금액대 표 → 가격 카드 (구성 · 금액 · 어울리는 행사) — 2026-12-01 글 중심 안내를 보기 쉽게 */
-const tierCards = (rows: string[][]): InsightBlock => ({ type: 'prices', items: rows.map(([name, price, fit]) => ({ name, price, unit: fit ?? '', includes: [] })) });
+/** 금액대별 구성 → 배치 그림 카드 [이름, 구성, 금액, 어울리는 행사, 금액 조건] */
+type Tier = [name: string, parts: SetupPart[], price: string, fit?: string, note?: string];
+const tierCards = (lang: 'ko' | 'en', rows: Tier[]): InsightBlock =>
+  setups(lang, rows.map(([title, parts, price, fit, note]) => ({ title, parts, price, text: fit || undefined, note })), true);
 
 export const QUESTION_GUIDES: Insight[] = [
   /* ── 예산별로 고르기 ─────────────────────────────────── */
@@ -69,7 +72,7 @@ export const QUESTION_GUIDES: Insight[] = [
       title: '행사 AI 체험, 예산별로 고르기 — 100만·200만·300만·500만원으로 할 수 있는 구성',
       description: `예산이 먼저 정해진 행사를 위해 금액대별로 할 수 있는 AI 체험 구성을 정리했습니다. AI 키오스크 1대 1일 ${man(KIOSK.firstKiosk)}, AI 향수 만들기 ${man(PERFUME.minimumCharge)}, AI 포토부스 1대 1일 ${man(PHOTO_BOOTH.firstBooth)}부터(VAT 별도, 서울). 모두 온라인 견적과 같은 금액입니다.`,
       blocks: [
-        { type: 'p', text: '행사 체험은 예산이 먼저 정해지고 그 안에서 고르는 경우가 많습니다. 아래 금액은 모두 네안데르 온라인 견적 계산기와 같은 값입니다(VAT 별도, 서울, 하루 6시간 운영). 조건을 바꾸면 견적 화면에서 바로 다시 계산됩니다.' },
+        { type: 'p', text: '행사 체험은 예산이 먼저 정해지고 그 안에서 고르는 경우가 많습니다. 아래 금액은 모두 네안데르 온라인 견적 계산기와 같은 값입니다(VAT 별도, 서울, 하루 6시간 운영). 조건을 바꾸면 견적 화면에서 바로 다시 계산됩니다. 그림은 배치 예시이고, 실제 배치와 동선은 상담 때 함께 정합니다.' },
         { type: 'stats', items: [
           { value: man(KIOSK.firstKiosk), label: 'AI 키오스크 1대 1일부터' },
           { value: man(PERFUME.minimumCharge), label: `AI 향수 만들기 (${perfumeMaxAtMinimum}명까지)` },
@@ -77,36 +80,38 @@ export const QUESTION_GUIDES: Insight[] = [
         ] },
         coreCards('ko', 'festival'),
         { type: 'h2', text: '100만원 안팎' },
-        tierCards([
-          ['AI 키오스크 1대 (운영 인력 없이)', man(B.kiosk1), '사내 행사, 작은 팝업, 도서관·학교 행사'],
-          ['AI 키오스크 1대 + 운영 인력 1명', man(B.kiosk1Staff), '방문객 안내가 필요한 행사'],
-          [`AI 향수 만들기 ${perfumeMaxAtMinimum}명까지 (10ml)`, man(B.perfumeMin), '워크숍, VIP 행사, 소규모 클래스'],
+        tierCards('ko', [
+          ['AI 키오스크 1대 (운영 인력 없이)', [['kiosk', 1]], man(B.kiosk1), '사내 행사, 작은 팝업, 도서관·학교 행사'],
+          ['AI 키오스크 1대 + 운영 인력 1명', [['kiosk', 1], ['staff', 1]], man(B.kiosk1Staff), '방문객 안내가 필요한 행사'],
+          [`AI 향수 만들기 ${perfumeMaxAtMinimum}명까지 (10ml)`, [['perfume', 1]], man(B.perfumeMin), '워크숍, VIP 행사, 소규모 클래스'],
         ]),
         { type: 'p', text: `AI 향수 만들기는 조향사와 조수 2명이 함께 가는 금액이고, ${perfumeMaxAtMinimum}명까지는 최소 금액 ${man(PERFUME.minimumCharge)}이 적용됩니다.` },
         { type: 'h2', text: '200만원 안팎' },
-        tierCards([
-          ['AI 포토부스 1대 + 운영 인력 1명', man(B.booth1Staff), '축제, 브랜드 팝업, 기업 행사 — 사진을 인화해 가져감'],
-          ['AI 키오스크 2대 (서로 다른 체험) + 운영 인력 1명', man(B.kiosk2Staff), '진로·퍼스널 컬러처럼 체험을 두 가지 두고 싶을 때'],
-          ['AI 향수 만들기 100명 (10ml)', man(B.perfume100), '기업 행사 답례품, 고객 초청 행사'],
+        tierCards('ko', [
+          ['AI 포토부스 1대 + 운영 인력 1명', [['booth', 1], ['staff', 1]], man(B.booth1Staff), '축제, 브랜드 팝업, 기업 행사 — 사진을 인화해 가져감'],
+          ['AI 키오스크 2대 (서로 다른 체험) + 운영 인력 1명', [['kiosk', 2, 'AI 키오스크 (서로 다른 체험)'], ['staff', 1]], man(B.kiosk2Staff), '진로·퍼스널 컬러처럼 체험을 두 가지 두고 싶을 때'],
+          ['AI 향수 만들기 100명 (10ml)', [['perfume', 1]], man(B.perfume100), '기업 행사 답례품, 고객 초청 행사'],
         ]),
         { type: 'h2', text: '300만원 안팎' },
-        tierCards([
-          ['AI 포토부스 1대 + AI 키오스크 1대 + 운영 인력 1명', man(B.boothKioskStaff), '연말 행사·송년회, 대학 축제 (예: 사주 포토부스 + 손금 키오스크)'],
-          ['AI 포토부스 2대 + 운영 인력 2명', man(B.booth2Staff2), '방문객이 많아 줄이 길어지는 축제'],
-          ['AI 향수 100명 + AI 키오스크 1대 + 운영 인력 1명', man(B.perfume100KioskStaff), '향수와 가벼운 체험을 함께 두는 기업 행사'],
-          ['AI 향수 만들기 200명 (10ml)', man(B.perfume200), '대규모 답례품 행사'],
+        tierCards('ko', [
+          ['AI 포토부스 1대 + AI 키오스크 1대 + 운영 인력 1명', [['booth', 1], ['kiosk', 1], ['staff', 1]], man(B.boothKioskStaff), '연말 행사·송년회, 대학 축제 (예: 사주 포토부스 + 손금 키오스크)'],
+          ['AI 포토부스 2대 + 운영 인력 2명', [['booth', 2], ['staff', 2]], man(B.booth2Staff2), '방문객이 많아 줄이 길어지는 축제'],
+          ['AI 향수 100명 + AI 키오스크 1대 + 운영 인력 1명', [['perfume', 1, 'AI 향수 만들기 100명'], ['kiosk', 1], ['staff', 1]], man(B.perfume100KioskStaff), '향수와 가벼운 체험을 함께 두는 기업 행사'],
+          ['AI 향수 만들기 200명 (10ml)', [['perfume', 1]], man(B.perfume200), '대규모 답례품 행사'],
         ]),
         { type: 'h2', text: '500만원 이상' },
-        tierCards([
-          ['AI 향수 200명 + AI 포토부스 1대 + AI 키오스크 1대 + 운영 인력 2명', man(B.perfume200BoothKioskStaff2), '체험존을 여러 개 꾸리는 축제·박람회'],
-          ['브랜드 전용 AI 기능·콘텐츠 개발', `${man(CUSTOM_DEV.booth.dedicated)}부터 (1회 개발비)`, '브랜드 전용 체험이 필요한 팝업·캠페인'],
+        tierCards('ko', [
+          ['AI 향수 200명 + AI 포토부스 1대 + AI 키오스크 1대 + 운영 인력 2명', [['perfume', 1, 'AI 향수 만들기 200명'], ['booth', 1], ['kiosk', 1], ['staff', 2]], man(B.perfume200BoothKioskStaff2), '체험존을 여러 개 꾸리는 축제·박람회'],
         ]),
+        { type: 'prices', items: [
+          { name: '브랜드 전용 AI 기능·콘텐츠 개발', price: `${man(CUSTOM_DEV.booth.dedicated)}부터 (1회 개발비)`, unit: '브랜드 전용 체험이 필요한 팝업·캠페인', includes: [] },
+        ] },
         { type: 'h2', text: '여러 날 · 오래 운영할 때' },
-        tierCards([
-          ['AI 포토부스 1대 3일 + 운영 인력 1명', man(B.booth3DaysStaff)],
-          ['AI 키오스크 2대 3일 + 운영 인력 1명', man(B.kiosk2x3DaysStaff)],
-          [`${monthlyFromDay('photoBooth')}일 이상 상시 운영 — AI 포토부스`, `대당 월 ${man(PHOTO_BOOTH.monthlyPerBooth)} (인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함)`],
-          [`${monthlyFromDay('rental')}일 이상 상시 운영 — AI 키오스크`, `대당 월 ${man(KIOSK.monthlyPerKiosk)}`],
+        tierCards('ko', [
+          ['AI 포토부스 1대 3일 + 운영 인력 1명', [['booth', 1], ['staff', 1]], man(B.booth3DaysStaff), '', 'VAT 별도 · 서울 3일'],
+          ['AI 키오스크 2대 3일 + 운영 인력 1명', [['kiosk', 2], ['staff', 1]], man(B.kiosk2x3DaysStaff), '', 'VAT 별도 · 서울 3일'],
+          [`${monthlyFromDay('photoBooth')}일 이상 상시 운영 — AI 포토부스`, [['booth', 1]], `월 ${man(PHOTO_BOOTH.monthlyPerBooth)}`, `인화 월 ${PHOTO_BOOTH.printsPerRoll}장 포함`, 'VAT 별도 · 대당'],
+          [`${monthlyFromDay('rental')}일 이상 상시 운영 — AI 키오스크`, [['kiosk', 1]], `월 ${man(KIOSK.monthlyPerKiosk)}`, '', 'VAT 별도 · 대당'],
         ]),
         { type: 'p', text: '운영일이 7일 이상이고 하루 단위 요금이 상시 운영 요금보다 비싸지면, 온라인 견적이 자동으로 상시 운영 요금으로 바꿔 계산합니다.' },
         { type: 'h2', text: '예산을 넘기기 쉬운 항목' },
@@ -132,7 +137,7 @@ export const QUESTION_GUIDES: Insight[] = [
           { q: '100만원으로 행사 AI 체험을 할 수 있나요?', a: `네. AI 키오스크 1대 1일이 ${man(KIOSK.firstKiosk)}, AI 향수 만들기는 ${perfumeMaxAtMinimum}명까지 ${man(PERFUME.minimumCharge)}입니다(VAT 별도, 서울). 키오스크에 운영 인력 1명을 더하면 ${man(B.kiosk1Staff)}입니다.` },
           { q: '300만원이면 어떤 구성이 되나요?', a: `AI 포토부스 1대 + AI 키오스크 1대 + 운영 인력 1명이 ${man(B.boothKioskStaff)}, AI 포토부스 2대 + 운영 인력 2명이 ${man(B.booth2Staff2)}, AI 향수 100명 + AI 키오스크 1대 + 운영 인력 1명이 ${man(B.perfume100KioskStaff)}입니다(VAT 별도, 서울, 1일).` },
           { q: '금액에 VAT가 들어 있나요?', a: '아니요. 안내한 금액은 모두 VAT 별도이고, 온라인 견적 화면과 가견적서에 VAT를 더한 합계가 함께 나옵니다.' },
-          { q: '예산에 맞춰 구성을 바꿔 볼 수 있나요?', a: '온라인 견적에서 기기 수 · 운영일 · 인원 · 지역을 바꾸면 금액이 바로 다시 계산됩니다. 연락처 없이 볼 수 있고, 이름과 이메일만 남기면 결재용 가견적서 PDF도 받을 수 있습니다.' },
+          { q: '예산에 맞춰 구성을 바꿔 볼 수 있나요?', a: '온라인 견적에서 기기 수 · 운영일 · 인원 · 지역을 바꾸면 금액이 바로 다시 계산됩니다. 연락처 없이 볼 수 있고, 이메일만 남기면 결재용 가견적서 PDF도 받을 수 있습니다.' },
         ] },
         { type: 'cta', text: '예산에 맞춰 견적 보기', href: '/quote' },
       ],
@@ -141,38 +146,40 @@ export const QUESTION_GUIDES: Insight[] = [
       title: 'Event AI Experiences by Budget — What KRW 1M, 2M, 3M and 5M Get You',
       description: `AI experience setups by budget, priced exactly like our online estimate: an AI kiosk from ${krw(KIOSK.firstKiosk)} per day, AI perfume making from ${krw(PERFUME.minimumCharge)}, an AI photo booth from ${krw(PHOTO_BOOTH.firstBooth)} per day (excl. VAT, Seoul).`,
       blocks: [
-        { type: 'p', text: 'Event budgets usually come first. Every price below matches our online estimate (excl. VAT, Seoul, 6 operating hours a day).' },
+        { type: 'p', text: 'Event budgets usually come first. Every price below matches our online estimate (excl. VAT, Seoul, 6 operating hours a day). Illustrations are layout examples; we plan the actual layout with you.' },
         coreCards('en', 'festival'),
         { type: 'h2', text: 'Around KRW 1M' },
-        tierCards([
-          ['1 AI kiosk, no staff', krw(B.kiosk1)],
-          ['1 AI kiosk + 1 staff', krw(B.kiosk1Staff)],
-          [`AI perfume making, up to ${perfumeMaxAtMinimum} guests (10ml)`, krw(B.perfumeMin)],
+        tierCards('en', [
+          ['1 AI kiosk, no staff', [['kiosk', 1]], krw(B.kiosk1)],
+          ['1 AI kiosk + 1 staff', [['kiosk', 1], ['staff', 1]], krw(B.kiosk1Staff)],
+          [`AI perfume making, up to ${perfumeMaxAtMinimum} guests (10ml)`, [['perfume', 1]], krw(B.perfumeMin)],
         ]),
         { type: 'h2', text: 'Around KRW 2M' },
-        tierCards([
-          ['1 AI photo booth + 1 staff', krw(B.booth1Staff)],
-          ['2 AI kiosks (different programs) + 1 staff', krw(B.kiosk2Staff)],
-          ['AI perfume making, 100 guests (10ml)', krw(B.perfume100)],
+        tierCards('en', [
+          ['1 AI photo booth + 1 staff', [['booth', 1], ['staff', 1]], krw(B.booth1Staff)],
+          ['2 AI kiosks (different programs) + 1 staff', [['kiosk', 2, 'AI kiosk (different programs)'], ['staff', 1]], krw(B.kiosk2Staff)],
+          ['AI perfume making, 100 guests (10ml)', [['perfume', 1]], krw(B.perfume100)],
         ]),
         { type: 'h2', text: 'Around KRW 3M' },
-        tierCards([
-          ['1 photo booth + 1 kiosk + 1 staff', krw(B.boothKioskStaff)],
-          ['2 photo booths + 2 staff', krw(B.booth2Staff2)],
-          ['Perfume for 100 + 1 kiosk + 1 staff', krw(B.perfume100KioskStaff)],
-          ['AI perfume making, 200 guests (10ml)', krw(B.perfume200)],
+        tierCards('en', [
+          ['1 photo booth + 1 kiosk + 1 staff', [['booth', 1], ['kiosk', 1], ['staff', 1]], krw(B.boothKioskStaff)],
+          ['2 photo booths + 2 staff', [['booth', 2], ['staff', 2]], krw(B.booth2Staff2)],
+          ['Perfume for 100 + 1 kiosk + 1 staff', [['perfume', 1, 'AI perfume for 100'], ['kiosk', 1], ['staff', 1]], krw(B.perfume100KioskStaff)],
+          ['AI perfume making, 200 guests (10ml)', [['perfume', 1]], krw(B.perfume200)],
         ]),
         { type: 'h2', text: 'KRW 5M and up' },
-        tierCards([
-          ['Perfume for 200 + 1 photo booth + 1 kiosk + 2 staff', krw(B.perfume200BoothKioskStaff2)],
-          ['Dedicated AI feature or content for your brand', `from ${krw(CUSTOM_DEV.booth.dedicated)} (one-time)`],
+        tierCards('en', [
+          ['Perfume for 200 + 1 photo booth + 1 kiosk + 2 staff', [['perfume', 1, 'AI perfume for 200'], ['booth', 1], ['kiosk', 1], ['staff', 2]], krw(B.perfume200BoothKioskStaff2)],
         ]),
+        { type: 'prices', items: [
+          { name: 'Dedicated AI feature or content for your brand', price: `from ${krw(CUSTOM_DEV.booth.dedicated)} (one-time)`, unit: '', includes: [] },
+        ] },
         { type: 'h2', text: 'Multi-day and long runs' },
-        tierCards([
-          ['1 photo booth for 3 days + 1 staff', krw(B.booth3DaysStaff)],
-          ['2 kiosks for 3 days + 1 staff', krw(B.kiosk2x3DaysStaff)],
-          [`${monthlyFromDay('photoBooth')}+ days — photo booth`, `${krw(PHOTO_BOOTH.monthlyPerBooth)} per booth per month (${PHOTO_BOOTH.printsPerRoll} prints a month)`],
-          [`${monthlyFromDay('rental')}+ days — kiosk`, `${krw(KIOSK.monthlyPerKiosk)} per kiosk per month`],
+        tierCards('en', [
+          ['1 photo booth for 3 days + 1 staff', [['booth', 1], ['staff', 1]], krw(B.booth3DaysStaff), '', 'excl. VAT · Seoul, 3 days'],
+          ['2 kiosks for 3 days + 1 staff', [['kiosk', 2], ['staff', 1]], krw(B.kiosk2x3DaysStaff), '', 'excl. VAT · Seoul, 3 days'],
+          [`${monthlyFromDay('photoBooth')}+ days — photo booth`, [['booth', 1]], krw(PHOTO_BOOTH.monthlyPerBooth), `${PHOTO_BOOTH.printsPerRoll} prints a month included`, 'excl. VAT · per booth per month'],
+          [`${monthlyFromDay('rental')}+ days — kiosk`, [['kiosk', 1]], krw(KIOSK.monthlyPerKiosk), '', 'excl. VAT · per kiosk per month'],
         ]),
         { type: 'p', text: `Outside Seoul a one-time transport fee applies (Gyeongsang +${krw(COMMON.travel.gyeongsang)}); hours beyond ${COMMON.baseHours} cost ${krw(COMMON.extraHourPerDay)} per device or person per hour.` },
         { type: 'cta', text: 'Price your setup', href: '/quote' },
@@ -223,11 +230,11 @@ export const QUESTION_GUIDES: Insight[] = [
           '지방 행사 — 키오스크만 빌리면 운송비가 더 낮습니다',
         ] },
         { type: 'h2', text: '함께 두기' },
-        { type: 'callout', title: '예: 사주 포토부스 + 손금 키오스크', text: `둘을 함께 둘 수도 있습니다. 예를 들어 AI 사주 포토부스와 AI 손금 키오스크를 함께 두면 서울 1일 ${man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk)}, 운영 인력 1명을 더하면 ${man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk + COMMON.staffPerDay)}입니다(VAT 별도).` },
+        setups('ko', [{ title: '예: 둘을 함께 두면', parts: [['booth', 1, 'AI 사주 포토부스'], ['kiosk', 1, 'AI 손금 키오스크'], ['staff', 1]], text: `운영 인력 없이 기기만 두면 ${man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk)}입니다. ${SETUP_NOTE.ko}`, price: man(PHOTO_BOOTH.firstBooth + KIOSK.firstKiosk + COMMON.staffPerDay) }]),
         { type: 'links', items: [
           { text: 'AI 포토부스 — 테마 · 가격 · 진행 순서', href: '/services/ai-photo-booth' },
           { text: 'AI 키오스크 — 프로그램 · 가격 · 진행 순서', href: '/services/ai-kiosk' },
-          { text: '2026 안산사이언스밸리 과학축제 — AI 포토부스, 이틀간 316팀·약 860명', href: '/portfolio/ansan-science-festival-2026' },
+          { text: '2026 안산사이언스밸리 과학축제 — AI 포토부스', href: '/portfolio/ansan-science-festival-2026' },
           { text: '은평 AI 페스티벌 2026 — AI 퍼스널컬러 · AI 조향사 등 체험 부스 3종', href: '/portfolio/eunpyeong-ai-festival-2026' },
           { text: '평택 AI 페스타 2026 — AI 포토부스 3대와 체험 4종', href: '/portfolio/pyeongtaek-ai-festa-2026' },
           { text: '행사 AI 체험, 예산별로 고르기', href: '/insights/event-ai-experience-by-budget' },

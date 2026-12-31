@@ -36,10 +36,12 @@ const KIOSK_MODE_BY_SLUG: Record<string, string> = {
   'ai-heritage-timemachine': 'studio-heritage',
   'ai-travel-style': 'studio-travel',
   'ai-couple-chemistry': 'studio-couple',
+  'ai-tarot-reading': 'ai-tarot',
 };
 
 /** 포토부스 /booth — 프로그램 id 는 acscent src/lib/booth/programs/catalog.ts(PROGRAMS)와 맞춘다 */
 const BOOTH_MODE_BY_SLUG: Record<string, string> = {
+  'ai-personal-color-photobooth': 'tone',
   'ai-runway-photobooth': 'runway',
   'ai-fashion-timemachine': 'fashion-time',
   'ai-idol-makeup-booth': 'idol-makeup',
@@ -56,18 +58,23 @@ const BOOTH_MODE_BY_SLUG: Record<string, string> = {
   'ai-memory-movie': 'memory-movie',
 };
 
-function demoHref(path: '/kiosk' | '/booth', mode: string) {
+/** 영상판(lab=video)으로 여는 서비스 — 카드 · 기기 그림의 첫 화면(program-previews.ts)과 같은 판이 열리게 (2026-12-31).
+    다른 프로그램은 기본판 그대로 연다 */
+const VIDEO_DEMO_SLUGS = new Set(['ai-future-career', 'ai-tarot-reading', 'ai-fashion-timemachine', 'ai-future-family', 'ai-idol-makeup-booth']);
+
+function demoHref(path: '/kiosk' | '/booth', mode: string, video: boolean) {
   const url = new URL(path, ACSCENT_URL);
   url.searchParams.set('mode', mode);
   url.searchParams.set('demo', '1');
+  if (video) url.searchParams.set('lab', 'video');
   return url.toString();
 }
 
 /** 그 서비스의 실제 프로그램 데모 주소 — 없으면 undefined */
 export function getLiveDemoHref(slug: string): string | undefined {
   const kiosk = KIOSK_MODE_BY_SLUG[slug];
-  if (kiosk) return demoHref('/kiosk', kiosk);
+  if (kiosk) return demoHref('/kiosk', kiosk, VIDEO_DEMO_SLUGS.has(slug));
   const booth = BOOTH_MODE_BY_SLUG[slug];
-  if (booth) return demoHref('/booth', booth);
+  if (booth) return demoHref('/booth', booth, VIDEO_DEMO_SLUGS.has(slug));
   return undefined;
 }

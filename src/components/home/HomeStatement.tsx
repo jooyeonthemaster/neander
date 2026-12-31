@@ -10,7 +10,7 @@ import { CountUp, Reveal, ScrollWords, VelocityMarquee } from '@/components/fx';
 import { Title } from '@/components/site/Title';
 import { ArrowLink, SectionLabel } from '@/components/site/ui';
 
-/* 홈 「WHO WE ARE」 — 한 문장 · 숫자 3개 · 운영 행사 이름 띠.
+/* 홈 「WHO WE ARE」 — 한 문장 · 실적 숫자 · 운영 행사 이름 띠.
    숫자(TRACK_STATS)는 src/data/site.ts 에 근거와 함께 있다 — 상품 가격표 · 견적 화면의 실적 띠도 같은 값을 쓴다. */
 
 /* 오른쪽 위에 흐르는 실제 현장 사진 — 아래 DEVELOPMENT STUDIO 의 화면 벽과 같은 방식.
@@ -77,7 +77,7 @@ export function HomeStatement() {
             <Reveal className="mt-10"><ArrowLink href="/about">{ko ? '회사 소개' : 'ABOUT US'}</ArrowLink></Reveal>
           </div>
 
-          <dl className="grid content-start gap-0 border-t border-paper/15">
+          <dl className="grid content-start gap-0 self-start border-t border-paper/15 lg:bg-ink/85 lg:px-6">
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={i * 90} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 border-b border-paper/15 py-6 lg:py-7">
                 <dd className="order-1 whitespace-nowrap font-display text-[clamp(2.75rem,5.6vw,5rem)] font-extrabold leading-none tracking-[-0.03em] text-paper">

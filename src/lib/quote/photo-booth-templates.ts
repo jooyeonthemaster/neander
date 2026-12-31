@@ -20,6 +20,7 @@ export type PhotoBoothTemplateAppearance =
   | 'history'
   | 'avatar'
   | 'traditional'
+  | 'color'
   | 'wedding';
 
 export interface PhotoBoothTemplate {
@@ -108,12 +109,21 @@ export const PHOTO_BOOTH_TEMPLATES = [
   },
   {
     slug: 'ai-palm-reading',
-    name: { ko: 'AI 손금 로봇', en: 'AI Palm Reading Robot' },
+    name: { ko: 'AI 손금', en: 'AI Palm Reading' },
     description: {
       ko: '손바닥을 펴고 한 컷 찍으면 수방 나인이 손과 손금을 재어 풀어 주고, 손금 감정서를 4×6으로 인화해요.',
       en: 'Open your palm for one shot; a palace embroiderer measures your hand and lines and it prints as a 4×6 palm chart.',
     },
     appearance: 'traditional',
+  },
+  {
+    slug: 'ai-personal-color-photobooth',
+    name: { ko: 'AI 퍼스널 컬러 포토부스', en: 'AI Personal Color Photo Booth' },
+    description: {
+      ko: '사진 한 장으로 피부색과 머리색을 재어 8가지 유형 중 내 컬러를 찾고, 진단 카드나 컬러 포스터를 4×6으로 인화해요.',
+      en: 'One photo measures skin and hair color, finds your type out of eight, and prints as a 4×6 color card or poster.',
+    },
+    appearance: 'color',
   },
   {
     slug: 'ai-graduation-booth',

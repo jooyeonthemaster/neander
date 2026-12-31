@@ -19,6 +19,7 @@ const bodySchema = z.object({
   company: z.string().trim().max(200).optional().default(''),
   purpose: z.string().trim().max(500).optional().default(''),
   consent: z.literal(true),
+  marketing: z.boolean().optional().default(false),
   locale: z.string().max(10),
   doc: z.enum(['profile', 'portfolio']).optional().default('profile'),
 });
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
   }
 
-  const { name, email, company, purpose, locale, doc } = parsed.data;
+  const { name, email, company, purpose, marketing, locale, doc } = parsed.data;
   const file = DOCS[doc];
   if (mailerConfigured()) {
     const rows: [string, string][] = [
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
       ['이메일', email],
       ['회사', company || '-'],
       ['용도', purpose || '-'],
+      ['제안 메일 수신', marketing ? '동의' : '동의 안 함'],
       ['언어', locale],
     ];
     try {

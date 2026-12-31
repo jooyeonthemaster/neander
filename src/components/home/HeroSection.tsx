@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Badge } from '@/components/ui';
 import { NeuralCircuitGrid } from './NeuralCircuitGrid';
 import { HeroSlideshow } from './HeroSlideshow';
 
@@ -80,17 +79,6 @@ export function HeroSection() {
         className="relative z-10 container-wide flex flex-col items-center text-center pt-28 sm:pt-32 pb-8 sm:pb-12 -mt-16 sm:-mt-20"
         style={{ y: contentY, opacity: contentOpacity }}
       >
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <Badge variant="teal" className="mb-6 px-4 py-1.5 text-sm font-medium tracking-wide bg-white/10 text-teal-200 ring-1 ring-white/15 backdrop-blur-sm">
-            {t('badge')}
-          </Badge>
-        </motion.div>
-
         {/* 첫 화면의 글(제목·설명·버튼)은 등장 애니메이션 없이 서버 HTML 그대로 보인다 —
             opacity:0 으로 내려보내면 스크립트가 늦을 때 제목이 비어 보이고 가장 큰 글자의 표시가 늦어진다 */}
         {/* Sub-tagline (above main heading) */}

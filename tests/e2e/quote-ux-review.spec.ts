@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FAKE_ESTIMATE, closePreviewOptions, mockQuoteSubmission, nextPreviewStep, openEstimateForm, openPreviewOptions, showOptionPage, sidebarOptionSummaries } from './helpers/quote-preview-options';
+import { FAKE_ESTIMATE, closePreviewOptions, closeQuoteSheet, mockQuoteSubmission, openQuoteSheet, nextPreviewStep, openEstimateForm, openPreviewOptions, showOptionPage, sidebarOptionSummaries } from './helpers/quote-preview-options';
 import { calculateQuote, type QuoteInput } from '../../src/lib/quote/engine';
 import { QUOTE_COPY } from '../../src/components/quote-studio/copy';
 import { RECIPIENT_FALLBACK } from '../../src/lib/quote/catalog';
@@ -134,12 +134,15 @@ for (const lang of ['ko', 'en'] as const) {
     await expect(delta).toContainText('+');
     await expect(page.locator('[data-testid="quote-total-delta"]')).toHaveCount(0, { timeout: 6_000 });
     // 체험을 아직 고르지 않았으면 대수를 되풀이하지 않는다
-    const summary = page.getByRole('complementary');
+    // 휴대폰에서는 요약이 장바구니 시트 안에 있다 (2026-12-30)
+    await openQuoteSheet(page);
+    const summary = page.getByTestId('quote-summary-sheet');
     // 요약 칸은 옵션 앞 두 개만 보이고 나머지는 title 에 — 전체 요약으로 확인한다
     const options = async () => (await sidebarOptionSummaries(page)).join('\n');
     await expect.poll(options).toContain(lang === 'ko' ? '3대 · 체험 미정' : '3 kiosks · experience not chosen yet');
     expect(await options()).not.toContain(lang === 'ko' ? '상담 후 결정 3대' : 'Decide later ×3');
     await expect(summary.getByTestId('quote-items-vat-note')).toBeVisible();
+    await closeQuoteSheet(page);
     // 여러 대면 한 갤러리에서 여러 체험을 골라 나눠 담는다 — 접근성 이름도 그렇게 읽힌다
     await showOptionPage(page, 'rental', 'kiosk-1');
     await expect(page.getByTestId('kiosk-experience-gallery-1')).toHaveAccessibleName(lang === 'ko' ? '키오스크에 넣을 체험 둘러보기 · 여러 개 선택' : 'Browse experiences for your kiosks, choose one or more');

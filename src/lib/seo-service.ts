@@ -30,7 +30,11 @@ function phraseKey(slug: string, pillar: string): string {
 /** 검색 결과 제목 — "AI 조향사 — 행사·팝업 AI 향수 만들기 체험" */
 export function serviceSearchTitle(name: string, slug: string, pillar: string, locale: string): string {
   const lang: Lang = locale === 'en' ? 'en' : 'ko';
-  return `${name} — ${PHRASES[phraseKey(slug, pillar)][lang]}`;
+  // 포토부스 · 키오스크는 1일 시작가를 제목에 붙인다 — 검색 결과에서 가격을 먼저 보고 들어오게 (2026-12-30 검색 유입 정비)
+  const service = serviceForExperience(slug, pillar);
+  const price = service === 'photoBooth' || service === 'rental' ? startingPrice(service) : 0;
+  const from = price ? (lang === 'ko' ? ` · 1일 ${formatPrice(price, 'ko')}부터` : ` · from ${formatPrice(price, 'en')} a day`) : '';
+  return `${name} — ${PHRASES[phraseKey(slug, pillar)][lang]}${from}`;
 }
 
 /** 검색 결과 설명 — 한 줄 소개 + 어디에 쓰는지 + 시작가 + 온라인 견적 */

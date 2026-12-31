@@ -7,9 +7,7 @@ import { Title } from '@/components/site/Title';
 import { ArrowLink, Btn } from '@/components/site/ui';
 import { DocumentDownloads, DOWNLOAD_HREF } from '@/components/brochure/DocumentDownloads';
 import { COMPANY_PROFILE, PORTFOLIO_FULL } from '@/data/portfolio-downloads';
-import { DEVELOPMENT_PROJECTS } from '@/data/development-projects';
 import { QUOTE_HREF } from '@/lib/constants';
-import { publishedPortfolio } from '@/lib/portfolio-catalog';
 import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
 
 interface Props {
@@ -37,14 +35,12 @@ export default async function PortfolioPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'portfolio' });
   const ko = locale !== 'en';
-  // 목록과 같은 기준: 공개된 사례 + 프로그램 개발 프로젝트
-  const total = publishedPortfolio().length + DEVELOPMENT_PROJECTS.length;
 
   return (
     <>
       <PageHero
         id="portfolio-hero-title"
-        label={`OUR WORK · ${total} PROJECTS`}
+        label="OUR WORK"
         en={['PORTFOLIO']}
         ko={ko ? t('title') : undefined}
         lead={ko ? '축제와 전시, 브랜드 현장에서 직접 운영한 AI 체험과 향 프로젝트' : 'AI experiences and scent projects we ran ourselves at festivals, exhibitions and brand events'}

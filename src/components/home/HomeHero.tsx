@@ -127,7 +127,7 @@ export function HomeHero() {
         style={reduce ? undefined : { y: contentY, opacity: contentOpacity }}
       >
         <p className="t-label rise text-paper/75" style={{ '--i': 0 } as CSSProperties}>
-          {ko ? `${t('badge')} · 체험형 AI 콘텐츠 기획사` : `${t('badge')} · AI EXPERIENCE STUDIO`}
+          {ko ? '체험형 AI 콘텐츠 기획사' : 'AI EXPERIENCE STUDIO'}
         </p>
         <h1 className="mt-5 text-paper sm:mt-7">
           <Lines

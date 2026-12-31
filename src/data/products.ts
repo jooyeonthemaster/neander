@@ -40,7 +40,7 @@ export const PRODUCTS: ProductEntry[] = [
   },
   {
     key: 'mediaArt',
-    href: '/services?pillar=ai-immersive',
+    href: '/portfolio',
     image: '/images/portfolio/cross-the-line-1.webp',
     caption: { ko: '운영 사례 · CROSS THE LINE', en: 'CROSS THE LINE' },
   },

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { ProductPage } from '@/components/services/ProductPage';
 import { productPageCopy } from '@/data/product-pages';
-import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
+import { localeAlternates, ogImageFor } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: localeAlternates(copy.path, locale),
     title: copy.metaTitle,
     description: copy.metaDescription,
-    openGraph: { title: copy.metaTitle, description: copy.metaDescription, images: [DEFAULT_OG_IMAGE] },
+    openGraph: { title: copy.metaTitle, description: copy.metaDescription, images: [ogImageFor('services-ai-kiosk', copy.metaTitle)] },
   };
 }
 

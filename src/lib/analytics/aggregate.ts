@@ -13,8 +13,10 @@ export const DAILY_COLLECTION = 'analytics_daily'
 /** 요약 구조가 바뀌면 올려서 저장된 일별 요약을 다시 계산하게 한다 */
 // 6: AI 답변 링크(utm_source=chatgpt.com 등)를 캠페인 대신 AI 채널로 다시 모은다
 // 7: 팀 PC 2대를 내부로 분류하고, 프로그램(/services/<slug>)별 관심도를 모은다
-// 9: 부스 QR 채널 — 홈으로 넘어간 방문 수(boothCrossed)와 부스 QR 을 뺀 요약을 더한다 (8 은 아직 배포하지 않은 유입 측정 보강 작업이 쓴다)
-export const SUMMARY_VERSION = 9
+// 8: 문의로 이어진 방문을 채널·소스·검색어·도착 페이지별로, 마지막·첫 방문 기준으로 모은다
+// 9: 부스 QR 채널 — 홈으로 넘어간 방문 수(boothCrossed)와 부스 QR 을 뺀 요약을 더한다
+// 10: 8 과 9 를 합친 구조
+export const SUMMARY_VERSION = 10
 
 /** 한 페이지만 보고 10초 안에 아무 행동 없이 떠난 세션을 이탈로 본다 */
 export const BOUNCE_MAX_MS = 10_000
@@ -40,6 +42,11 @@ export interface AnalyticsEvent {
   keyword: string | null
   referrer: string | null
   landing: string | null
+  /** 이 브라우저의 첫 방문 유입 (페이지뷰에만, 2026-12-30 이전 기록은 null) */
+  first_channel: Channel | null
+  first_source: string | null
+  first_keyword: string | null
+  first_landing: string | null
   device: DeviceType
   browser: string
   os: string
@@ -109,6 +116,33 @@ export function programSlugOf(path: string): string | null {
 }
 
 const NEXT_STEP_PATHS = new Set(['/quote', '/contact'])
+
+/** 문의로 이어지는 단계별 방문(세션) 수 */
+export interface FunnelStat {
+  ss: number
+  /** 견적 시작 (quote_view) */
+  view: number
+  /** 견적 요청 (quote_request) */
+  request: number
+  /** 문의 접수 (inquiry_submit) */
+  inquiry: number
+}
+
+export const FUNNEL_DIMENSIONS = ['channel', 'source', 'keyword', 'landing'] as const
+export type FunnelDimension = (typeof FUNNEL_DIMENSIONS)[number]
+/** last: 문의한 그 방문의 유입, first: 그 브라우저가 처음 왔을 때의 유입 */
+export const FUNNEL_TOUCHES = ['last', 'first'] as const
+export type FunnelTouch = (typeof FUNNEL_TOUCHES)[number]
+export type FunnelStats = Record<FunnelTouch, Record<FunnelDimension, Record<string, FunnelStat>>>
+
+export const NO_KEYWORD = '(검색어 없음)'
+/** 첫 방문 유입을 함께 기록하기 전(2026-12-30 이전)의 재방문 */
+export const NO_FIRST_TOUCH = '(첫 방문 기록 없음)'
+
+export function emptyFunnelStats(): FunnelStats {
+  const dimensions = () => ({ channel: {}, source: {}, keyword: {}, landing: {} })
+  return { last: dimensions(), first: dimensions() }
+}
 
 export interface HourStat {
   pv: number
@@ -187,6 +221,8 @@ export interface Summary {
   programs: Record<string, ProgramStat>
   /** 부스 QR 로 들어와 /booth/ 밖 페이지(홈·서비스·문의 등)까지 간 방문 수 */
   boothCrossed: number
+  /** 유입별 문의 전환 */
+  funnels: FunnelStats
 }
 
 export function emptyStat(): Stat {
@@ -226,6 +262,7 @@ export function emptySummary(): Summary {
     quote: emptyQuoteStats(),
     programs: {},
     boothCrossed: 0,
+    funnels: emptyFunnelStats(),
   }
 }
 
@@ -391,6 +428,7 @@ export function summarize(events: AnalyticsEvent[]): Summary {
     if (exit) page(summary.pages, exit.path).exits += 1
     addQuoteSession(summary.quote, session)
     addProgramSession(summary.programs, session)
+    addFunnelSession(summary.funnels, session)
   }
 
   summary.vids = [...vids]
@@ -399,6 +437,51 @@ export function summarize(events: AnalyticsEvent[]): Summary {
     hour.uv = hourVisitors[i].size
   })
   return summary
+}
+
+function addFunnel(map: Record<string, FunnelStat>, key: string, stat: FunnelStat) {
+  const target = (map[key] ??= { ss: 0, view: 0, request: 0, inquiry: 0 })
+  target.ss += stat.ss
+  target.view += stat.view
+  target.request += stat.request
+  target.inquiry += stat.inquiry
+}
+
+/** 한 방문이 견적 시작 → 견적 요청 → 문의 중 어디까지 갔는지를 유입별로 더한다 */
+function addFunnelSession(funnels: FunnelStats, session: SessionRecord) {
+  const { first } = session
+  const did = (name: string) => (session.actions.some((a) => a.name === name) ? 1 : 0)
+  const stat: FunnelStat = {
+    ss: 1,
+    view: did('quote_view'),
+    request: did('quote_request'),
+    inquiry: session.converted ? 1 : 0,
+  }
+  const last: Record<FunnelDimension, string> = {
+    channel: first.channel,
+    source: sourceKey(first.channel, first.source),
+    keyword: first.keyword ?? NO_KEYWORD,
+    landing: session.pageviews[0]?.path ?? first.landing ?? first.path,
+  }
+  const recorded = session.pageviews.find((pv) => pv.first_channel)
+  let origin: Record<FunnelDimension, string>
+  if (recorded?.first_channel) {
+    origin = {
+      channel: recorded.first_channel,
+      source: sourceKey(recorded.first_channel, recorded.first_source ?? 'unknown'),
+      keyword: recorded.first_keyword ?? NO_KEYWORD,
+      landing: recorded.first_landing ?? '/',
+    }
+  } else if (session.newVisitor) {
+    // 예전 기록이라도 첫 방문이면 이번 유입이 곧 첫 유입이다
+    origin = last
+  } else {
+    origin = { channel: NO_FIRST_TOUCH, source: NO_FIRST_TOUCH, keyword: NO_FIRST_TOUCH, landing: NO_FIRST_TOUCH }
+  }
+  for (const dimension of FUNNEL_DIMENSIONS) {
+    addFunnel(funnels.last[dimension], last[dimension], stat)
+    addFunnel(funnels.first[dimension], origin[dimension], stat)
+  }
 }
 
 /** 한 방문에서 본 체험 프로그램과, 본 뒤 견적·문의로 넘어갔는지를 더한다 */
@@ -548,6 +631,13 @@ export function mergeSummaries(list: Summary[]): Summary {
       merged.hours[i].uv += hour.uv
     })
     mergeQuote(merged.quote, summary.quote)
+    for (const touch of FUNNEL_TOUCHES) {
+      for (const dimension of FUNNEL_DIMENSIONS) {
+        for (const [key, stat] of Object.entries(summary.funnels?.[touch]?.[dimension] ?? {})) {
+          addFunnel(merged.funnels[touch][dimension], key, stat)
+        }
+      }
+    }
     for (const [slug, stat] of Object.entries(summary.programs ?? {})) {
       const target = (merged.programs[slug] ??= { ss: 0, pv: 0, dur: 0, durN: 0, next: 0 })
       target.ss += stat.ss
@@ -605,12 +695,29 @@ function capStatMap(map: StatMap, max: number): StatMap {
   return Object.fromEntries(entries.sort((a, b) => b[1].ss - a[1].ss).slice(0, max))
 }
 
+/** 문의로 이어진 유입이 잘리지 않게 문의·견적 순으로 남긴다 */
+export function sortedFunnel(map: Record<string, FunnelStat>): [string, FunnelStat][] {
+  return Object.entries(map).sort(
+    ([, a], [, b]) => b.inquiry - a.inquiry || b.request - a.request || b.view - a.view || b.ss - a.ss
+  )
+}
+
+function capFunnel(map: Record<string, FunnelStat>, max: number): Record<string, FunnelStat> {
+  return Object.keys(map).length <= max ? map : Object.fromEntries(sortedFunnel(map).slice(0, max))
+}
+
 /** 일별 요약 문서 크기를 제한한다 (긴 꼬리 항목은 잘라낸다) */
 export function compactSummary(summary: Summary): Summary {
   const compact: Summary = { ...summary }
   for (const key of STAT_KEYS) compact[key] = capStatMap(summary[key], 300)
   for (const key of COUNTER_KEYS) compact[key] = capCounter(summary[key], 300)
   compact.quote = { ...summary.quote, from: capCounter(summary.quote.from, 100) }
+  compact.funnels = emptyFunnelStats()
+  for (const touch of FUNNEL_TOUCHES) {
+    for (const dimension of FUNNEL_DIMENSIONS) {
+      compact.funnels[touch][dimension] = capFunnel(summary.funnels[touch][dimension], 300)
+    }
+  }
   const pages = Object.entries(summary.pages)
   if (pages.length > 500) {
     compact.pages = Object.fromEntries(pages.sort((a, b) => b[1].pv - a[1].pv).slice(0, 500))

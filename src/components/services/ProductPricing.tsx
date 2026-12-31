@@ -164,9 +164,9 @@ export function BoothStaffSplit({ lang, light, className }: { lang: 'ko' | 'en';
     { label: ko ? '운영 인력 포함' : 'With our staff', value: p(PHOTO_BOOTH.firstBooth + COMMON.staffPerDay), note: ko ? '1명 · 이용 안내 · 인화지 교체' : '1 person · guides guests, changes paper' },
   ];
   return (
-    <div className={cn('grid grid-cols-2 border', light ? 'border-ink/15' : 'border-paper/15', className)} data-testid="booth-staff-split">
+    <div className={cn('grid grid-cols-2 border', !ko && 'max-[440px]:grid-cols-1', light ? 'border-ink/15' : 'border-paper/15', className)} data-testid="booth-staff-split">
       {cells.map((c, i) => (
-        <div key={c.label} className={cn('min-w-0 p-4', i === 1 && (light ? 'border-l border-ink/15 bg-ink/[0.04]' : 'border-l border-paper/15 bg-paper/[0.05]'))}>
+        <div key={c.label} className={cn('min-w-0 p-4', i === 1 && (light ? 'border-l border-ink/15 bg-ink/[0.04]' : 'border-l border-paper/15 bg-paper/[0.05]'), i === 1 && !ko && 'max-[440px]:border-l-0 max-[440px]:border-t')}>
           <p className={cn('text-[13px] font-semibold', light ? 'text-ink/60' : 'text-paper/60')}>{c.label} <span className="hidden font-normal sm:inline">{ko ? '· 1대 1일' : '· per day'}</span></p>
           <p className={cn('mt-1.5 whitespace-nowrap font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-extrabold leading-none tracking-[-0.02em]', light ? 'text-ink' : 'text-paper')}>{c.value}</p>
           <p className={cn('mt-1.5 text-[12px] leading-snug [word-break:keep-all]', light ? 'text-ink/55' : 'text-paper/50')}>{c.note}</p>

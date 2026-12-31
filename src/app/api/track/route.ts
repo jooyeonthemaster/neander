@@ -14,8 +14,8 @@ const DOCUMENTS = `projects/${PROJECT_ID}/databases/(default)/documents`
 const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST ? `http://${process.env.FIRESTORE_EMULATOR_HOST}` : 'https://firestore.googleapis.com'
 const COMMIT_URL = `${FIRESTORE_HOST}/v1/${DOCUMENTS}:commit`
 const OWN_HOSTS = ['neander.co.kr', 'www.neander.co.kr']
-// 견적 행동 묶음(qa)은 행동 목록을 담아 더 크다
-const MAX_BODY = MAX_ACTIONS_CHARS + 4096
+// 견적 행동 묶음(qa)은 행동 목록을 담아 더 크다. 유입 정보는 이번 방문·첫 방문 두 벌이 올 수 있다
+const MAX_BODY = MAX_ACTIONS_CHARS + 8192
 
 const id = z.string().regex(/^[A-Za-z0-9]{16,24}$/)
 
@@ -29,6 +29,20 @@ const origin = z.object({
     content: z.string().max(100).optional(),
   }),
   landing: z.string().max(300),
+  ad: z
+    .object({
+      n_media: z.string().max(100).optional(),
+      n_query: z.string().max(100).optional(),
+      n_keyword: z.string().max(100).optional(),
+      n_keyword_id: z.string().max(100).optional(),
+      n_ad_group: z.string().max(100).optional(),
+      n_ad: z.string().max(100).optional(),
+      n_rank: z.string().max(100).optional(),
+      n_campaign_type: z.string().max(100).optional(),
+      napm: z.string().max(300).optional(),
+      gclid: z.boolean().optional(),
+    })
+    .optional(),
 })
 
 const hit = {
@@ -47,7 +61,12 @@ const hit = {
 }
 
 const payloadSchema = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('pv'), ...hit }),
+  z.object({
+    t: z.literal('pv'),
+    ...hit,
+    /** 이 브라우저의 첫 방문 유입 (2026-12-30부터) */
+    f: origin.optional(),
+  }),
   z.object({
     t: z.literal('ev'),
     ...hit,
@@ -187,6 +206,7 @@ export async function POST(request: NextRequest) {
       })
       return done
     }
+    const first = payload.t === 'pv' && payload.f ? classifyOrigin(payload.f, agent.inApp, OWN_HOSTS) : null
     const fields = encodeFields({
       type: payload.t === 'pv' ? 'pageview' : 'event',
       name: payload.t === 'ev' ? payload.name : null,
@@ -205,6 +225,14 @@ export async function POST(request: NextRequest) {
       keyword: source.keyword,
       referrer: source.referrer?.slice(0, 200) ?? null,
       landing: payload.s.landing || payload.path,
+      ...(payload.t === 'pv' && payload.f && first
+        ? {
+            first_channel: first.channel,
+            first_source: first.source.slice(0, 100),
+            first_keyword: first.keyword,
+            first_landing: payload.f.landing || '/',
+          }
+        : {}),
       device: agent.device,
       browser: agent.browser,
       os: agent.os,

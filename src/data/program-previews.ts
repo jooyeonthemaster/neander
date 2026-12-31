@@ -4,7 +4,7 @@ import { getOnsiteFlow, type OnsiteDevice, type OnsiteFlow } from './onsite-flow
    체험 카드에 마우스를 올렸을 때 기기 화면에 띄우는 첫 화면.
    기준은 acscent 데모 탭의 프로그램이다 — 키오스크 기본 화면(/kiosk-demo) · 키오스크 영상판(/kiosk-demo/video) · 포토부스(/booth-demo).
    · 영상판(길잡이 인물이 안내하는 판)이 있는 프로그램은 영상판 첫 화면을 먼저 쓴다 (2026-11-21 사용자 지시)
-   · 2026-11-26 사용자 「최신 포트폴리오 PDF 기준으로」 — 포토부스 13 · 키오스크 19 모두 포트폴리오 라인업과 같은 첫 화면.
+   · 2026-11-26 사용자 「최신 포트폴리오 PDF 기준으로」 — 포토부스 13 · 키오스크 19 모두 포트폴리오 라인업과 같은 첫 화면 (타로는 2026-12-31 사이트에 먼저 추가).
      그림은 output/experience-portfolio-2026-11-site 의 `THUMBS=1 node build.mjs`(thumbs.json)에서 가져와 preview/<slug>.webp 로 줄여 넣었다.
      실제 영상판이 아직 없는 프로그램은 「영상판 콘셉트 화면」(concept: true, 제작 예정 화면 예시)이다.
    · 여기 없는 체험은 기본 화면 캡처(onsite-flows.ts 의 start)를 쓴다
@@ -43,10 +43,14 @@ export const PROGRAM_PREVIEWS: Record<string, PreviewSource> = {
   'ai-sommelier': { device: 'kiosk', src: at('ai-sommelier'), clip: clip('ai-sommelier'), program: '영상판 — 길잡이 소믈리에 해나의 와이너리 여정', video: true },
   // PALM! 은 2026-12-09 콘셉트(키오스크 · 온새) → 실제 포토부스 영상판(nh-palm &lab=video)으로. 키오스크 기본판(studio-palm)은 그대로라 키오스크 줄은 기본 화면
   'ai-palm-reading': { device: 'booth', src: at('ai-palm-reading'), clip: clip('ai-palm-reading'), program: '영상판 — 길잡이 상의원 수방 나인 소담', video: true },
+  'ai-personal-color-photobooth': { device: 'booth', src: at('ai-personal-color-photobooth'), clip: clip('ai-personal-color-photobooth'), program: '영상판 — 길잡이 컬러 디렉터 유채의 색 미술관', video: true },
+  // 2026-12-31 acscent 운영 배포 — 콘셉트였던 4종은 실제 영상판으로, 타로는 새로 추가
+  'ai-idol-makeup-booth': { device: 'booth', src: at('ai-idol-makeup-booth'), clip: clip('ai-idol-makeup-booth'), program: '영상판 — 길잡이 메이크업 디렉터 수아', video: true },
+  'ai-future-family': { device: 'booth', src: at('ai-future-family'), clip: clip('ai-future-family'), program: '영상판 — 길잡이 가족 사진관 주인 다정', video: true },
+  'ai-fashion-timemachine': { device: 'booth', src: at('ai-fashion-timemachine'), clip: clip('ai-fashion-timemachine'), program: '영상판 — 길잡이 패션 타임 스타일리스트 레트', video: true },
+  'ai-future-career': { device: 'kiosk', src: at('ai-future-career'), clip: clip('ai-future-career'), program: '영상판 — 길잡이 진로 탐험가 나래', video: true },
+  'ai-tarot-reading': { device: 'kiosk', src: at('ai-tarot-reading'), clip: clip('ai-tarot-reading'), program: '영상판 — 길잡이 타로 리더 루나', video: true },
   // ── 영상판 콘셉트 화면 (제작 예정 — 포트폴리오 PDF 의 콘셉트 화면 첫 장, concept) ──
-  'ai-idol-makeup-booth': { device: 'booth', src: at('ai-idol-makeup-booth'), program: '영상판 콘셉트 — 길잡이 메이크업 디렉터 수아', video: true, concept: true },
-  'ai-future-family': { device: 'booth', src: at('ai-future-family'), program: '영상판 콘셉트 — 길잡이 가족 사진관 주인 다정', video: true, concept: true },
-  'ai-fashion-timemachine': { device: 'booth', src: at('ai-fashion-timemachine'), program: '영상판 콘셉트 — 길잡이 패션 타임 스타일리스트 레트', video: true, concept: true },
   'ai-hanbok-booth': { device: 'booth', src: at('ai-hanbok-booth'), program: '영상판 콘셉트 — 길잡이 한복 디자이너 고운', video: true, concept: true },
   'ai-runway-photobooth': { device: 'booth', src: at('ai-runway-photobooth'), program: '영상판 콘셉트 — 길잡이 런웨이 디렉터 마리', video: true, concept: true },
   'ai-graduation-booth': { device: 'booth', src: at('ai-graduation-booth'), program: '영상판 콘셉트 — 길잡이 졸업 사진가 선우', video: true, concept: true },
@@ -54,7 +58,6 @@ export const PROGRAM_PREVIEWS: Record<string, PreviewSource> = {
   'ai-brand-avatar': { device: 'booth', src: at('ai-brand-avatar'), program: '영상판 콘셉트 — 길잡이 아바타 제작자 픽셀', video: true, concept: true },
   'ai-traditional-painter': { device: 'booth', src: at('ai-traditional-painter'), program: '영상판 콘셉트 — 길잡이 화백 청암', video: true, concept: true },
   'ai-wedding-booth': { device: 'booth', src: at('ai-wedding-booth'), program: '영상판 콘셉트 — 길잡이 웨딩 플래너 하늘', video: true, concept: true },
-  'ai-future-career': { device: 'kiosk', src: at('ai-future-career'), program: '영상판 콘셉트 — 길잡이 진로 탐험가 나래', video: true, concept: true },
   'ai-celeb-lookalike': { device: 'kiosk', src: at('ai-celeb-lookalike'), program: '영상판 콘셉트 — 길잡이 포토 디렉터 레아', video: true, concept: true },
   'ai-skincare-analysis': { device: 'kiosk', src: at('ai-skincare-analysis'), program: '영상판 콘셉트 — 길잡이 스킨케어 연구원 이슬', video: true, concept: true },
   'ai-style-profiler': { device: 'kiosk', src: at('ai-style-profiler'), program: '영상판 콘셉트 — 길잡이 스타일리스트 제이', video: true, concept: true },
@@ -270,6 +273,40 @@ export const PALM_VIDEO_FLOW: VideoFlow = {
   ],
 };
 
+/* TONE! 퍼스널 컬러 포토부스 — 컬러 디렉터 유채의 색 미술관.
+   https://www.acscent.co.kr/booth?mode=tone&demo=1&camera=webcam 을 끝까지 진행해 녹화 (2026-12-30).
+   카메라 앞 얼굴은 AI 로 만든 시험 인물(acscent design-review/face-sbs-video/guest/guest-w30). 인화물은 같은 회차의 것.
+   풀이 글 AI 와 폰 저장 업로드는 녹화 때 막아 준비된 유형 문구가 나오고, QR 은 열리지 않는 예시 주소다. 장면 이동 구간은 2.5배 빨리 감고, 얼굴 자리를 맞추는 안내 4초는 잘랐다 */
+const TN = '/images/services/flow/tone-video';
+export const TONE_VIDEO_FLOW: VideoFlow = {
+  device: 'booth',
+  start: `${TN}/start.webp`,
+  result: `${TN}/result.webp`,
+  video: '/videos/flow/tone-video.mp4',
+  fastForward: true,
+  fastNote: { ko: '장면 이동 구간은 빨리 감았습니다', en: 'scene changes fast-forwarded' },
+  stepAt: [0, 7.7, 11.8, 15.9, 23.9, 30.8, 34], // 장면 이동이 끝나고 그 단계 화면이 열리는 때
+  stepLabels: [
+    undefined,
+    { ko: '사진 한 장 촬영', en: 'One photo' },
+    undefined,
+    { ko: '피부색 · 머리색 재기', en: 'Measuring skin and hair' },
+    { ko: '나의 컬러 유형', en: 'Your color type' },
+    { ko: '스타일 안내', en: 'Style guide' },
+    { ko: '인화물 고르고 인화', en: 'Pick a print', subKo: '휴대폰으로도 저장', subEn: 'also saved to phone' },
+  ],
+  prints: [`${TN}/print-card.webp`, `${TN}/print-poster.webp`],
+  steps: [
+    { kind: 'start', src: `${TN}/start.webp` },
+    { kind: 'camera', src: `${TN}/camera.webp` },
+    { kind: 'confirm', src: `${TN}/confirm.webp` },
+    { kind: 'loading', src: `${TN}/loading.webp` },
+    { kind: 'result', src: `${TN}/result.webp` },
+    { kind: 'result', src: `${TN}/style.webp` },
+    { kind: 'receipt', src: `${TN}/send.webp` },
+  ],
+};
+
 /* 로봇판 3종 — AI 사주 로봇 얼굴 화면 전용 (acscent 2026-12-09 새로 만든 판).
    두 눈 얼굴이 목소리로 단계마다 말을 건네고, 결과는 펼친 책으로 넘겨 본 뒤 4×6 인화 · QR.
    https://www.acscent.co.kr/booth?mode=nh-saju-robot|nh-face-robot|nh-palm-robot&demo=1&camera=webcam (2026-12-09 녹화)
@@ -375,6 +412,7 @@ export const VIDEO_FLOWS: Record<string, VideoFlow> = {
   'ai-sommelier': SIP_VIDEO_FLOW,
   'ai-face-reading': FACE_VIDEO_FLOW,
   'ai-palm-reading': PALM_VIDEO_FLOW,
+  'ai-personal-color-photobooth': TONE_VIDEO_FLOW,
 };
 
 /* 체험 카드에 마우스를 올리면 기기 화면이 1.5초마다 다음 단계로 넘어간다 (2026-11-23 사용자 지시).

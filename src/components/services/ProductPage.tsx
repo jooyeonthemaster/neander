@@ -26,6 +26,7 @@ import { TakeHome } from './TakeHome';
 import { PortfolioBand } from './PortfolioDownload';
 import { SectionHead } from './detail/SectionHead';
 import { ServiceHero } from './detail/ServiceHero';
+import { HeroShareRow } from './detail/HeroShareRow';
 
 /* ─────────────────────────────────────────────────────────
    AI 포토부스 · AI 키오스크 상세 (2026-11 개편에서 새로 만든 페이지)
@@ -105,6 +106,7 @@ export async function ProductPage({ kind, locale }: { kind: ProductPageKind; loc
         crumbs={[{ label: 'SERVICES', href: '/services' }, { label: service.en.join(' ') }]}
         primary={{ label: t('addToQuote'), href: quoteHrefFor(kind) }}
         secondary={{ label: t('inquire'), href: '/contact' }}
+        extra={<HeroShareRow slug={copy.path.replace('/services/', '')} name={name} lang={lang} />}
         facts={[
           { label: 'STARTING AT', value: priceFrom(kind, lang), strong: true },
           ...copy.spec.slice(1, 4).map((row) => ({ label: row.label, value: row.value })),

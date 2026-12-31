@@ -96,6 +96,10 @@ function Backdrop({ appearance }: { appearance: PhotoBoothTemplateAppearance }) 
       <path d="M178 56V117M187 52V106M176 143H193V162H176Z" fill="none" stroke={P.woodLight} strokeWidth="2" opacity=".65" />
       <rect x="175" y="143" width="18" height="18" rx="2" fill={P.coral} opacity=".75" />
     </>;
+    case 'color': return <>
+      {[P.coral, P.ochre, P.woodLight].map((color, index) => <path key={color} d={`M${36 + index * 15} 38H${49 + index * 15}V${166 - index * 14}l-6.5 8-6.5-8Z`} fill={color} />)}
+      {[P.teal, P.tealDark, P.navy].map((color, index) => <path key={color} d={`M${161 + index * 15} 38H${174 + index * 15}V${138 + index * 14}l-6.5 8-6.5-8Z`} fill={color} />)}
+    </>;
     case 'wedding': return <>
       <path d="M45 176V89Q45 37 120 37T195 89V176" fill="none" stroke={P.paper} strokeWidth="8" />
       <path d="M51 133 41 93M188 129 201 91" stroke={P.tealDark} strokeWidth="2" />

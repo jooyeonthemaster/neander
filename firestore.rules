@@ -46,16 +46,25 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly([
             'kind', 'name', 'email', 'phone', 'company', 'subject', 'message',
             'locale', 'quote', 'status', 'created_at', 'source_path',
-            'referral', 'attribution'
+            'referral', 'attribution', 'marketing_opt_in'
           ])
+        // marketing_opt_in: 「제안 메일 수신 동의 (선택)」 체크 여부
+        && request.resource.data.get('marketing_opt_in', false) is bool
         && (request.resource.data.get('referral', null) == null
             || (request.resource.data.referral is string && request.resource.data.referral.size() <= 40))
         && (request.resource.data.get('attribution', null) == null
             || (request.resource.data.attribution is map
                 && request.resource.data.attribution.keys().hasOnly([
                   'channel', 'source', 'landing', 'campaign', 'first_channel', 'first_source',
-                  'first_landing', 'first_at', 'visits', 'vid', 'sid'
-                ])))
+                  'first_landing', 'first_at', 'visits', 'vid', 'sid',
+                  'medium', 'keyword', 'first_keyword', 'ad_group', 'ad_rank', 'referrer'
+                ])
+                && optString(request.resource.data.attribution, 'medium', 100)
+                && optString(request.resource.data.attribution, 'keyword', 100)
+                && optString(request.resource.data.attribution, 'first_keyword', 100)
+                && optString(request.resource.data.attribution, 'ad_group', 100)
+                && optString(request.resource.data.attribution, 'ad_rank', 20)
+                && optString(request.resource.data.attribution, 'referrer', 200)))
         && request.resource.data.kind in ['contact', 'quote']
         && request.resource.data.status == 'new'
         && request.resource.data.name is string
@@ -86,11 +95,12 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly([
             'type', 'name', 'label', 'path', 'locale', 'vid', 'sid', 'new_visitor', 'entry', 'internal',
             'channel', 'source', 'medium', 'campaign', 'keyword', 'referrer', 'landing',
+            'first_channel', 'first_source', 'first_keyword', 'first_landing',
             'device', 'browser', 'os', 'inapp', 'country', 'region', 'city', 'lang', 'ts'
           ])
         && request.resource.data.ts == request.time
         && request.resource.data.type in ['pageview', 'event']
-        && request.resource.data.channel in ['direct', 'search', 'social', 'ai', 'email', 'referral', 'campaign', 'booth']
+        && request.resource.data.channel in ['direct', 'search', 'paid', 'social', 'ai', 'email', 'referral', 'campaign', 'booth']
         && request.resource.data.device in ['mobile', 'tablet', 'desktop']
         && request.resource.data.path is string && request.resource.data.path.size() <= 300
         && request.resource.data.vid is string && request.resource.data.vid.size() <= 24
@@ -107,6 +117,10 @@ service cloud.firestore {
         && optString(request.resource.data, 'keyword', 100)
         && optString(request.resource.data, 'referrer', 200)
         && optString(request.resource.data, 'landing', 300)
+        && optString(request.resource.data, 'first_channel', 20)
+        && optString(request.resource.data, 'first_source', 100)
+        && optString(request.resource.data, 'first_keyword', 100)
+        && optString(request.resource.data, 'first_landing', 300)
         && optString(request.resource.data, 'browser', 40)
         && optString(request.resource.data, 'os', 20)
         && optString(request.resource.data, 'inapp', 20)
@@ -145,7 +159,7 @@ service cloud.firestore {
         && request.resource.data.sid is string && request.resource.data.sid.size() <= 24
         && request.resource.data.new_visitor is bool
         && request.resource.data.internal is bool
-        && request.resource.data.channel in ['direct', 'search', 'social', 'ai', 'email', 'referral', 'campaign', 'booth']
+        && request.resource.data.channel in ['direct', 'search', 'paid', 'social', 'ai', 'email', 'referral', 'campaign', 'booth']
         && request.resource.data.device in ['mobile', 'tablet', 'desktop']
         && request.resource.data.source is string && request.resource.data.source.size() <= 100
         && optString(request.resource.data, 'locale', 5)

@@ -9,6 +9,7 @@ import AdminHeader from '../components/AdminHeader'
 import KpiGrid from './components/KpiGrid'
 import TrendChart from './components/TrendChart'
 import PagesTable from './components/PagesTable'
+import ConversionTable from './components/ConversionTable'
 import ProgramTable from './components/ProgramTable'
 import WeekdaySplit from './components/WeekdaySplit'
 import SessionLog from './components/SessionLog'
@@ -558,8 +559,17 @@ export default function AdminAnalyticsPage() {
 
           {report.heatmap && <Heatmap grid={report.heatmap} />}
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <BarListCard title="문의로 이어진 방문" description="어떤 유입이 견적·문의까지 갔는지, 접수한 방문은 얼마나 보고 결정했는지">
+            <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <ConversionProfile summary={summary} />
+              <ConversionTable summary={summary} />
+            </div>
+          </BarListCard>
+
+          <div>
             <BarListCard title="기기·방문자 유형" description="어떤 환경에서, 처음 온 사람인지 다시 온 사람인지">
+              <div className="grid gap-x-8 lg:grid-cols-2">
+              <div>
               <Subheading>기기</Subheading>
               <StatTable
                 rows={Object.entries(summary.devices).map(([key, stat]) => ({
@@ -571,6 +581,8 @@ export default function AdminAnalyticsPage() {
                 header="기기"
                 limit={3}
               />
+              </div>
+              <div className="max-lg:mt-6">
               <Subheading>방문자 유형</Subheading>
               <StatTable
                 rows={Object.entries(summary.visitorTypes).map(([key, stat]) => ({
@@ -582,9 +594,8 @@ export default function AdminAnalyticsPage() {
                 header="유형"
                 limit={2}
               />
-            </BarListCard>
-            <BarListCard title="문의로 이어진 방문" description="접수까지 간 방문이 어떤 경로로, 얼마나 보고 결정했는지">
-              <ConversionProfile summary={summary} />
+              </div>
+              </div>
             </BarListCard>
           </div>
 
@@ -637,6 +648,7 @@ export default function AdminAnalyticsPage() {
             <li>카카오톡·인스타그램 앱 안에서 연 링크는 리퍼러가 없어도 해당 앱에서 온 소셜 유입으로 분류합니다.</li>
             <li>포토부스 인화지·화면의 QR(/booth/…)로 시작한 방문은 어느 앱으로 열었든 「부스 QR」로 분류합니다. 「부스 QR 제외」를 누르면 홈페이지 성과만 볼 수 있습니다.</li>
             <li>체류시간은 화면을 실제로 보고 있던 시간만 더하고, 한 페이지당 최대 30분까지 셉니다.</li>
+            <li>「문의로 이어진 방문」의 마지막 방문 기준은 그 방문의 유입, 첫 방문 기준은 그 브라우저가 처음 왔을 때의 유입으로 셉니다.</li>
             <li>이탈은 한 페이지만 10초 미만 보고 아무 행동 없이 떠난 방문입니다.</li>
             <li>방문 기록(개별 여정)은 7일 이하 기간을 볼 때만 표시됩니다. 더 긴 기간은 저장된 일별 요약으로 계산합니다.</li>
             <li>검색 로봇·크롤러로 보이는 방문은 기록하지 않습니다.</li>

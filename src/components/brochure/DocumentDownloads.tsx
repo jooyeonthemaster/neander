@@ -4,7 +4,7 @@ import { Title } from '@/components/site/Title';
 import { COMPANY_PROFILE, PORTFOLIO_FULL } from '@/data/portfolio-downloads';
 
 /* 자료 받기 — /portfolio 맨 아래 칸(#download). 예전 /brochure 화면을 옮겨 왔다 (2026-11-26 사용자 「흩어져 있어서 헷갈려」).
-   회사소개서(17쪽)와 체험서비스 포트폴리오 전체본(87쪽) — 둘 다 이름 · 이메일을 받고 내려 준다(/api/brochure).
+   회사소개서(17쪽)와 체험서비스 포트폴리오 전체본(94쪽) — 둘 다 이름 · 이메일을 받고 내려 준다(/api/brochure).
    서비스별 낱권(AI 조향 · 포토부스 · 키오스크)은 서비스 화면에서 바로 받는다 — src/data/portfolio-downloads.ts
    주소에 ?doc=profile 이 있으면 회사소개서를 고른 채로 연다 (BrochureForm). */
 
@@ -24,10 +24,10 @@ const COPY = {
         coverAlt: '네안데르 체험서비스 포트폴리오 2026 PDF 표지 — AI IN PERSON',
         size: [1440, 810],
         inside: [
-          'AI 조향 · AI 포토부스 13종 · AI 키오스크 19종을 프로그램마다 한 쪽씩',
+          'AI 조향 · AI 포토부스 15종 · AI 키오스크 19종을 프로그램마다 한 쪽씩',
           '프로그램별 진행 화면 6단계와 손님이 받아 가는 것',
-          '맞춤 제작 사례 6건 (QR 스탬프 투어 시스템 포함)',
-          '실제 행사 사례 27곳',
+          '맞춤 제작 사례 (QR 스탬프 투어 시스템 포함)',
+          '실제 운영 사례 — 축제 · 박람회 · 기업 행사 · 상설 공간',
         ],
       },
       {
@@ -40,8 +40,8 @@ const COPY = {
         inside: [
           '회사 개요 · 연혁 · 일하는 방식',
           'AI 조향 · AI 포토부스 · AI 키오스크 한눈에',
-          '맞춤 제작 사례 6건과 실제 행사 사례 27곳 목록',
-          '대표 행사 6곳 · 엔플라잉 공식 향 MD',
+          '맞춤 제작 사례와 실제 운영 사례 목록',
+          '대표 사례 · 엔플라잉 공식 향 MD',
         ],
       },
     ],
@@ -58,10 +58,10 @@ const COPY = {
         coverAlt: 'Cover of the NEANDER Experience Portfolio 2026 PDF — AI IN PERSON',
         size: [1440, 810],
         inside: [
-          'AI perfume, 13 photo booth themes and 19 kiosk programs — one page each',
+          'AI perfume, 15 photo booth themes and 19 kiosk programs — one page each',
           'Six on-screen steps and the take-home item for every program',
-          'Six custom-made projects, including a QR stamp tour system',
-          '27 real events',
+          'Custom-made projects, including a QR stamp tour system',
+          'Real projects — festivals, expos, corporate events and permanent spaces',
         ],
       },
       {
@@ -74,8 +74,8 @@ const COPY = {
         inside: [
           'Company overview, history and how we work',
           'AI perfume, AI photo booth and AI kiosk at a glance',
-          'Six custom-made projects and a list of 27 real events',
-          'Six featured events and the N.Flying official scent MD',
+          'Custom-made projects and a list of real projects',
+          'Featured events and the N.Flying official scent MD',
         ],
       },
     ],

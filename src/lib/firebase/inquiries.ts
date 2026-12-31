@@ -76,16 +76,17 @@ export async function createInquiry(input: InquiryInput): Promise<string> {
     timer = setTimeout(() => reject(new Error('문의 저장 시간이 초과되었습니다')), WRITE_TIMEOUT_MS)
   })
 
-  // 유입 정보 필드(referral·attribution)를 허용하는 규칙이 아직 배포되지 않았으면 거부된다 →
-  // 문의 자체를 잃지 않도록 그 두 필드를 빼고 한 번 더 저장한다
+  // 나중에 더한 필드(referral·attribution·marketing_opt_in)를 허용하는 규칙이 아직 배포되지 않았으면 거부된다 →
+  // 문의 자체를 잃지 않도록 그 필드를 빼고 한 번 더 저장한다. 제안 메일 동의는 기록이 남아야 하므로 본문 끝에 적는다
   const save = async () => {
     try {
       return await addDoc(collection(db, COLLECTION), stripUndefined(payload))
     } catch (error) {
       if ((error as { code?: string })?.code !== 'permission-denied') throw error
-      const { referral: _referral, attribution: _attribution, ...rest } = payload
+      const { referral: _referral, attribution: _attribution, marketing_opt_in: marketing, ...rest } = payload
       void _referral
       void _attribution
+      if (marketing) rest.message = `${rest.message.slice(0, 4900)}\n\n제안 메일 수신: 동의`
       return addDoc(collection(db, COLLECTION), stripUndefined(rest))
     }
   }

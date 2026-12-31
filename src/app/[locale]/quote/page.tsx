@@ -5,7 +5,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { VisualQuoteStudio } from '@/components/quote-preview/QuotePreviewLab';
 import { QuotePriceSummary } from '@/components/quote/QuotePriceSummary';
 import { Title } from '@/components/site/Title';
-import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
+import { localeAlternates, ogImageFor } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: localeAlternates('/quote', locale),
     title: c.title,
     description: c.subtitle,
-    openGraph: { title: c.title, description: c.subtitle, images: [DEFAULT_OG_IMAGE] },
+    openGraph: { title: c.title, description: c.subtitle, images: [ogImageFor('quote', c.title)] },
   };
 }
 

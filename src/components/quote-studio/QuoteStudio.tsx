@@ -7,14 +7,17 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { ArrowDown, ArrowLeft, ArrowRight, Check as CheckIcon, ChevronDown, ChevronRight, FileDown, MessageSquare, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check as CheckIcon, ChevronDown, ChevronRight, ChevronUp, FileDown, MessageSquare, Plus, ReceiptText, Trash2, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { isValidEmail } from '@/lib/email';
 import { smoothScrollIntoView } from '@/lib/smooth-scroll';
 import { trackEvent } from '@/lib/analytics/tracker';
+import { sendNaverLead } from '@/lib/analytics/naver-wcs';
 import { recordQuote, recordQuoteScreen, recordQuoteTotal, startQuoteJourney } from '@/lib/analytics/quote-journey';
 import { createInquiry } from '@/lib/firebase/inquiries';
+import { MarketingConsent } from '@/components/site/MarketingConsent';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { REFERRAL_OPTIONS } from '@/lib/inquiry-referral';
 import { getExperienceBySlug } from '@/data/experiences';
 import { PRODUCTS } from '@/data/products';
@@ -41,6 +44,8 @@ import { optionSummary } from './option-summary';
 import { QUOTE_STORAGE_KEY, addEstimateHistory, estimateHref, loadEstimateHistory, type EstimateHistoryItem } from './history';
 import { QuoteFinalTiles, type FinalForm } from '@/components/report-kit/QuoteFinalTiles';
 import { RequestModal } from './RequestModal';
+import { MobileQuickStart, type QuickPreset } from './MobileQuickStart';
+import { QUOTE_PRESET_IMAGES } from '@/data/quote-preset-images';
 import { downloadHwpx, openPrintWindow, printDoc } from '@/components/report-kit/report-actions';
 
 // 마지막 단계 — 버튼 네 개(가견적서 · 보고서 한글 · 보고서 PDF · 상담 요청)만 두고 입력 칸은 누를 때 연다
@@ -82,6 +87,14 @@ function startingInput(input: QuoteInput, visual: boolean): QuoteInput {
   const automaticInput = { ...input, items: input.items.filter((item) => !isConsultationService(item.key)) };
   return visual ? normalizePreviewInput(automaticInput) : normalizePerfumeStaffing(automaticInput);
 }
+
+/** 휴대폰 견적 첫 화면에 보여 줄 구성 — 많이 고르는 구성(향수 답례품 · 대학 축제 · 사주) (MobileQuickStart.tsx) */
+const MOBILE_PRESET_IDS = ['perfume-gift', 'campus-festival', 'fortune-booth'] as const;
+// 작은 사진에는 「AI 생성」 표시를 붙일 수 없어 실제 운영 사진만 쓴다
+const MOBILE_PRESET_PHOTOS: Record<string, { src: string; position?: string }> = {
+  'campus-festival': { src: '/images/portfolio/archive/jbnu-major-fair-2026-01.webp' },
+  'fortune-booth': { src: '/images/portfolio/archive/sowon-festa-saju-photobooth-2026-01.webp' },
+};
 
 const won = (n: number, lang: Lang) => (lang === 'ko' ? `${n.toLocaleString('ko-KR')}원` : `KRW ${n.toLocaleString('en-US')}`);
 const manwon = (n: number, lang: Lang) => (lang === 'ko' ? `${(n / 10000).toLocaleString('ko-KR')}만원` : `KRW ${n.toLocaleString('en-US')}`);
@@ -227,12 +240,29 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     return () => observer.disconnect();
   }, [activeOptions, cardGrid, input.items.length]);
   const [furthestStep, setFurthestStep] = useState(1);
-  const [contact, setContact] = useState({ name: '', email: '', company: '', phone: '', note: '', consent: false });
+  const [contact, setContact] = useState({ name: '', email: '', company: '', phone: '', note: '', consent: false, marketing: false });
   const [emailError, setEmailError] = useState(false);
   // 빈 칸으로 보냈을 때 어느 칸이 비었는지 (칸마다 안내하고 첫 칸으로 포커스를 보낸다)
   const [missing, setMissing] = useState<{ name?: boolean; email?: boolean; consent?: boolean }>({});
   const emailRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
+  /* 휴대폰: 「지금까지 고른 견적」을 본문 아래에 늘어놓지 않고, 아래 고정 막대를 누르면 올라오는 시트로 연다 (2026-12-30 사용자 —
+     「모바일 쇼핑사이트 장바구니처럼」). 데스크톱(lg 이상)은 오른쪽 칸 그대로. 기록: click_cta quote_mobile:cart */
+  const desktop = useMediaQuery('lg');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetActive = sheetOpen && !desktop;
+  useEffect(() => { if (desktop) setSheetOpen(false); }, [desktop]);
+  useEffect(() => {
+    if (!sheetActive) return;
+    // 시트가 열린 동안 뒤 페이지가 같이 굴러가지 않게 하고, Esc로 닫는다
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    // 시트 안의 드롭다운 · 달력이 Esc를 먼저 처리했으면(preventDefault) 그것만 닫고 시트는 둔다 — 시트까지 닫히면 포커스가 사라진다
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) setSheetOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => { root.style.overflow = previous; document.removeEventListener('keydown', onKey); };
+  }, [sheetActive]);
   const focusStep = useRef<number | null>(null);
   const clearedSearch = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
@@ -299,6 +329,25 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
   const quote = useMemo(() => calculateQuote(input, lang), [input, lang]);
 
+  // 휴대폰 첫 화면의 「많이 고르는 구성」 — 금액은 견적 계산기 그대로 (MobileQuickStart.tsx)
+  const quickPresets = useMemo<QuickPreset[]>(() => MOBILE_PRESET_IDS.flatMap((id) => {
+    const preset = QUOTE_PRESETS.find((p) => p.id === id);
+    if (!preset) return [];
+    const photo = MOBILE_PRESET_PHOTOS[id] ?? (QUOTE_PRESET_IMAGES[id] ? { src: QUOTE_PRESET_IMAGES[id].src, position: QUOTE_PRESET_IMAGES[id].objectPosition } : undefined);
+    return [{ id, title: preset.title[lang], caption: preset.caption[lang], total: calculateQuote(startingInput(structuredClone(preset.input), visual), lang).total, image: photo }];
+  }), [lang, visual]);
+  const pickQuickPreset = (id: string) => {
+    const preset = QUOTE_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    const next = startingInput(structuredClone(preset.input), visual);
+    recordQuote('+', `preset:${id}`);
+    setInput(next);
+    setPresetId(id);
+    setActiveOptions(next.items[0]?.key ?? null);
+    setStatus('idle');
+    track('quote_preset', `mobile_start:${id}`);
+  };
+
 
   const STEP_KEYS = ['scenario', 'conditions', 'experiences', 'form'] as const;
   const goTo = (next: number) => {
@@ -307,6 +356,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     if (target === 1) setConditionsPage(step > 1 ? 1 : 0);
     focusStep.current = target;
     setStep(target);
+    setSheetOpen(false);
     // 단계를 옮기면 마지막 단계에서 연 팝업은 닫아 둔다 — 돌아왔을 때 저절로 다시 열리지 않게
     setOpenForm(null);
     setFurthestStep((previous) => Math.max(previous, target));
@@ -434,7 +484,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
     scrollToTop();
   };
 
-  async function saveInquiry(form: { name: string; email: string; company: string; phone: string; note: string; referral: string }, subject: string, estimate?: { no: string; token: string | null }, consult?: ServiceKey) {
+  async function saveInquiry(form: { name: string; email: string; company: string; phone: string; note: string; referral: string; marketing: boolean }, subject: string, estimate?: { no: string; token: string | null }, consult?: ServiceKey) {
     // 담당자가 보는 수신함은 한국어로 남긴다 (영문 화면에서 보낸 견적도)
     const ko = calculateQuote(input, 'ko');
     const expName = (slug: string) => kioskExperiences.find((e) => e.value === slug)?.label;
@@ -464,6 +514,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
       message: summary.slice(0, 4900),
       locale,
       referral: form.referral || null,
+      marketing_opt_in: form.marketing,
       quote: {
         eventName: eventLabel,
         eventType: input.eventType,
@@ -508,6 +559,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
       phone: String(fd.get('phone') ?? '').trim(),
       note: String(fd.get('note') ?? '').trim(),
       referral: String(fd.get('referral') ?? ''),
+      marketing: fd.get('marketing') === 'on',
     };
     const consulting = action === 'request' && consultFor !== null ? consultFor : null;
     if (input.items.length === 0 && !consulting) { setStatus('error'); setMessage(c.needItems); return; }
@@ -595,6 +647,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
         trackEvent('quote_request', consulting ? `consult:${consulting}` : undefined);
         recordQuote('x', consulting ? `consult_${consulting}` : 'request');
         trackEvent('inquiry_submit', 'quote');
+        sendNaverLead();
         closeForm();
         if (consulting) { setConsultSent(consulting); setStatus('idle'); setMessage(''); }
         else { setStatus('done'); setMessage(c.requestDone); }
@@ -707,6 +760,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
         <div>
           <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? id('consent-error') : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
           {missing.consent && <p id={id('consent-error')} data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
+          <MarketingConsent lang={lang} years={3} checked={contact.marketing} onChange={(e) => setContact({ ...contact, marketing: e.target.checked })} className="mt-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-500" />
         </div>
         {status === 'error' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600" role="alert">{message}</p>}
         <div className={cn(mode === 'pdf' && !inModal && !consultFor && 'grid gap-2 sm:grid-cols-2')}>
@@ -796,6 +850,16 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
                   )}
                   {/* 안내 글의 견적 버튼으로 들어온 구성 (2026-12-01): 프리셋 9건 중 8건이 이 화면에서 금액만 보고 끝났다 —
                       받으려면 화면을 넷 넘겨야 했다. 구성과 금액을 보여 주고 마지막 단계로 바로 보낸다. 조건을 바꾸면 사라진다 */}
+                  {!activePreset && conditionsPage === 0 && (
+                    <MobileQuickStart lang={lang} presets={quickPresets} onPickPreset={pickQuickPreset} onToFinal={() => goTo(3)}
+                      picked={canReachFinal ? {
+                        names: input.items.map((item) => SERVICE_TEXT[item.key].name[lang]),
+                        total: quote.total,
+                        basis: lang === 'ko'
+                          ? `${REGIONS.find((region) => region.key === input.region)?.label.ko} · ${input.days}일 · ${input.attendees.toLocaleString('ko-KR')}명 기준`
+                          : `${REGIONS.find((region) => region.key === input.region)?.label.en}, ${input.days} day(s), ${input.attendees} guests`,
+                      } : null} />
+                  )}
                   {activePreset && canReachFinal && conditionsPage === 0 && (
                     <div data-testid="quote-preset-banner" className="mb-6 rounded-2xl bg-teal-50/70 p-4 ring-1 ring-teal-100 sm:p-5">
                       <p className="text-xs font-semibold text-teal-700">{lang === 'ko' ? '안내 글에서 고른 구성' : 'Setup from the guide'}</p>
@@ -966,8 +1030,21 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
         {/* 오른쪽 「지금까지 고른 견적」은 모든 단계에 둔다. 합계는 여기 한 곳에서만 보여 준다
             (3단계에서 이 칸을 숨기고 합계를 본문·아래 막대에 따로 두었더니 칸이 사라진 것처럼 보였다) */}
-        <aside ref={summaryRef} className="min-w-0 scroll-mt-28 lg:sticky lg:top-28" aria-label={c.sheetTitle}>
-          <div className="overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_4px_32px_-16px_rgba(15,23,42,0.12)]">
+        {/* 휴대폰 시트 뒤 어두운 막 — 누르면 닫힌다. 머리글(z 100)보다 위라야 로고가 눌리지 않는다 */}
+        <div aria-hidden="true" onClick={() => setSheetOpen(false)}
+          className={cn('fixed inset-0 z-[110] bg-black/55 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden motion-reduce:transition-none', sheetActive ? 'opacity-100' : 'pointer-events-none opacity-0')} />
+        <aside ref={summaryRef} id="quote-summary-sheet" data-testid="quote-summary-sheet" data-open={sheetActive ? '' : undefined}
+          role={desktop ? undefined : 'dialog'} aria-modal={sheetActive || undefined} inert={!desktop && !sheetOpen ? true : undefined}
+          data-lenis-prevent
+          className={cn('min-w-0 scroll-mt-28 lg:sticky lg:top-28',
+            'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[111] max-lg:max-h-[86svh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-[28px] max-lg:transition-transform max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none',
+            sheetActive ? 'max-lg:translate-y-0' : 'max-lg:translate-y-full')}
+          aria-label={c.sheetTitle}>
+          <div className="overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_4px_32px_-16px_rgba(15,23,42,0.12)] max-lg:rounded-b-none max-lg:pb-[calc(env(safe-area-inset-bottom,0px)+24px)] max-lg:pt-3">
+            {/* 휴대폰 시트 손잡이 · 닫기 */}
+            <div className="mb-2 flex items-center justify-between lg:hidden">
+              <span aria-hidden="true" className="mx-auto h-1.5 w-11 rounded-full bg-slate-200" />
+            </div>
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-slate-800">{c.sheetTitle}</h2>
@@ -976,6 +1053,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
               <button type="button" data-testid="quote-clear" onClick={clearQuote} disabled={!canClearQuote || status === 'pdf' || status === 'request'}
                 className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent motion-reduce:transition-none">
                 <Trash2 className="size-3.5" aria-hidden="true" />{c.clearQuote}
+              </button>
+              <button type="button" data-testid="quote-sheet-close" onClick={() => setSheetOpen(false)} aria-label={lang === 'ko' ? '닫기' : 'Close'}
+                className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 lg:hidden">
+                <X className="size-5" aria-hidden="true" />
               </button>
             </div>
             {step >= 2 && <EventInfoSummary input={input} lang={lang} c={c} update={update} onOpenDetails={() => goTo(1)} />}
@@ -1019,7 +1100,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
             {quote.warnings.length > 0 && <ul className="mt-4 space-y-2 rounded-xl bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800" role="status">{quote.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
             {quote.notes.length > 0 && <details className="group mt-2"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-xs text-slate-500 [&::-webkit-details-marker]:hidden">{lang === 'ko' ? '이 구성의 안내사항' : 'Notes for this estimate'}<ChevronDown className="size-3.5 group-open:rotate-180" aria-hidden="true" /></summary><div className="space-y-2 pb-3 text-[11px] leading-relaxed text-slate-500">{quote.notes.map((note) => <p key={note}>{note}</p>)}</div></details>}
             {/* 1~2단계에서는 '다음'(화살표), 3단계부터 '견적서 받기'(내려받기). 견적서를 받은 뒤에는 다시 누를 일이 없어 감춘다 */}
-            {step !== 3 && <button type="button" data-testid="quote-summary-action" onClick={toEstimate} disabled={step >= 2 && input.items.length === 0} className={cn(primaryButton, 'mt-5 w-full')}>
+            {step !== 3 && <button type="button" data-testid="quote-summary-action" onClick={() => { setSheetOpen(false); toEstimate(); }} disabled={step >= 2 && input.items.length === 0} className={cn(primaryButton, 'mt-5 w-full')}>
               {visual && step < 2 ? <>{c.next}<ArrowRight className="size-4" aria-hidden="true" /></> : <><FileDown className="size-4" aria-hidden="true" />{c.toForm}</>}
             </button>}
             <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-500">{lang === 'ko' ? '선택 내용은 이 브라우저에 자동으로 저장돼요.' : 'Your selections are saved in this browser.'}</p>
@@ -1029,9 +1110,21 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork }: {
 
         {step > 0 && <div data-quote-bottom-bar hidden={step === 2 && optionsOpen} className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-            <button type="button" onClick={() => smoothScrollIntoView(summaryRef.current, { block: 'start' })} className="min-w-0 text-left" aria-label={c.mobileSee}>
-              <span className="flex items-center gap-1 text-[10px] text-slate-500">{c.mobileTotal}<ArrowDown className="size-3" aria-hidden="true" /><span className="text-slate-500">{lang === 'ko' ? '부가세 포함' : 'incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
-              <AnimatedAmount value={quote.total} lang={lang} className="mt-0.5 block break-words text-base font-bold text-teal-700" />
+            {/* 장바구니처럼 — 담은 개수 · 합계를 누르면 「지금까지 고른 견적」 시트가 올라온다 */}
+            <button type="button" data-testid="quote-cart" aria-expanded={sheetActive} aria-controls="quote-summary-sheet"
+              onClick={() => { if (!sheetOpen) trackEvent('click_cta', 'quote_mobile:cart'); setSheetOpen((open) => !open); }}
+              className="-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-1 text-left active:bg-slate-50" aria-label={`${c.sheetTitle} ${lang === 'ko' ? '보기' : 'view'}`}>
+              <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                <ReceiptText className="size-5" aria-hidden="true" />
+                {input.items.length > 0 && <span data-testid="quote-cart-count" className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white">{input.items.length}</span>}
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 text-[10px] text-slate-500">{c.mobileTotal}<span>{lang === 'ko' ? '· 부가세 포함' : '· incl. VAT'}</span><TotalDelta value={quote.total} lang={lang} className="ml-1" /></span>
+                <span className="mt-0.5 flex items-center gap-1">
+                  <AnimatedAmount value={quote.total} lang={lang} className="block break-words text-base font-bold text-teal-700" />
+                  <ChevronUp className={cn('size-4 shrink-0 text-slate-400 transition-transform', sheetActive && 'rotate-180')} aria-hidden="true" />
+                </span>
+              </span>
             </button>
             <button type="button" onClick={moveForward} disabled={step === 2 && input.items.length === 0} className={cn(primaryButton, 'min-h-11 shrink-0 px-5 text-xs')}>{step === 3 ? c.toForm : c.next}<ArrowRight className="size-3.5" aria-hidden="true" /></button>
           </div>
