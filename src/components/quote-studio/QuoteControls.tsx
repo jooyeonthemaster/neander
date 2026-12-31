@@ -113,12 +113,78 @@ export function PriceTag({ price, className }: { price: Price; className?: strin
   );
 }
 
-/** 설명이 있는 옵션임을 알리는 작은 표시 */
-const InfoMark = () => <Info size={13} aria-hidden="true" className="shrink-0 text-slate-400" />;
+/**
+ * 누르면 설명이 뜨는 (i) 버튼 — 휴대폰 견적의 작은 설명 글은 화면에 늘어놓지 않고 여기에 넣는다 (2026-12-31 사용자: 작은 글이 많아 읽기 싫어진다).
+ * 바깥을 누르거나 화면을 굴리거나 Esc 를 누르면 닫힌다. 창(MobileSheet, z 111) 안에서도 쓰므로 그보다 위에 그린다.
+ */
+export function InfoButton({ info, label, className, tabIndex, testId }: { info: ReactNode; label: string; className?: string; tabIndex?: number; testId?: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useState<CSSProperties | null>(null);
+  const tipId = useId();
+  const lang = useLocale() === 'en' ? 'en' : 'ko';
+
+  useEffect(() => {
+    if (!style) return;
+    const hide = () => setStyle(null);
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!ref.current?.contains(target) && !tipRef.current?.contains(target)) hide();
+    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); hide(); } };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('resize', hide);
+    };
+  }, [style]);
+
+  const toggle = () => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (style || !rect) { setStyle(null); return; }
+    recordQuote('i', typeof info === 'string' ? info : label);
+    const width = Math.min(280, window.innerWidth - 24);
+    const left = Math.min(Math.max(12, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 12);
+    setStyle(rect.bottom < window.innerHeight * 0.6
+      ? { position: 'fixed', left, width, top: rect.bottom - 4 }
+      : { position: 'fixed', left, width, bottom: window.innerHeight - rect.top - 4 });
+  };
+
+  return (
+    <>
+      <button ref={ref} type="button" tabIndex={tabIndex} data-testid={testId} aria-expanded={!!style} aria-controls={style ? tipId : undefined}
+        aria-label={lang === 'ko' ? `${label} 설명 보기` : `About ${label}`}
+        onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggle(); }}
+        className={cn('flex size-11 shrink-0 items-center justify-center rounded-full text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-600', className)}>
+        <Info size={16} aria-hidden="true" />
+      </button>
+      {style && createPortal(
+        <div ref={tipRef} id={tipId} role="status" data-testid="quote-info-pop" style={style}
+          className="z-[120] rounded-xl bg-slate-900 px-3.5 py-3 text-[13px] leading-relaxed text-white shadow-xl shadow-slate-900/20 [word-break:keep-all] motion-safe:animate-[quote-info-in_150ms_ease-out]">
+          {info}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+/** 설명이 있는 옵션임을 알리는 작은 표시. 마우스 화면은 칸에 올리면 설명이 뜨고(HoverInfo), 터치 화면은 이 표시를 눌러 본다 */
+const InfoMark = ({ info, label }: { info: string; label: string }) => <>
+  <Info size={13} aria-hidden="true" className="shrink-0 text-slate-400 [@media(hover:none)]:hidden" />
+  <InfoButton info={info} label={label} className="-m-3.5 hidden [@media(hover:none)]:flex" />
+</>;
 
 const FieldContext = createContext<{ label: string; labelId: string; hintId?: string } | null>(null);
 
-export function Field({ label, hint, info, price, children }: { label: string; hint?: ReactNode; info?: string; price?: Price; children: ReactNode }) {
+export function Field({ label, hint, info, tip, price, children }: { label: string; hint?: ReactNode; info?: string;
+  /** 이름 옆 (i) 를 눌러야 보이는 설명 — 휴대폰 단계 전용 */
+  tip?: string; price?: Price; children: ReactNode }) {
   const id = useId();
   const labelId = `${id}-label`;
   // 칸 아래 작은 설명은 보여 주지 않는다 (2026-11-21 사용자) — hint 는 받아도 그리지 않는다
@@ -132,7 +198,7 @@ export function Field({ label, hint, info, price, children }: { label: string; h
     <FieldContext.Provider value={{ label, labelId, hintId }}>
       <HoverInfo info={info} className="flex min-w-0 flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <label id={labelId} htmlFor={controlId} className="flex items-center gap-1.5 text-sm font-semibold leading-relaxed text-slate-700">{label}{info && <InfoMark />}</label>
+          <label htmlFor={controlId} className="flex items-center gap-1.5 text-sm font-semibold leading-relaxed text-slate-700"><span id={labelId}>{label}</span>{info && <InfoMark info={info} label={label} />}{tip && <InfoButton info={tip} label={label} className="-m-3.5" />}</label>
           {price && <PriceTag price={price} />}
         </div>
         {Children.map(children, (child) => {
@@ -151,7 +217,7 @@ export function Field({ label, hint, info, price, children }: { label: string; h
 
 /** 휴대폰 견적 단계용 한 줄 칸 — 왼쪽 이름 · 금액, 오른쪽 조절 칸 (2026-12-30 모바일 단계 개편).
     Field 와 같은 이름표 연결(aria-labelledby · − / + 버튼 이름)을 쓴다. */
-export function InlineField({ label, price, children, controlClassName }: { label: string; price?: Price; children: ReactNode; controlClassName?: string }) {
+export function InlineField({ label, tip, price, children, controlClassName }: { label: string; tip?: string; price?: Price; children: ReactNode; controlClassName?: string }) {
   const id = useId();
   const labelId = `${id}-label`;
   const controls = Children.toArray(children);
@@ -161,7 +227,7 @@ export function InlineField({ label, price, children, controlClassName }: { labe
     <FieldContext.Provider value={{ label, labelId }}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <div className="min-w-0">
-          <label id={labelId} htmlFor={controlId} className="block text-[15px] font-semibold leading-snug text-slate-800 [word-break:keep-all]">{label}</label>
+          <label htmlFor={controlId} className="flex items-center gap-1.5 text-[15px] font-semibold leading-snug text-slate-800 [word-break:keep-all]"><span id={labelId}>{label}</span>{tip && <InfoButton info={tip} label={label} className="-m-3.5" />}</label>
           {price && <PriceTag price={price} className="mt-0.5 shrink justify-start text-left [word-break:keep-all] [&>span]:whitespace-normal" />}
         </div>
         <div className={cn('w-[9.5rem] shrink-0', controlClassName)}>{children}</div>
@@ -282,7 +348,7 @@ export function Check({ id, checked, onChange, label, info, price }: {
         <span>{label}</span>
         {price && <PriceTag price={price} />}
       </span>
-      {info && <InfoMark />}
+      {info && <span className="relative z-20 flex"><InfoMark info={info} label={label} /></span>}
     </label>
     </HoverInfo>
   );

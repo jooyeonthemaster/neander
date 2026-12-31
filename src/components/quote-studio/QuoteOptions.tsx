@@ -397,7 +397,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
           </Field>
           {o.mode === 'monthly'
             ? <LongRunBubble service="photoBooth" units={o.booths} months={o.months ?? 1} schedule={schedule} lang={lang} />
-            : <div className="flex flex-col justify-center rounded-2xl bg-teal-50/70 px-4 py-3.5">
+            : <div className="flex flex-col justify-center rounded-2xl bg-teal-50/70 px-4 py-3.5 max-lg:hidden">
             <p className="text-xs font-semibold text-teal-800">{ko ? '사진은 이렇게 받아요' : 'A photo to take home'}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-teal-700">{ko ? '현장에서 바로 인화하고, QR로 휴대폰에도 저장할 수 있어요.' : 'Guests get an instant print and can save a digital copy via QR.'}</p>
           </div>}
@@ -452,7 +452,7 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
           {kioskRoom(schedule, 'rental') < KIOSK.maxKiosks && <p data-testid="k-count-shared" className="mt-2 text-xs text-slate-500 [word-break:keep-all]">{ko ? `최대 ${kioskRoom(schedule, 'rental')}대 · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')}대는 향수 분석용` : `Up to ${kioskRoom(schedule, 'rental')} · ${KIOSK.maxKiosks - kioskRoom(schedule, 'rental')} used for perfume analysis`}</p>}
           </Field>
           {o.autoMonthly && <LongRunBubble service="rental" units={o.kiosks} months={o.months} schedule={schedule} lang={lang} />}
-          {!allowKioskSubscription && !o.autoMonthly && <div data-testid="kiosk-event-rental-note" className="flex flex-col justify-center rounded-2xl bg-teal-50/70 px-4 py-3.5">
+          {!allowKioskSubscription && !o.autoMonthly && <div data-testid="kiosk-event-rental-note" className="flex flex-col justify-center rounded-2xl bg-teal-50/70 px-4 py-3.5 max-lg:hidden">
             <p className="text-xs font-semibold text-teal-800">{ko ? '행사 기간 동안 대여해요' : 'Rent for your event'}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-teal-700">{ko ? '행사 정보에서 고른 운영 일수로 비용을 계산해요.' : 'Pricing uses the number of days in your event details.'}</p>
           </div>}

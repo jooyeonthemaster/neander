@@ -36,7 +36,7 @@ import { getPhotoBoothTemplates } from '@/lib/quote/photo-booth-templates';
 import { QUOTE_KIOSK_EXPERIENCES } from '@/data/product-lines';
 import { QUOTE_PRESETS } from '@/lib/quote/presets';
 import { QUOTE_COPY } from './copy';
-import { Bubble, Check, Field, InlineField, NumberInput, Segmented, Stepper, inputClass } from './QuoteControls';
+import { formatPriceAmount, InfoButton, Bubble, Check, Field, InlineField, NumberInput, Segmented, Stepper, inputClass } from './QuoteControls';
 import { RegionMap } from './RegionMap';
 import { EventInfoSummary } from './EventInfoSummary';
 import { TotalDelta } from './TotalDelta';
@@ -1069,8 +1069,12 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const openFinal = (form: FinalForm) => { setConsultFor(null); setOpenForm(form); setMissing({}); if (status === 'error') setStatus('idle'); };
   const mobileHeading = (text: string, sub?: ReactNode, hidden = false, optional = false) => (
     <div className={hidden ? 'sr-only' : 'mb-4 short:mb-1.5'}>
-      <h2 id={`q-step${step + 1}`} tabIndex={-1} style={{ outline: 'none' }} className="text-[22px] font-bold leading-snug tracking-tight text-slate-900 [word-break:keep-all] short:text-lg">{text}</h2>
-      {sub && <p className={cn('mt-1.5 text-sm leading-relaxed text-slate-500 [word-break:keep-all] short:mt-0.5 short:text-[13px] short:leading-snug', optional && 'short:hidden')}>{sub}</p>}
+      <div className="flex items-center">
+        <h2 id={`q-step${step + 1}`} tabIndex={-1} style={{ outline: 'none' }} className="text-[22px] font-bold leading-snug tracking-tight text-slate-900 [word-break:keep-all] short:text-lg">{text}</h2>
+        {/* 도움말은 늘어놓지 않고 제목 옆 (i) 로 (2026-12-31) */}
+        {sub && optional && <InfoButton info={sub} label={text} className="-my-2.5" />}
+      </div>
+      {sub && !optional && <div className="mt-1.5 text-sm leading-relaxed text-slate-500 [word-break:keep-all] short:mt-0.5 short:text-[13px] short:leading-snug">{sub}</div>}
     </div>
   );
   const kioskItem = autoItems.find((item) => item.key === 'rental');
@@ -1090,17 +1094,17 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
 
     if (mobileStage === 1) return <>
       {mobileHeading(c.step2, canReachFinal ? <>
-        {activePreset ? (ko ? `${activePreset.title.ko} 구성으로 담아 두었어요. ` : `Filled in from “${activePreset.title.en}”. `) : (ko ? `${pickedNames}${objectParticle(pickedNames)} 담아 두었어요. ` : `${pickedNames} added. `)}
         <button type="button" data-testid="quote-mobile-to-final" onClick={() => { trackEvent('click_cta', 'quote_mobile:final'); if (activePreset) track('quote_preset', `to_final:${activePreset.id}`); goTo(3); }}
           className="-my-2.5 inline-block py-2.5 font-semibold text-teal-700 underline underline-offset-4">{ko ? '바로 견적서 받기 →' : 'Get the estimate now →'}</button>
+        <InfoButton label={ko ? '담아 둔 체험' : 'what is added'} className="-my-3.5 inline-flex align-middle"
+          info={activePreset ? (ko ? `${activePreset.title.ko} 구성으로 미리 담아 두었어요. 뒤에서 하나하나 바꿀 수 있어요.` : `Filled in from “${activePreset.title.en}”. You can change everything later.`) : (ko ? `${pickedNames}${objectParticle(pickedNames)} 담아 두었어요.` : `${pickedNames} added.`)} />
       </> : undefined)}
       <div className="space-y-5 short:space-y-2">
         <Field label={c.eventName}><input id="q-event-name" type="text" maxLength={200} autoComplete="off" value={input.eventName ?? ''} onChange={(event) => update({ eventName: event.target.value })} placeholder={ko ? '예: 2027 새내기 새로배움터' : 'e.g. NEANDER brand pop-up'} className={inputClass} /></Field>
-        <Field label={c.region}>
+        <Field label={c.region} tip={REGION_NOTE[lang]}>
           <div className={cn('[&_label>span]:px-1 [&_label>span]:leading-tight', ko ? 'short:[&_label>span]:text-[13px]' : '[&_label>span]:text-[11.5px]')}>
             <Segmented name={c.region} columns={3} value={input.region} onChange={(value) => update({ region: value as RegionKey })} options={REGIONS.map((region) => ({ value: region.key, label: region.label[lang] }))} />
           </div>
-          <p className="-mt-1 text-xs text-slate-500 short:text-[11px] short:leading-none">{REGION_NOTE[lang]}</p>
         </Field>
         <Field label={c.attendees}>
           <NumberInput id="q-attendees" value={input.attendees} min={1} max={100000} suffix={ko ? '명' : 'guests'} onChange={(value) => update({ attendees: value })} />
@@ -1124,7 +1128,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         {input.days >= LONG_RUN.minDays && <Bubble testId="days-long-run-tip" title={ko ? '행사 전체 기간이 아니라 부스를 여는 날 수예요' : 'Count only the days the booth is open'}>
           {ko ? '오래 운영하면 키오스크·포토부스는 더 저렴한 월 단위 상시 운영 요금으로 계산해요.' : 'For long runs, kiosks and photo booths switch to the lower monthly rate.'}
         </Bubble>}
-        <InlineField label={c.hours} price={{ amount: COMMON.extraHourPerDay, per: ko ? '6시간 넘으면 기기·인력마다 시간당' : 'beyond 6 h, per device or person per hour', after: ko ? '/일' : '/day' }}>
+        <InlineField label={c.hours} tip={ko ? `하루 6시간까지 기본이에요. 6시간을 넘으면 기기·인력마다 1시간에 ${formatPriceAmount(COMMON.extraHourPerDay, lang)}씩, 운영일마다 더해져요.` : `6 hours a day are included. Beyond that, each device or person adds ${formatPriceAmount(COMMON.extraHourPerDay, lang)} per hour, per day.`}
+          price={input.hoursPerDay > 6 ? { amount: COMMON.extraHourPerDay, per: ko ? '시간당' : 'per hour' } : undefined}>
           <Stepper id="q-hours" value={input.hoursPerDay} min={1} max={14} suffix={ko ? '시간' : 'h'} onChange={(value) => update({ hoursPerDay: value })} />
         </InlineField>
         <InlineField label={ko ? '현장 인력 추가' : 'Extra on-site staff'} price={{ amount: COMMON.staffPerDay, per: ko ? '1명당' : 'per person', after: ko ? '/일' : '/day' }}>
@@ -1232,7 +1237,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           {ko && <button type="button" data-testid="quote-final-report" aria-haspopup="dialog" onClick={() => openFinal('report')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">보고서(한글 · PDF)로 받기</button>}
           <button type="button" data-testid="quote-final-request" aria-haspopup="dialog" onClick={() => openFinal('request')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">{ko ? '요청사항 적어 상담 요청' : 'Request with notes'}</button>
         </div>
-        <p className="text-center text-[11px] leading-relaxed text-slate-500 [word-break:keep-all] short:text-[10px] short:leading-snug">{ESTIMATE_DISCLAIMER[lang]}</p>
+        <p className="flex items-center justify-center text-xs text-slate-500">{ko ? '참고용 견적이에요' : 'For reference only'}<InfoButton info={ESTIMATE_DISCLAIMER[lang]} label={ko ? '참고용 견적' : 'this estimate'} className="-my-2 -ml-2" /></p>
       </>}
     </>;
   };

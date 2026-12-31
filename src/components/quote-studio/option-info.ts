@@ -41,8 +41,8 @@ export const OPTION_INFO = {
 
   // AI 포토부스
   booths: {
-    ko: '부스 1대마다 AI 스타일 2종과 인화지 1롤(약 700장)이 포함돼요. 방문객이 많으면 부스를 늘려 대기 시간을 줄여요.',
-    en: 'Each booth includes 2 AI styles and one roll of prints (about 700). Add booths to cut queues.',
+    ko: '부스 1대마다 AI 스타일 2종과 인화지 1롤(약 700장)이 포함돼요. 방문객이 많으면 부스를 늘려 대기 시간을 줄여요. 사진은 현장에서 바로 인화하고 QR로 휴대폰에도 저장해요.',
+    en: 'Each booth includes 2 AI styles and one roll of prints (about 700). Add booths to cut queues. Guests get an instant print and a digital copy via QR.',
   },
   extraStyles: {
     ko: '네안데르가 준비해 둔 AI 스타일(애니메이션, 잡지 화보 등)을 더 넣어 방문객이 고를 수 있는 폭을 넓혀요.',
@@ -68,8 +68,8 @@ export const OPTION_INFO = {
     en: 'Keep kiosks in a store, showroom or lobby month to month, with one content change a month included.',
   },
   kiosks: {
-    ko: '키오스크 1대에서 한 명씩 체험해요. 동시에 체험할 사람이 많거나 동선이 여러 곳이면 대수를 늘려요.',
-    en: 'Each kiosk serves one guest at a time. Add more for heavy traffic or several spots.',
+    ko: '키오스크 1대에서 한 명씩 체험해요. 동시에 체험할 사람이 많거나 동선이 여러 곳이면 대수를 늘려요. 비용은 행사 정보에서 고른 운영 일수로 계산해요.',
+    en: 'Each kiosk serves one guest at a time. Add more for heavy traffic or several spots. Pricing uses the days in your event details.',
   },
   months: {
     ko: '상시 운영할 기간이에요. 대당 월 요금으로 계산해요.',

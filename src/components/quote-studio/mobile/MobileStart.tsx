@@ -7,6 +7,7 @@ import { CONTACT } from '@/lib/constants';
 import { trackEvent } from '@/lib/analytics/tracker';
 import type { Lang } from '@/lib/quote/catalog';
 import { cn } from '@/lib/utils';
+import { InfoButton } from '../QuoteControls';
 import { MobileSheet } from './MobileSheet';
 
 /* ─────────────────────────────────────────────────────────
@@ -31,16 +32,19 @@ const won = (n: number, lang: Lang) => (lang === 'ko' ? `${Math.round(n / 10_000
 function Tile({ preset, lang, onPick }: { preset: QuickPreset; lang: Lang; onPick: (id: string) => void }) {
   const ko = lang === 'ko';
   return (
+    // 구성(일수 · 인원 · 체험)은 (i) 를 눌러야 보인다 — 타일에는 행사 이름과 금액만 (2026-12-31)
+    <div className="relative min-w-0">
     <button type="button" data-testid={`quote-mobile-preset-${preset.id}`} onClick={() => onPick(preset.id)}
-      className="relative flex h-[7.25rem] short:h-[6.25rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 text-left short:p-2.5 active:scale-[0.99] motion-reduce:transform-none">
+      className="relative flex h-[7.25rem] w-full short:h-[6.25rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 text-left short:p-2.5 active:scale-[0.99] motion-reduce:transform-none">
       {preset.image && <>
         <Image src={preset.image.src} alt="" fill sizes="45vw" className="object-cover opacity-45" style={preset.image.position ? { objectPosition: preset.image.position } : undefined} />
         <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,11,0.92)_0%,rgba(8,9,11,0.72)_58%,rgba(8,9,11,0.3)_100%)]" />
       </>}
-      <span className="relative block text-[15px] font-bold leading-snug text-slate-900 [word-break:keep-all]">{preset.title}</span>
-      <span className={cn('relative mt-1 text-[11.5px] short:line-clamp-1', ko ? 'line-clamp-2' : 'line-clamp-1', 'shrink-0 leading-snug text-slate-500 [word-break:keep-all]')}>{preset.caption}</span>
-      <span className="relative mt-auto text-xs font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
+      <span className={cn('relative line-clamp-2 shrink-0 pr-7 font-bold leading-snug text-slate-900 [word-break:keep-all]', ko ? 'text-base' : 'text-[13.5px]')}>{preset.title}</span>
+      <span className="relative mt-auto text-sm font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
     </button>
+    <InfoButton info={preset.caption} label={preset.title} testId={`quote-mobile-info-${preset.id}`} className="absolute right-0 top-0" />
+    </div>
   );
 }
 
@@ -67,7 +71,7 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
           <button type="button" data-testid="quote-mobile-more" onClick={() => { trackEvent('click_cta', 'quote_mobile:more'); setMoreOpen(true); }}
             className="flex h-[7.25rem] short:h-[6.25rem] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-slate-300 bg-white px-3 text-center">
             <span className="text-sm font-bold text-slate-900">{ko ? '다른 행사 더 보기' : 'More event types'}</span>
-            <span className="text-[11.5px] text-slate-500">{ko ? `기업 · 팝업 · 공공 등 ${more.length}개` : `${more.length} more`} <span aria-hidden="true">›</span></span>
+            <span className="text-[11.5px] text-slate-500">{ko ? `${more.length}개` : `${more.length} more`} <span aria-hidden="true">›</span></span>
           </button>
         )}
       </div>
@@ -88,18 +92,15 @@ export function MobileStart({ lang, presets, more, onPick, onBlank, recent }: {
       </div>
 
       <MobileSheet open={moreOpen} onClose={() => setMoreOpen(false)} testId="quote-mobile-more-sheet" closeLabel={ko ? '닫기' : 'Close'}
-        title={ko ? '어떤 행사를 준비하세요?' : 'What are you planning?'} subtitle={ko ? '고르면 체험을 미리 담아 드려요. 담긴 뒤에도 바꿀 수 있어요.' : 'Pick one to fill in the experiences. You can change everything later.'}>
+        title={ko ? '어떤 행사를 준비하세요?' : 'What are you planning?'}>
         <ul className="divide-y divide-slate-100">
           {more.map((preset) => (
-            <li key={preset.id}>
-              <button type="button" data-testid={`quote-mobile-preset-${preset.id}`} onClick={() => pick(preset.id)} className="flex w-full items-center gap-3 py-3 text-left">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold text-slate-900 [word-break:keep-all]">{preset.title}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 [word-break:keep-all]">{preset.caption}</span>
-                </span>
-                <span className="shrink-0 text-xs font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
-                <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <li key={preset.id} className="flex items-center">
+              <button type="button" data-testid={`quote-mobile-preset-${preset.id}`} onClick={() => pick(preset.id)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="min-w-0 flex-1 text-[15px] font-semibold text-slate-900 [word-break:keep-all]">{preset.title}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-teal-700">{ko ? `약 ${won(preset.total, lang)}` : won(preset.total, lang)}</span>
               </button>
+              <InfoButton info={preset.caption} label={preset.title} className="-mr-3" />
             </li>
           ))}
         </ul>

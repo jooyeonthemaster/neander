@@ -379,3 +379,38 @@ test('the logo stays under an open request window', async ({ page }) => {
   await expect(page).toHaveURL(/\/quote/);
   await stage(page, 5);
 });
+
+test('small explanations stay behind the info buttons and open by touch', async ({ page }) => {
+  await page.goto('/quote');
+  const quick = page.getByTestId('quote-mobile-quick');
+  await expect(quick).toBeVisible();
+  await expect(quick).not.toContainText('300명');
+  const pop = page.getByTestId('quote-info-pop');
+  // (i) 를 눌러도 그 구성이 골라지지 않는다
+  await page.getByTestId('quote-mobile-info-campus-festival').tap();
+  await expect(pop).toContainText('300명');
+  await expect(quick).toBeVisible();
+  await page.locator('h2').first().tap();
+  await expect(pop).toHaveCount(0);
+
+  // 「다른 행사」 창 안에서도 창 위에 뜨고, Esc 는 설명만 닫는다
+  await page.getByTestId('quote-mobile-more').tap();
+  const sheet = page.getByTestId('quote-mobile-more-sheet');
+  await sheet.getByRole('button', { name: /설명 보기/ }).first().tap();
+  await expect(pop).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(pop).toHaveCount(0);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await page.getByTestId('quote-mobile-more-sheet-close').tap();
+
+  await page.getByTestId('quote-mobile-preset-campus-orientation').tap();
+  await stage(page, 1);
+  await expect(page.locator('[data-quote-step]').getByText('제주 및 도서 지역은 운영하지 않습니다.')).toHaveCount(0);
+  await page.getByRole('button', { name: '행사 지역 설명 보기' }).tap();
+  await expect(pop).toContainText('제주');
+  for (let i = 0; i < 3; i += 1) { await page.getByTestId('quote-next').tap(); await stage(page, i + 2); }
+  // 옵션 이름 옆 (i) — 예전에는 마우스로만 열렸다
+  await page.getByTestId('quote-mobile-tab-photoBooth').tap();
+  await page.getByTestId('quote-options-photoBooth').getByRole('button', { name: /설명 보기/ }).first().tap();
+  await expect(pop).toContainText('QR');
+});
