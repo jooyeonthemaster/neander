@@ -434,7 +434,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     const preset = QUOTE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     const next = startingInput(structuredClone(preset.input), visual);
-    recordQuote('+', `preset:${id}`);
+    recordQuote('p', id);
     resetProgress();
     setInput(next);
     setPresetId(id);
@@ -816,7 +816,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   const [stageMove, setStageMove] = useState({ stage: mobileStage, direction: 1 });
   if (stageMove.stage !== mobileStage) setStageMove({ stage: mobileStage, direction: mobileStage > stageMove.stage ? 1 : -1 });
   const screen = mobile && mobileStage === 0 ? 'start' : step === 1 ? (conditionsPage === 1 ? 'cond2' : 'cond1')
-    : step === 2 ? 'experiences' : status === 'done' ? 'done' : 'form';
+    : step === 2 ? (mobile && mobileStage === 4 ? 'options' : 'experiences') : status === 'done' ? 'done' : 'form';
   useEffect(() => { if (studioEl) recordQuoteScreen(screen); }, [studioEl, screen]);
   useEffect(() => { if (studioEl) recordQuoteTotal(quote.total); }, [studioEl, quote.total]);
 
@@ -885,9 +885,15 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     track('quote_step', 'mobile_options');
     revealTop();
   };
+  const startBlank = () => {
+    setMobileStart(false);
+    recordQuote('p', 'blank');
+    track('quote_step', 'mobile_blank');
+    revealTop();
+  };
   const mobileNext = () => {
     setJustRemoved(null);
-    if (mobileStage === 0) { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); return; }
+    if (mobileStage === 0) { startBlank(); return; }
     if (mobileStage === 1) { moveForward(); return; }
     if (mobileStage === 2) { goTo(2); return; }
     if (mobileStage === 3) { if (autoItems.length) toMobileOptions(autoItems[0].key); return; } // 처음 들어가면 맨 위 체험이 열려 있다
@@ -1182,7 +1188,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     if (mobileStage === 0) return <>
       <MobileStart lang={lang} presets={quickPresets} more={morePresets} onPick={requestQuickPreset}
         moreOpen={moreOpen} setMoreOpen={setMoreOpen}
-        onBlank={() => { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); }}
+        onBlank={startBlank}
         recent={history[0] ? { no: history[0].no, href: estimateHref(history[0].token), total: history[0].total } : null} />
     </>;
 

@@ -31,6 +31,17 @@ function items(counter: Counter, label: (key: string) => string): BarListItem[] 
   return Object.entries(counter).map(([key, value]) => ({ key, label: label(key), value }))
 }
 
+/** 휴대폰 첫 화면은 mobile_start:<id> 로 남는다 — 같은 시나리오로 합친다. to_final:<id> 는 고른 뒤의 버튼이라 뺀다 */
+function presetCounts(counter: Counter): Counter {
+  const out: Counter = {}
+  for (const [key, value] of Object.entries(counter)) {
+    if (key.startsWith('to_final:')) continue
+    const id = key.replace(/^mobile_start:/, '')
+    out[id] = (out[id] ?? 0) + value
+  }
+  return out
+}
+
 const presetName = (id: string) =>
   id === 'blank' ? '직접 구성' : QUOTE_PRESETS.find((p) => p.id === id)?.title.ko ?? id
 const serviceName = (key: string) => SERVICE_TEXT[key as ServiceKey]?.name.ko ?? key
@@ -89,7 +100,7 @@ export default function QuoteFunnel({ stats }: { stats: QuoteStats }) {
             <h3 className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">담은 상품</h3>
             <BarList items={items(stats.items, serviceName)} total={base} unit="방문" limit={6} emptyText="담은 상품 기록 없음" />
             <h3 className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">고른 시나리오</h3>
-            <BarList items={items(stats.presets, presetName)} total={base} unit="방문" limit={5} emptyText="고른 시나리오 없음" />
+            <BarList items={items(presetCounts(stats.presets), presetName)} total={base} unit="방문" limit={5} emptyText="고른 시나리오 없음" />
             <h3 className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">견적 직전에 보던 페이지</h3>
             <BarList items={items(stats.from, (p) => (p === '(첫 페이지)' ? '견적 페이지로 바로 들어옴' : pageName(p)))} total={base} unit="방문" limit={5} />
           </div>

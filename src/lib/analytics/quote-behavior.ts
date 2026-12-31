@@ -18,16 +18,17 @@ export type QuoteActionKind =
   | 'v' | 'o' | 'oc' | 'p' | '+' | '-' | 's' | 'e' | 'c' | 'h' | 'i' | 'f' | 'x' | '$' | 'hide' | 'show' | 'end'
 export type QuoteAction = [number, QuoteActionKind, (string | number)?, (string | number)?]
 
-/** 견적 화면 단계 */
-export const QUOTE_SCREENS = ['start', 'templates', 'cond1', 'cond2', 'experiences', 'form', 'done'] as const
+/** 견적 화면 단계 — start · options 는 휴대폰 5단계 화면(2026-12-31)에서만 남는다. PC 는 옵션을 experiences 안에서 정한다 */
+export const QUOTE_SCREENS = ['start', 'templates', 'cond1', 'cond2', 'experiences', 'options', 'form', 'done'] as const
 export type QuoteScreen = (typeof QUOTE_SCREENS)[number]
 
 export const SCREEN_LABELS: Record<QuoteScreen, string> = {
-  start: '1. 시작 방법',
+  start: '1. 시작 방법 (휴대폰 첫 화면)',
   templates: '1. 템플릿 고르기',
   cond1: '2. 행사 정보 (유형·인원·기간·지역)',
   cond2: '2. 행사 정보 (날짜·운영 방식)',
   experiences: '3. 체험 선택',
+  options: '3. 옵션 정하기 (휴대폰)',
   form: '4. 견적서 받기',
   done: '완료',
 }
@@ -35,10 +36,10 @@ export const SCREEN_LABELS: Record<QuoteScreen, string> = {
 /** 퍼널 단계 — 여정이 도달한 가장 깊은 단계까지 모두 지난 것으로 센다 */
 export const FUNNEL = [
   { key: 'open', label: '견적 화면 열람', hint: '/quote 를 열었다' },
-  { key: 'chose', label: '시작 방법 선택', hint: '템플릿 또는 직접 골라보기를 눌렀다' },
+  { key: 'chose', label: '시작 방법 선택', hint: '추천 구성 또는 직접 하나씩 고르기를 눌렀다' },
   { key: 'conditions', label: '행사 정보 입력', hint: '2단계 행사 정보 화면에 들어왔다' },
   { key: 'experiences', label: '체험 선택 화면', hint: '3단계에 들어왔다' },
-  { key: 'options', label: '옵션 살펴봄', hint: '체험 옵션 창을 한 번 이상 열었다' },
+  { key: 'options', label: '옵션 살펴봄', hint: '옵션 창을 열었거나 휴대폰 옵션 단계에 들어왔다' },
   { key: 'form', label: '견적서 받기 화면', hint: '4단계에 들어왔다' },
   { key: 'contact', label: '연락처 입력 시작', hint: '이름·이메일 등 칸을 눌렀다' },
   { key: 'submit', label: '발급·요청 완료', hint: '가견적서를 받거나 상담을 요청했다' },
@@ -94,6 +95,8 @@ export function parseActions(raw: unknown): QuoteAction[] {
     const value: unknown = JSON.parse(raw)
     if (!Array.isArray(value)) return []
     return value.filter((a): a is QuoteAction => Array.isArray(a) && typeof a[0] === 'number' && typeof a[1] === 'string')
+      // 휴대폰 추천 구성은 2026-12-31 하루 동안 '체험 담기 preset:<id>' 로 남았다 — 시작 구성으로 읽는다
+      .map((a): QuoteAction => (a[1] === '+' && String(a[2]).startsWith('preset:') ? [a[0], 'p', String(a[2]).slice(7)] : a))
   } catch {
     return []
   }
@@ -103,7 +106,7 @@ export function parseActions(raw: unknown): QuoteAction[] {
 
 export const serviceName = (key: string) => SERVICE_TEXT[key as ServiceKey]?.name.ko ?? key
 export const presetName = (id: string) =>
-  id === 'blank' ? '직접 골라보기' : QUOTE_PRESETS.find((p) => p.id === id)?.title.ko ?? id
+  id === 'blank' ? '직접 하나씩 고르기' : QUOTE_PRESETS.find((p) => p.id === id)?.title.ko ?? id
 
 const TARGET_LABELS: Record<string, string> = {
   'quote-next': '다음',
@@ -123,6 +126,22 @@ const TARGET_LABELS: Record<string, string> = {
   'preview-zoom-in': '미리보기: 확대',
   'preview-zoom-out': '미리보기: 축소',
   'preview-zoom-reset': '미리보기: 전체 보기',
+  'quote-mobile-blank': '시작: 직접 하나씩 고르기 (휴대폰)',
+  'quote-mobile-more': '시작: 다른 행사 더 보기 (휴대폰)',
+  'quote-mobile-to-final': '바로 견적서 받기 (휴대폰)',
+  'quote-mobile-preview': '현장 미리보기 (휴대폰)',
+  'quote-price-open': '가격표 열기 (휴대폰)',
+  'quote-cart': '아래 막대: 담은 견적 보기 (휴대폰)',
+  'quote-sheet-close': '담은 견적 닫기 (휴대폰)',
+  'quote-summary-action': '담은 견적 창: 다음',
+  'quote-remove-undo': '뺀 체험 되돌리기 (휴대폰)',
+  'quote-options-repick': '체험 다시 고르기 (휴대폰)',
+  'quote-detail-add': '체험 설명 창: 견적에 담기 (휴대폰)',
+  'quote-detail-remove': '체험 설명 창: 빼기 (휴대폰)',
+  'quote-detail-options': '체험 설명 창: 옵션 정하기 (휴대폰)',
+  'quote-confirm-yes': '확인 창: 바꾸기·비우기',
+  'quote-final-request': '상담 요청 열기',
+  'quote-final-report': '보고서로 받기 열기',
   consent: '개인정보 수집 동의',
   'marketing-consent': '제안 메일 수신 동의 (선택)',
 }
@@ -131,6 +150,9 @@ const TARGET_LABELS: Record<string, string> = {
 export function targetLabel(name: string): string {
   if (TARGET_LABELS[name]) return TARGET_LABELS[name]
   const rules: [RegExp, (m: RegExpMatchArray) => string][] = [
+    [/^quote-mobile-preset-(.+)$/, (m) => `추천 구성 (휴대폰): ${presetName(m[1])}`],
+    [/^quote-detail-(.+)$/, (m) => `체험 자세히 (휴대폰): ${serviceName(m[1])}`],
+    [/^quote-attendees-(\d+)$/, (m) => `예상 인원 바로 고르기: ${m[1]}명`],
     [/^quote-preset-(.+)$/, (m) => `템플릿 카드: ${presetName(m[1])}`],
     [/^quote-add-(.+)$/, (m) => `체험 카드 담기: ${serviceName(m[1])}`],
     [/^quote-edit-(.+)$/, (m) => `체험 카드 (담은 것): ${serviceName(m[1])}`],
@@ -160,9 +182,10 @@ export const fieldLabel = (key: string) => FIELD_LABELS[key] ?? key
 
 // ── 여정 만들기 ──────────────────────────────────────────
 
-/** 'x' 행동 값 → 제출 종류. 보고서는 report_hwpx · report_pdf 로 남는다 */
+/** 'x' 행동 값 → 제출 종류. 보고서는 report_hwpx · report_pdf, 상담형 체험의 상담 요청은 consult_<체험> 으로 남는다 */
 const submissionOf = (a: unknown): Exclude<JourneyRecord['submitted'], null> | null =>
-  a === 'pdf' || a === 'request' ? a : a === 'report_hwpx' || a === 'report_pdf' ? 'report' : null
+  a === 'pdf' || a === 'request' ? a : a === 'report_hwpx' || a === 'report_pdf' ? 'report'
+    : typeof a === 'string' && a.startsWith('consult_') ? 'request' : null
 const SUBMISSION_RANK = { pdf: 1, report: 2, request: 3 } as const
 
 const stageOf = (kind: QuoteActionKind, a: unknown): number => {
@@ -171,6 +194,7 @@ const stageOf = (kind: QuoteActionKind, a: unknown): number => {
     if (a === 'templates') return 1
     if (a === 'cond1' || a === 'cond2') return 2
     if (a === 'experiences') return 3
+    if (a === 'options') return 4
     if (a === 'form') return 5
     if (a === 'done') return 7
   }
@@ -195,7 +219,8 @@ function describe(action: QuoteAction): string {
     case 'h': return `머묾: ${targetLabel(String(a))} (${Math.round(Number(b) / 100) / 10}초)`
     case 'i': return `안내 열람: ${a}`
     case 'f': return `연락처 칸: ${fieldLabel(String(a))}`
-    case 'x': return a === 'pdf' ? '가견적서 발급' : a === 'request' ? '상담 요청' : a === 'report_hwpx' ? '보고서 발급 (HWPX)' : a === 'report_pdf' ? '보고서 발급 (PDF)' : a === 'invalid' ? '제출 실패 (입력 누락)' : '제출 오류'
+    case 'x': return a === 'pdf' ? '가견적서 발급' : a === 'request' ? '상담 요청' : a === 'report_hwpx' ? '보고서 발급 (HWPX)' : a === 'report_pdf' ? '보고서 발급 (PDF)' : a === 'invalid' ? '제출 실패 (입력 누락)'
+      : String(a).startsWith('consult_') ? `상담 요청: ${serviceName(String(a).slice(8))}` : '제출 오류'
     case '$': return `견적 금액: ${Number(a).toLocaleString('ko-KR')}원`
     case 'hide': return '탭 숨김'
     case 'show': return '탭 다시 봄'
@@ -239,7 +264,12 @@ export function buildJourneys(batches: QuoteActionBatch[]): JourneyRecord[] {
       if (kind === 'o') optionPage = `${serviceName(String(a))} · ${b ?? ''}`
       if (kind === 'oc') optionPage = null
       if (kind === '$') finalTotal = Number(a) || 0
-      if (kind === 'p') preset = String(a)
+      if (kind === 'p') {
+        preset = String(a)
+        // 추천 구성은 담긴 것을 통째로 바꾼다
+        const items = QUOTE_PRESETS.find((p) => p.id === preset)?.input.items
+        if (items) { services.clear(); for (const item of items) services.add(item.key) }
+      }
       if (kind === '+') services.add(String(a))
       if (kind === '-') services.delete(String(a))
       if (kind !== 'hide' && kind !== 'show' && kind !== 'end' && kind !== '$' && kind !== 'h') {

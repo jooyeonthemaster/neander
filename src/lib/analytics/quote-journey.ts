@@ -21,7 +21,7 @@ import { MAX_ACTIONS_CHARS, MAX_BATCHES, type QuoteAction, type QuoteActionKind,
 //  h  1초 이상 머묾     a=대상 이름, b=ms
 //  i  안내(i) 열람      a=안내 문구 앞부분
 //  f  연락처 칸 진입    a=칸 이름
-//  x  제출 결과        a='pdf' | 'request' | 'invalid' | 'error'
+//  x  제출 결과        a='pdf' | 'report_<형식>' | 'request' | 'consult_<체험>' | 'invalid' | 'error'
 //  $  견적 금액 변화    a=부가세 포함 합계(원)
 //  hide / show        탭 숨김·다시 보임
 //  end                페이지 떠남
@@ -114,9 +114,9 @@ export function targetName(element: Element): string | null {
   return text ? text.slice(0, 40) : null
 }
 
-/** 견적 화면과, body 에 포털로 뜨는 옵션 창 안에서 일어난 일만 본다 */
+/** 견적 화면과, body 에 포털로 뜨는 옵션 창 · 휴대폰 아래 창(MobileSheet) 안에서 일어난 일만 본다 */
 function inScope(root: HTMLElement, target: EventTarget | null): target is Element {
-  return target instanceof Element && (root.contains(target) || !!target.closest('[data-testid=quote-options-popover]'))
+  return target instanceof Element && (root.contains(target) || !!target.closest('[data-testid=quote-options-popover],[role=dialog][data-quote-type]'))
 }
 
 /** 견적 화면의 클릭·머무름·연락처 칸 진입을 기록한다 */
