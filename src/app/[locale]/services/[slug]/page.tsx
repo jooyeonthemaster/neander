@@ -37,6 +37,7 @@ import { Reveal, ScrollWords } from '@/components/fx';
 import { ArrowLink, Btn, PhotoTag } from '@/components/site/ui';
 import { cn } from '@/lib/utils';
 import { ServiceHero, type HeroFact } from '@/components/services/detail/ServiceHero';
+import { EventDemoLink } from '@/components/site/EventDemoLink';
 import { HeroShareRow } from '@/components/services/detail/HeroShareRow';
 import { SectionHead } from '@/components/services/detail/SectionHead';
 import { DeviceFlow } from '@/components/services/DeviceFlow';
@@ -261,7 +262,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
         primary={{ label: t('ctaQuote'), href: getServiceContactHref(slug) }}
         secondary={{ label: t('inquiryBtn'), href: getServiceContactHref(slug, false) }}
         facts={facts}
-        extra={<HeroShareRow slug={slug} name={name} lang={lang} />}
+        extra={<>{slug === 'ai-stamp-tour' && <EventDemoLink area="service_hero" className="!min-h-12 !px-5 !text-sm" />}<HeroShareRow slug={slug} name={name} lang={lang} /></>}
       />
 
       {/* ── OVERVIEW ───────────────────────────────────── */}

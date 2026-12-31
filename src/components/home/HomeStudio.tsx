@@ -9,6 +9,7 @@ import { DEVELOPMENT_PROJECTS } from '@/data/development-projects';
 import { Reveal } from '@/components/fx';
 import { Title } from '@/components/site/Title';
 import { Btn, SectionLabel } from '@/components/site/ui';
+import { EventDemoLink } from '@/components/site/EventDemoLink';
 
 /* ─────────────────────────────────────────────────────────
    홈 「AX STUDIO」(옛 DEVELOPMENT STUDIO) — 개발·AX 소개.
@@ -60,9 +61,10 @@ export function HomeStudio() {
               {ko ? '웹사이트 · 자사몰 · 플랫폼 · AI 솔루션. 기획부터 운영까지 한 팀으로 만듭니다.' : 'Websites, stores, platforms and AI solutions — planned, built and run by one team.'}
             </p>
           </Reveal>
-          <Reveal delay={200} className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <Reveal delay={200} className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-4">
             <Btn href="/development" arrow>{ko ? '만든 서비스 보기' : 'See what we built'}</Btn>
-            <p className="font-display text-sm font-semibold tracking-[0.14em] text-paper/55">
+            <EventDemoLink area="home_studio" />
+            <p className="font-display text-sm font-semibold tracking-[0.14em] text-paper/55 sm:ml-4">
               <span className="mr-2 text-2xl font-extrabold tracking-[-0.02em] text-paper">{DEVELOPMENT_PROJECTS.length}</span>PROJECTS
             </p>
           </Reveal>

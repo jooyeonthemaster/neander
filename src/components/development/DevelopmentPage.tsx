@@ -13,6 +13,7 @@ import { Reveal, Spotlight } from '@/components/fx';
 import { SectionHead } from '@/components/services/detail/SectionHead';
 import { Title } from '@/components/site/Title';
 import { Btn } from '@/components/site/ui';
+import { EventDemoLink, EVENT_DEMO_PATH } from '@/components/site/EventDemoLink';
 import { cn } from '@/lib/utils';
 import { DEVELOPMENT_COPY, type DevelopmentLocale } from './copy';
 import { EXTERNAL_ONLY_PROJECTS } from './preview-policy';
@@ -178,6 +179,25 @@ export function DevelopmentPage({ locale }: { locale: DevelopmentLocale }) {
               {copy.explore} <span className="font-display text-sm text-accent group-hover/btn:text-ink">{DEVELOPMENT_PROJECTS.length}</span> <span aria-hidden="true" className="font-display transition-transform duration-500 group-hover/btn:translate-y-1">↓</span>
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* ── 행사 웹 데모 ──────────────────────────────── */}
+      <section className="border-t border-paper/10 bg-ink-2" aria-labelledby="development-demo-title">
+        <div className="wrap section-y grid items-center gap-x-[clamp(2rem,5vw,5rem)] gap-y-10 lg:grid-cols-[1fr_1.35fr]">
+          <Reveal>
+            <p className="t-label text-accent">EVENT DEMO</p>
+            <h2 id="development-demo-title" className="t-kr-title mt-4 text-[clamp(1.7rem,3vw,2.75rem)] !leading-[1.2] text-paper">{copy.demoTitle}</h2>
+            <p className="mt-5 max-w-md text-[1.02rem] leading-relaxed text-paper/65">{copy.demoDescription}</p>
+            <EventDemoLink area="development_demo" fill className="mt-8">{copy.demoButton}</EventDemoLink>
+          </Reveal>
+          <Reveal variant="scale" className="relative pb-[6%] pr-[5%]">
+            <div className="overflow-hidden round-frame border border-paper/15 bg-ink-3">
+              <BrowserBar url={`https://neander.co.kr${EVENT_DEMO_PATH}`} />
+              <div className="relative aspect-[16/10]"><Image src="/images/development/event-demo.webp" alt={copy.demoAlt} fill sizes="(min-width: 1024px) 52vw, 92vw" className="object-cover object-top" /></div>
+            </div>
+            <div className="absolute bottom-0 right-0 aspect-[390/844] w-[21%] overflow-hidden rounded-[clamp(0.8rem,1.6vw,1.6rem)] border-[clamp(3px,0.45vw,6px)] border-ink bg-ink"><Image src="/images/development/event-demo-phone.webp" alt={copy.demoPhoneAlt} fill sizes="(min-width: 1024px) 12vw, 20vw" className="object-cover object-top" /></div>
+          </Reveal>
         </div>
       </section>
 
