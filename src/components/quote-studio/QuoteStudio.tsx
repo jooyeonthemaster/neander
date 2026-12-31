@@ -1103,7 +1103,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           </details>
         )}
         {status === 'error' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600" role="alert">{message}</p>}
-        <div className={cn(mode === 'pdf' && !inModal && !consultFor && cn('grid gap-2 sm:grid-cols-2', compact && 'grid-cols-2 [&>button]:px-3'))}>
+        <div className={cn(mode === 'pdf' && !inModal && !consultFor && cn('grid gap-2 sm:grid-cols-2', compact && (lang === 'ko' ? 'grid-cols-2 [&>button]:px-3' : 'sm:grid-cols-1')))}>
           <button ref={inModal ? undefined : submitRef} type="submit" value={mode} data-testid={inModal ? undefined : 'quote-estimate-submit'} disabled={busy} className={cn(primaryButton, 'w-full', compact && 'hidden')}>
             {mode === 'request' ? (status === 'request' ? c.requestBusy : c.request)
               : mode === 'report' ? (status === 'report' ? (lang === 'ko' ? '보고서 만드는 중…' : 'Preparing report…') : (lang === 'ko' ? '보고서 받기' : 'Download report'))
@@ -1112,13 +1112,15 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           {/* 2026-12-12: 본문에서 바로 상담 요청 — 연락처를 다 적고도 「상담 요청」 타일이 팝업을 한 번 더 열어
               그대로 떠난 사례(12-08, 마지막 단계 6명 중 4명 안 보냄). 같은 칸 · 같은 검사로 그 자리에서 접수한다.
               요청사항 · 알게 된 경로를 적고 싶은 사람은 아래 「다른 방법」 타일의 팝업을 쓴다. */}
-          {mode === 'pdf' && !inModal && !consultFor && (
-            <button type="submit" value="request" data-testid="quote-estimate-request" disabled={busy} className={cn(secondaryButton, 'w-full', compact && 'm-ctl')}>
-              {status === 'request' ? c.requestBusy : <>{!compact && <MessageSquare className="size-4" aria-hidden="true" />}{compact ? (lang === 'ko' ? '상담 요청' : 'Ask us') : c.requestInline}</>}
+          {mode === 'pdf' && !inModal && !consultFor && !compact && (
+            <button type="submit" value="request" data-testid="quote-estimate-request" disabled={busy} className={cn(secondaryButton, 'w-full')}>
+              {status === 'request' ? c.requestBusy : <><MessageSquare className="size-4" aria-hidden="true" />{c.requestInline}</>}
             </button>
           )}
-          {/* 휴대폰: 「견적서 받기」는 아래 막대의 주 버튼이 한다(위 제출 버튼은 숨긴 채 Enter · 막대가 쓴다). 여기에는 같은 크기의 다른 방법 둘 */}
-          {compact && <button type="button" data-testid={lang === 'ko' ? 'quote-final-report' : 'quote-final-request'} aria-haspopup="dialog" onClick={() => openFinal(lang === 'ko' ? 'report' : 'request')} disabled={busy} className={cn(secondaryButton, 'm-ctl w-full')}>{lang === 'ko' ? '보고서로 받기' : 'Add notes'}</button>}
+          {/* 휴대폰: 「견적서 받기」는 아래 막대의 주 버튼이 한다(위 제출 버튼은 숨긴 채 Enter · 막대가 쓴다). 여기에는 같은 크기의 다른 방법 둘.
+              상담 요청은 하나다 — 누르면 요청사항도 적을 수 있는 창이 뜨고, 이미 적은 이메일 · 동의는 그대로 이어진다 (2026-12-31 사용자) */}
+          {compact && <button type="button" data-testid="quote-final-request" aria-haspopup="dialog" onClick={() => openFinal('request')} disabled={busy} className={cn(secondaryButton, 'm-ctl w-full')}>{lang === 'ko' ? '상담 요청' : 'Ask our team'}</button>}
+          {compact && lang === 'ko' && <button type="button" data-testid="quote-final-report" aria-haspopup="dialog" onClick={() => openFinal('report')} disabled={busy} className={cn(secondaryButton, 'm-ctl w-full')}>보고서로 받기</button>}
         </div>
       </form>
     );
@@ -1319,7 +1321,6 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         </div>
         {renderContactForm('pdf', false, true)}
         <div className="mt-1 flex items-center justify-center gap-x-5 text-xs text-slate-600">
-          {ko && <button type="button" data-testid="quote-final-request" aria-haspopup="dialog" onClick={() => openFinal('request')} className="inline-flex min-h-10 items-center gap-0.5">요청사항 적어 상담{goIcon}</button>}
           <p className="flex items-center text-slate-500">{ko ? '참고용 견적' : 'For reference only'}<InfoButton info={ESTIMATE_DISCLAIMER[lang]} label={ko ? '참고용 견적' : 'this estimate'} className="-my-2 -ml-2 -mr-3" /></p>
         </div>
       </>}

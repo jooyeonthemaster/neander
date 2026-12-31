@@ -51,20 +51,20 @@ test('space and overhead views explain structural options without promising meas
 
 test('product descriptions respect volume, exclusive packaging and the shared 300-guest rule', () => {
   const products = new Set<string>();
-  const labels = { none: '기본 무지 패키지', brand: "AC'SCENT 선물 포장", custom: '전용 디자인 단박스' };
+  const labels = { none: '기본 무지 패키지', custom: '전용 디자인 단박스' };
   for (const volume of ['10ml', '50ml'] as const) {
-    for (const packaging of ['none', 'brand', 'custom'] as const) {
-      const model = resolvePreview(configured({ volume, guests: 300, premiumPackaging: packaging === 'brand', customBox: packaging === 'custom' }), 'combined', 'ko');
+    for (const packaging of ['none', 'custom'] as const) {
+      const model = resolvePreview(configured({ volume, guests: 300, customBox: packaging === 'custom' }), 'combined', 'ko');
       assert.ok(model.product);
       assert.ok(model.product.label.includes(volume));
       assert.ok(model.product.label.includes(labels[packaging]));
       products.add(model.product.id);
     }
   }
-  assert.equal(products.size, 6);
-  const underMinimum = resolvePreview(configured({ guests: 299, premiumPackaging: true, customBox: true }), 'combined', 'ko');
-  assert.ok(underMinimum.product?.label.includes(labels.none), 'Invalid custom packaging must not silently select brand packaging');
-  const exclusive = resolvePreview(configured({ guests: 300, premiumPackaging: true, customBox: true }), 'combined', 'ko');
+  assert.equal(products.size, 4);
+  const underMinimum = resolvePreview(configured({ guests: 299, customBox: true }), 'combined', 'ko');
+  assert.ok(underMinimum.product?.label.includes(labels.none), 'A custom box under the minimum falls back to the plain package');
+  const exclusive = resolvePreview(configured({ guests: 300, customBox: true }), 'combined', 'ko');
   assert.ok(exclusive.product?.label.includes(labels.custom));
 });
 

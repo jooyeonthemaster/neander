@@ -15,14 +15,14 @@ export interface QuotePreset {
 
 export const QUOTE_PRESETS: QuotePreset[] = [
   {
-    // 2026-11 문의가 가장 많은 AI 향수를 맨 앞에 둔다 — 참석자 답례품형 (150명 · 고급 포장)
+    // 2026-11 문의가 가장 많은 AI 향수를 맨 앞에 둔다 — 참석자 답례품형 (150명)
     id: 'perfume-gift',
     title: { ko: '행사 답례품 향수', en: 'Perfume gifts for guests' },
-    caption: { ko: '1일 · 150명 · AI 맞춤 향수 10ml + 고급 포장', en: '1 day · 150 guests · AI-matched 10ml perfume, gift-wrapped' },
+    caption: { ko: '1일 · 150명 · AI 맞춤 향수 10ml', en: '1 day · 150 guests · AI-matched 10ml perfume' },
     input: {
       eventType: 'corporate', eventDate: '', days: 1, hoursPerDay: 6, attendees: 150, region: 'seoul', extraStaff: 0,
       items: [
-        { key: 'acscent', options: { guests: 150, volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: true } },
+        { key: 'acscent', options: { guests: 150, volume: '10ml', extraTeams: 0, customScent: false } },
       ],
     },
   },
@@ -45,7 +45,7 @@ export const QUOTE_PRESETS: QuotePreset[] = [
     input: {
       eventType: 'popup', eventDate: '', days: 3, hoursPerDay: 6, attendees: 300, region: 'seoul', extraStaff: 0,
       items: [
-        { key: 'acscent', options: { guests: 300, volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: false } },
+        { key: 'acscent', options: { guests: 300, volume: '10ml', extraTeams: 0, customScent: false } },
         { key: 'photoBooth', options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: true } },
       ],
     },
@@ -57,7 +57,7 @@ export const QUOTE_PRESETS: QuotePreset[] = [
     input: {
       eventType: 'corporate', eventDate: '', days: 1, hoursPerDay: 4, attendees: 50, region: 'seoul', extraStaff: 0,
       items: [
-        { key: 'acscent', options: { guests: 50, volume: '50ml', extraTeams: 0, customScent: false, premiumPackaging: false } },
+        { key: 'acscent', options: { guests: 50, volume: '50ml', extraTeams: 0, customScent: false } },
       ],
     },
   },

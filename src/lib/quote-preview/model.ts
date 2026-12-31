@@ -46,10 +46,10 @@ export function resolvePreview(input: QuoteInput, view: PreviewView, lang: Lang)
   let product: PreviewIllustration | null = null;
 
   if (perfume) {
-    const packaging = perfume.customBox ? 'custom' : perfume.premiumPackaging ? 'brand' : 'none';
+    const packaging = perfume.customBox ? 'custom' : 'none';
     const packagingLabel = packaging === 'custom'
       ? L('전용 디자인 단박스', 'Custom-designed box')
-      : packaging === 'brand' ? L("AC'SCENT 선물 포장", "AC'SCENT gift packaging") : L('기본 무지 패키지', 'Plain package included');
+      : L('기본 무지 패키지', 'Plain package included');
     product = asset(`perfume-${perfume.volume}-${packaging}`, `${perfume.volume} · ${packagingLabel}`,
       packaging === 'none'
         ? L(`${perfume.volume} 향수 병 예시 · 포함된 무지 패키지는 생략`, `${perfume.volume} perfume bottle example; the included plain package is not pictured`)

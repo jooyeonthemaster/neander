@@ -441,7 +441,7 @@ for (const [width, height] of [[390, 664], [390, 844], [360, 740]]) for (const l
         expect(actions[0][3]).toBe(control);
       }
       if (n === 4) expect((await box('quote-mobile-tab-photoBooth'))[3]).toBe(control);
-      if (n === 5) expect((await box('quote-estimate-request'))[3]).toBe(control);
+      if (n === 5) expect((await box('quote-final-request'))[3]).toBe(control);
       if (n === 4) await leaveMobileOptions(page); else if (n < 5) await page.getByTestId('quote-next').click();
     }
     for (const entry of seen) expect(entry).toEqual(seen[0]);
@@ -767,4 +767,19 @@ test('request windows keep their close button and long total changes are not cut
   await page.waitForTimeout(400);
   await dialog.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(dialog.getByRole('button', { name: 'Close modal' })).toBeInViewport({ ratio: 1 });
+});
+
+test('one consultation button opens the window with what was already typed', async ({ page }) => {
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-preset-perfume-gift').click();
+  await page.getByTestId('quote-mobile-to-final').click();
+  await stage(page, 5);
+  await expect(page.locator('[data-quote-step="3"]').getByRole('button', { name: /상담/ })).toHaveCount(1);
+  await page.locator('#q-email').fill('quote-e2e@example.com');
+  await page.getByTestId('quote-estimate-form').locator('input[name="consent"]').check();
+  await page.getByTestId('quote-final-request').click();
+  const form = page.getByTestId('quote-request-modal').locator('form');
+  await expect(form.locator('#qm-email')).toHaveValue('quote-e2e@example.com');
+  await expect(form.locator('input[name="consent"]')).toBeChecked();
+  await expect(form.locator('#qm-note')).toBeFocused();
 });

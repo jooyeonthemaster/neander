@@ -30,10 +30,6 @@ export const OPTION_INFO = {
     ko: '기본 체험에는 준비된 30가지 향이 포함돼요. 이 옵션은 브랜드나 행사만의 향을 새로 개발하며, 제작비 89만원(부가세 별도)이 한 번 추가돼요. 방문객은 이 향을 바탕으로 자기 향수를 만들어요.',
     en: 'The base experience includes 30 ready-made scents. This option develops a signature scent for your brand or event for a one-time fee of KRW 890,000, excluding VAT. Guests use it as the base of their own perfume.',
   },
-  premiumPackaging: {
-    ko: "향수 한 병마다 기본 AC'SCENT 브랜드 패키지로 선물 포장을 해요. 디자인은 정해져 있고, 만드는 병 수(체험 인원)만큼 비용이 더해져요.",
-    en: "Each bottle is gift-packed in our standard AC'SCENT brand package. The design is fixed; priced per bottle (one per guest).",
-  },
   customBox: {
     ko: '행사·브랜드 전용으로 단박스를 새로 디자인해 제작해요. 300명 이상 행사에서만 가능하고, 디자인비 포함 100만원부터예요. 수량·사양·일정은 상담이 필요해요.',
     en: 'A gift box newly designed and produced for your brand or event. Available for 300+ guests, from KRW 1M including design. Quantity, spec and timeline need a consultation.',

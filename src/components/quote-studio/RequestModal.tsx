@@ -34,10 +34,13 @@ export function RequestModal({ mode, onClose, lang, consultService, children }: 
   const ko = lang === 'ko';
   const open = mode !== null;
 
-  // 열리면 이메일 칸(팝업 쪽 qm-email)에 바로 커서를 둔다 — 이메일만 필수 (2026-12-01)
+  // 열리면 이메일 칸(팝업 쪽 qm-email)에 바로 커서를 둔다 — 이메일만 필수 (2026-12-01). 앞 화면에서 이미 적었으면 요청사항 칸으로
   useEffect(() => {
     if (!open) return;
-    const id = window.setTimeout(() => document.getElementById('qm-email')?.focus(), 120);
+    const id = window.setTimeout(() => {
+      const email = document.getElementById('qm-email') as HTMLInputElement | null;
+      ((email?.value.trim() ? document.getElementById('qm-note') : null) ?? email)?.focus();
+    }, 120);
     return () => window.clearTimeout(id);
   }, [open, mode]);
 

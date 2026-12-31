@@ -18,7 +18,7 @@ function fakeStorage(values: Record<string, string> = {}) {
 
 test('a prior two-service experiment migrates without adding its parked space or losing options', () => {
   const input = createPreviewInput();
-  input.items = [{ key: 'acscent', options: { guests: 350, volume: '50ml', extraTeams: 2, customScent: true, premiumPackaging: false, customBox: true, analysisKiosks: 2 } }];
+  input.items = [{ key: 'acscent', options: { guests: 350, volume: '50ml', extraTeams: 2, customScent: true, customBox: true, analysisKiosks: 2 } }];
   const storage = fakeStorage({
     [PREVIEW_STORAGE_KEY]: JSON.stringify({ version: 1, input, parkedSpace: defaultOptions('spatialDesign') }),
   });

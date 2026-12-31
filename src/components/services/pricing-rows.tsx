@@ -29,7 +29,6 @@ export function rowsFor(key: CoreServiceKey, lang: 'ko' | 'en'): { base: Row[]; 
       ],
       options: [
         { label: ko ? '분석용 AI 키오스크' : 'Analysis kiosk', note: ko ? `대당 · 추가 1일 ${p(PERFUME.analysisKioskExtraDay)} (기본은 QR 휴대폰 분석)` : `per kiosk · extra day ${p(PERFUME.analysisKioskExtraDay)} (default: QR on guests’ phones)`, value: p(PERFUME.analysisKiosk) },
-        { label: ko ? '고급 선물 포장' : 'Premium gift packaging', note: ko ? `병당 · 50ml ${p(PERFUME.premiumPackaging['50ml'])}` : `per bottle · 50ml ${p(PERFUME.premiumPackaging['50ml'])}`, value: p(PERFUME.premiumPackaging['10ml']) },
         { label: ko ? '커스텀 향 디자인' : 'Custom scent design', note: ko ? '브랜드 전용 향 개발' : 'Signature scent for the brand', value: p(PERFUME.customScent) },
         { label: ko ? '전용 디자인 단박스' : 'Custom-designed box', note: ko ? `${PERFUME.customBox.minGuests}명 이상 · 디자인비 포함` : `${PERFUME.customBox.minGuests}+ guests · design included`, value: from(PERFUME.customBox.minimum) },
         { label: ko ? '연장 운영' : 'Extended hours', note: ko ? `기본 ${COMMON.baseHours}시간 초과 · 인력 1명(또는 기기 1대) 시간당 · 조향 1팀(2명)은 시간당 ${p(COMMON.extraHourPerDay * 2)}` : `beyond ${COMMON.baseHours} hours · per staff (or device) per hour · a perfumer team (2) is ${p(COMMON.extraHourPerDay * 2)}/hour`, value: p(COMMON.extraHourPerDay) },

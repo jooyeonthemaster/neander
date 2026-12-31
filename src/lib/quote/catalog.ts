@@ -164,8 +164,6 @@ export const PERFUME = {
   /** 조향 1팀 시간당 처리 인원 */
   guestsPerTeamHour: 40,
   customScent: 890_000,
-  /** 고급 선물 포장 — 기본 AC'SCENT 브랜드 패키지, 병당 (만드는 향수 수 = 체험 인원) */
-  premiumPackaging: { '10ml': 3_000, '50ml': 5_000 },
   /** 전용 디자인 단박스 — 새 디자인으로 단박스 제작, 디자인비 포함 최소 금액 (수량·사양은 상담 후 확정) */
   customBox: { minGuests: 300, minimum: 1_000_000 },
   /**

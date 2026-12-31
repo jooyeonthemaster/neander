@@ -23,7 +23,7 @@ export function QuotePreview({ input, lang, initialView = 'combined' }: { input:
     ? initialView === 'combined' && requested.selection !== sceneSelection ? 'combined' : requested.view
     : 'combined';
   const preview = resolvePreview(input, view, lang);
-  const packaging = perfume?.options.customBox ? 'custom' : perfume?.options.premiumPackaging ? 'brand' : 'none';
+  const packaging = perfume?.options.customBox ? 'custom' : 'none';
   const views = [
     { value: 'combined' as const, label: lang === 'ko' ? '함께 보기' : 'Together', Icon: Layers3 },
     { value: 'space' as const, label: lang === 'ko' ? '공간만' : 'Space', Icon: Box },
@@ -84,7 +84,7 @@ export function QuotePreview({ input, lang, initialView = 'combined' }: { input:
             </span>
             <p className="mt-2 text-base font-bold leading-snug text-slate-900" data-testid="preview-product-label">{preview.product.label}</p>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              {perfume && !perfume.options.premiumPackaging && !perfume.options.customBox
+              {perfume && !perfume.options.customBox
                 ? (lang === 'ko' ? '나만의 향수와 기본 무지 패키지를 함께 가져가요.' : 'Take home your own perfume with its plain package.')
                 : (lang === 'ko' ? '나에게 맞는 향을 직접 조향하고, 완성한 향수를 가져가요.' : 'Blend a scent that feels like you, then take your finished perfume home.')}
             </p>

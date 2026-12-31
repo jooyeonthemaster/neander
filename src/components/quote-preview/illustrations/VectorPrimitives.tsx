@@ -133,18 +133,18 @@ export function CounterGlyph(position: GlyphProps) {
   </Grounded>;
 }
 
-export function PerfumeBottleGlyph({ volume = '50ml', packaging = 'none', ...position }: GlyphProps & { volume?: '10ml' | '50ml'; packaging?: 'none' | 'brand' | 'custom' }) {
+export function PerfumeBottleGlyph({ volume = '50ml', packaging = 'none', ...position }: GlyphProps & { volume?: '10ml' | '50ml'; packaging?: 'none' | 'custom' }) {
   const slim = volume === '10ml';
   const boxed = packaging !== 'none';
   return <Grounded {...position}>
     <ellipse cx={boxed ? 5 : 0} cy="2" rx={boxed ? 53 : 31} ry="5" fill={P.shadow} opacity="0.7" />
     {boxed && <g>
-      <path d="M15-118 49-118 59-124 25-124Z" fill={packaging === 'brand' ? '#617276' : '#f0d9ba'} />
-      <path d="M49-118 59-124V-8L49-2Z" fill={packaging === 'brand' ? '#1c3038' : '#d0b791'} />
-      <rect x="15" y="-118" width="34" height="116" rx="1" fill={packaging === 'brand' ? P.navy : '#e9d9bd'} />
-      <path d="M21-109H42M21-106H35" stroke={packaging === 'brand' ? P.silver : P.wood} strokeWidth="1.2" />
-      <path d="M22-65Q42-94 42-53M23-51Q34-63 43-56" fill="none" stroke={packaging === 'brand' ? P.silverDark : P.tealDark} strokeWidth="1.5" opacity="0.65" />
-      <path d="M22-17H41M26-12H37" stroke={packaging === 'brand' ? P.silver : P.wood} strokeWidth="1" />
+      <path d="M15-118 49-118 59-124 25-124Z" fill={'#f0d9ba'} />
+      <path d="M49-118 59-124V-8L49-2Z" fill={'#d0b791'} />
+      <rect x="15" y="-118" width="34" height="116" rx="1" fill={'#e9d9bd'} />
+      <path d="M21-109H42M21-106H35" stroke={P.wood} strokeWidth="1.2" />
+      <path d="M22-65Q42-94 42-53M23-51Q34-63 43-56" fill="none" stroke={P.tealDark} strokeWidth="1.5" opacity="0.65" />
+      <path d="M22-17H41M26-12H37" stroke={P.wood} strokeWidth="1" />
     </g>}
     <g transform={`translate(${boxed ? -18 : 0} 0)`}>
       {slim ? <g>

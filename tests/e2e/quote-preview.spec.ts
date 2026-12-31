@@ -85,9 +85,9 @@ for (const lang of ['ko', 'en'] as const) {
     await perfume.getByRole('radiogroup', { name: c.volume, exact: true }).getByRole('radio', { name: /50ml/ }).check();
     await showOptionPage(page, 'acscent', 'packaging');
     const scents = perfume.getByRole('radiogroup', { name: lang === 'ko' ? '향 구성' : 'Scent selection', exact: true });
-    const packaging = perfume.getByRole('radiogroup', { name: c.premiumPackaging, exact: true });
+    const packaging = perfume.getByRole('radiogroup', { name: c.packaging, exact: true });
     await expect(scents.getByRole('radio').nth(0)).toBeChecked();
-    await expect(packaging.getByRole('radio')).toHaveCount(3);
+    await expect(packaging.getByRole('radio')).toHaveCount(2);
     const before = Number(await page.getByTestId('quote-total').getAttribute('data-amount'));
     await scents.getByRole('radio').nth(1).focus();
     await page.keyboard.press('Space');
@@ -95,10 +95,6 @@ for (const lang of ['ko', 'en'] as const) {
     await packaging.getByRole('radio').nth(0).focus();
     await page.keyboard.press('ArrowRight');
     await expect(packaging.getByRole('radio').nth(1)).toBeChecked();
-    await expect(page.getByTestId('quote-total')).toHaveAttribute('data-amount', String(before + 979000 + 550000));
-    await packaging.getByRole('radio').nth(1).focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(packaging.getByRole('radio').nth(2)).toBeChecked();
     await expect(perfume.locator('#p-guests')).toHaveValue('300');
     await expect(perfume.locator('#p-guests')).toHaveAttribute('min', '300');
     await expect(page.getByTestId('preview-product')).toHaveAttribute('data-packaging', 'custom');

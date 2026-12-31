@@ -8,7 +8,7 @@ import { getInsight } from '../../src/data/insights';
 
 const booth = (booths = 1): QuoteItem => ({ key: 'photoBooth', options: { booths, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false } });
 const kiosk = (kiosks = 1): QuoteItem => ({ key: 'rental', options: { mode: 'event', kiosks, months: 1, printer: false, extraContents: 0, custom: 'none' } });
-const perfume = (guests: number): QuoteItem => ({ key: 'acscent', options: { guests, volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: false } });
+const perfume = (guests: number): QuoteItem => ({ key: 'acscent', options: { guests, volume: '10ml', extraTeams: 0, customScent: false } });
 
 function supply(items: QuoteItem[], days = 1, extraStaff = 0): number {
   const input: QuoteInput = normalizePerfumeStaffing({ eventType: 'corporate', eventDate: '', days, hoursPerDay: 6, attendees: 100, region: 'seoul', extraStaff, items });

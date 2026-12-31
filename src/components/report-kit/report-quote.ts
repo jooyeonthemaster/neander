@@ -86,7 +86,6 @@ function detailLines(input: QuoteInput): ReportLine[] {
         const o = item.options;
         out.push({ mark: '❍', label: svc('acscent'), text: `참석자 ${o.guests.toLocaleString('ko-KR')}명` });
         out.push({ mark: '-', text: `AI 취향 분석 후 조향사가 현장에서 ${o.volume} 맞춤 향수 제작·증정` });
-        if (o.premiumPackaging) out.push({ mark: '-', text: '고급 선물 포장' });
         if (o.customBox) out.push({ mark: '-', text: '전용 디자인 단박스 제작 (상담 후 확정)' });
         if (o.customScent) out.push({ mark: '-', text: '브랜드 전용 향 개발' });
         out.push({ mark: '-', text: `조향사·조수 팀 현장 운영 (1팀 시간당 약 ${PERFUME.guestsPerTeamHour}명)` });

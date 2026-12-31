@@ -150,8 +150,6 @@ test('all automatically priced services retain options, totals and private form 
   await showOptionPage(page, 'acscent', 'analysis');
   await perfume.getByRole('radiogroup', { name: c.analysis, exact: true }).getByRole('radio').nth(1).check();
   await perfume.locator('#p-akiosk').fill('2');
-  await showOptionPage(page, 'acscent', 'packaging');
-  await perfume.getByRole('radiogroup', { name: c.premiumPackaging, exact: true }).getByRole('radio').nth(1).check();
 
   const photo = await showOptionPage(page, 'photoBooth', 'basic');
   await photo.locator('#b-booths').fill('2');
@@ -171,7 +169,7 @@ test('all automatically priced services retain options, totals and private form 
   const configured = await savedQuote(page);
   expect(configured).toMatchObject({ eventName: '신제품 체험 행사', attendees: 360, days: 3, hoursPerDay: 8, extraStaff: 2, setupDayBefore: true });
   expect(configured.items.map(item => item.key)).toEqual(['acscent', 'photoBooth', 'rental']);
-  expect(configured.items[0].options).toMatchObject({ guests: 140, volume: '50ml', extraTeams: 1, premiumPackaging: true, analysisKiosks: 2 });
+  expect(configured.items[0].options).toMatchObject({ guests: 140, volume: '50ml', extraTeams: 1, analysisKiosks: 2 });
   expect(configured.items[1].options).toMatchObject({ booths: 2, extraPrintRolls: 2, wrapping: true, custom: 'flow' });
   expect(configured.items[2].options).toMatchObject({ kiosks: 2, mode: 'event', printer: false, experienceSlugs: ['ai-palm-reading', 'ai-palm-reading'] });
   await expectTotal(page, configured);

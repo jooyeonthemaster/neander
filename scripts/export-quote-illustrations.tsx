@@ -32,10 +32,10 @@ const definitions: AssetDefinition[] = [
 ];
 
 for (const volume of ['10ml', '50ml'] as const) {
-  for (const packaging of ['none', 'brand', 'custom'] as const) {
+  for (const packaging of ['none', 'custom'] as const) {
     const packagingLabel = packaging === 'none'
       ? { ko: '향수 병', en: 'bottle' }
-      : packaging === 'brand' ? { ko: '브랜드 패키지', en: 'brand packaging' } : { ko: '전용 디자인 패키지', en: 'custom packaging' };
+      : { ko: '전용 디자인 패키지', en: 'custom packaging' };
     definitions.push({
       id: `perfume-${volume}-${packaging}`, category: 'product',
       label: { ko: `${volume} ${packagingLabel.ko}`, en: `${volume} ${packagingLabel.en}` },

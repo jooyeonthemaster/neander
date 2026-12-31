@@ -351,13 +351,13 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
             {analysisCount}
           </OptionTopic>
           <MoreOptions lang={lang} pageId="gift-staffing" pageLabel={ko ? '선물·운영' : 'Gifts & team'} title={ko ? '선물·운영 옵션 더하기' : 'Gift & staffing options'}
-            hint={ko ? '브랜드 향, 선물 포장, 함께할 조향 팀 수를 고를 수 있어요.' : 'Choose a branded scent, gift packaging and your perfumer team size.'}
-            count={Number(o.extraTeams > 0) + Number(o.customScent) + Number(o.premiumPackaging || !!o.customBox)}>
+            hint={ko ? '브랜드 향, 포장, 함께할 조향 팀 수를 고를 수 있어요.' : 'Choose a branded scent, packaging and your perfumer team size.'}
+            count={Number(o.extraTeams > 0) + Number(o.customScent) + Number(!!o.customBox)}>
             {!paged && <OptionTopic id="teams" label={ko ? '조향팀' : 'Perfumer team'} inline><div className="space-y-3 sm:col-span-2">{teamsControl}{teamsNotice}</div></OptionTopic>}
             {!paged && <OptionTopic id="scent" label={ko ? '브랜드 향' : 'Signature scent'} inline>
             <Check id="p-custom" checked={o.customScent} onChange={(value) => setOptions('acscent', { customScent: value })} label={c.customScent} info={info('customScent')} price={add(PERFUME.customScent)} />
             </OptionTopic>}
-            <OptionTopic id="packaging" label={paged ? (ko ? '향·선물 포장' : 'Scent & packaging') : (ko ? '선물 포장' : 'Packaging')} inline>
+            <OptionTopic id="packaging" label={paged ? (ko ? '향·포장' : 'Scent & packaging') : (ko ? '포장' : 'Packaging')} inline>
             <div className={cn('sm:col-span-2', paged && 'space-y-3')}>
               {paged && <div data-testid="perfume-scent-choice"><Field label={ko ? '향 구성' : 'Scent selection'} info={info('customScent')}>
                 <Segmented name={ko ? '향 구성' : 'Scent selection'} compact value={o.customScent ? 'custom' : 'basic'}
@@ -367,9 +367,9 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
                     { value: 'custom', label: ko ? '우리 행사만의 향 만들기' : 'A scent made for your event', price: add(PERFUME.customScent), info: ko ? '우리 행사 전용 향을 새로 개발해요. 1회 제작비이며 부가세는 별도예요.' : 'Develop a signature scent for your event. A one-time design fee, excluding VAT.' },
                   ]} />
               </Field></div>}
-              <Field label={c.premiumPackaging}
-              hint={paged && o.customBox && bumpedFrom !== null ? undefined : paged && o.customBox ? (ko ? '300명부터 · 디자인비 포함 100만원부터 · 수량·사양은 상담 후 확정해요.' : '300+ guests · from KRW 1M including design · quantity and specifications confirmed together.') : paged && o.premiumPackaging ? (ko ? `병당 ${PERFUME.premiumPackaging[o.volume].toLocaleString('ko-KR')}원 · 총 ${o.guests}병에 브랜드 포장을 해요.` : `KRW ${PERFUME.premiumPackaging[o.volume].toLocaleString('en-US')} per bottle · ${o.guests} branded packs.`) : paged ? undefined : o.customBox ? c.customBoxHint : o.premiumPackaging ? c.brandPackHint : c.plainPackHint}>
-              <Segmented name={c.premiumPackaging} compact={paged} value={o.customBox ? 'custom' : o.premiumPackaging ? 'brand' : 'none'}
+              <Field label={c.packaging}
+              hint={paged && o.customBox && bumpedFrom !== null ? undefined : paged && o.customBox ? (ko ? '300명부터 · 디자인비 포함 100만원부터 · 수량·사양은 상담 후 확정해요.' : '300+ guests · from KRW 1M including design · quantity and specifications confirmed together.') : paged ? undefined : o.customBox ? c.customBoxHint : c.plainPackHint}>
+              <Segmented name={c.packaging} compact={paged} value={o.customBox ? 'custom' : 'none'}
                 onChange={(value) => {
                   // 전용 디자인 단박스는 300명부터 — 인원이 적으면 300명으로 올리고 아래에 알린다
                   // 다른 포장으로 바꾸면, 그 뒤로 인원을 손대지 않았을 때 원래 인원으로 되돌린다
@@ -377,14 +377,12 @@ export function QuoteOptions({ item, schedule, lang, c, kioskExperiences, setOpt
                   const restore = value !== 'custom' && o.customBox && bumpedFrom !== null && o.guests === PERFUME.customBox.minGuests;
                   setBumpedFrom(bump ? o.guests : value === 'custom' ? bumpedFrom : null);
                   setOptions('acscent', {
-                    premiumPackaging: value === 'brand', customBox: value === 'custom',
+                    customBox: value === 'custom',
                     ...(bump ? { guests: PERFUME.customBox.minGuests } : restore ? { guests: bumpedFrom } : {}),
                   });
                 }}
                 options={[
                   { value: 'none', label: ko ? '기본 무지 포장' : 'Plain package', price: included },
-                  { value: 'brand', price: add(PERFUME.premiumPackaging[o.volume], u('병당', 'per bottle')), info: `${info('premiumPackaging')} ${ko ? `병당 ${PERFUME.premiumPackaging[o.volume].toLocaleString('ko-KR')}원` : `KRW ${PERFUME.premiumPackaging[o.volume].toLocaleString('en-US')}/bottle`}`,
-                    label: paged ? (ko ? 'ACSCENT 브랜드 포장' : 'ACSCENT brand pack') : c.brandPack },
                   { value: 'custom', info: info('customBox'), price: from(add(PERFUME.customBox.minimum)),
                     label: paged ? (ko ? '전용 단박스' : 'Custom box') : `${c.customBox}${o.guests < PERFUME.customBox.minGuests ? (ko ? ` (${PERFUME.customBox.minGuests}명부터)` : ` (${PERFUME.customBox.minGuests}+ guests)`) : ''}` },
                 ]} />

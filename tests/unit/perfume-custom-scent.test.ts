@@ -6,7 +6,7 @@ import { PREVIEW_STORAGE_KEY } from '../../src/lib/quote-preview/model';
 
 function inputWith(options: Partial<PerfumeOptions> = {}, days = 1) {
   return sanitizeInput({ days, region: 'seoul', hoursPerDay: 6, items: [{ key: 'acscent', options: {
-    guests: 100, volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: false, ...options,
+    guests: 100, volume: '10ml', extraTeams: 0, customScent: false, ...options,
   } }] });
 }
 
@@ -67,4 +67,13 @@ test('stored signature-scent selections retain their options and use the updated
     assert.equal(selected.total - withoutScent.total, 979_000);
   }
   assert.deepEqual(source, original);
+});
+
+test('gift packaging is gone: old drafts that chose it are priced without it', () => {
+  // 고급 선물 포장은 2026-12-31 없앴다 — 저장돼 있던 견적에 남은 값은 버리고, 답례품 구성은 150명 10ml + 조향 1팀이다
+  const input = sanitizeInput({ days: 1, hoursPerDay: 6, attendees: 150, region: 'seoul', items: [{ key: 'acscent', options: { guests: 150, volume: '10ml', premiumPackaging: true } }] });
+  assert.equal('premiumPackaging' in input.items[0].options, false);
+  assert.equal(calculateQuote(input).supply, 2_600_000);
+  const two = sanitizeInput({ days: 1, hoursPerDay: 6, attendees: 300, region: 'seoul', items: [{ key: 'acscent', options: { guests: 300, volume: '10ml' } }] });
+  assert.equal(calculateQuote(two).supply, 4_300_000);
 });

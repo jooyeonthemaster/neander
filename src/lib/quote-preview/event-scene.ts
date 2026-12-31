@@ -26,7 +26,7 @@ export interface EventSceneObject extends EventScenePoint {
   grade?: MediaArtOptions['grade'];
   sensorType?: MediaArtOptions['sensorType'];
   volume?: '10ml' | '50ml';
-  packaging?: 'none' | 'brand' | 'custom';
+  packaging?: 'none' | 'custom';
   customScent?: boolean;
   racks?: number;
 }
@@ -208,7 +208,7 @@ export function resolveEventScene(input: QuoteInput): EventSceneModel | null {
     // elements, while only the supporting tabletop gains width.
     [...furniture.counters].reverse().forEach(counter => add('counter', 'acscent', counter.index, 350 + counter.x, 760 + counter.y, {
       scale: 1.15, volume: perfume.volume, racks: counter.racks,
-      packaging: perfume.customBox ? 'custom' : perfume.premiumPackaging ? 'brand' : 'none', customScent: perfume.customScent,
+      packaging: perfume.customBox ? 'custom' : 'none', customScent: perfume.customScent,
     }));
     for (let index = 0; index < (perfume.analysisKiosks ?? 0); index++) {
       add('analysis-kiosk', 'acscent', index, 565 + index * 62, 792);

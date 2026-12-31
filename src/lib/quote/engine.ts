@@ -10,7 +10,7 @@ import { normalizePyeong, type AreaUnit } from './space-area';
    견적 계산 엔진 — 화면과 PDF가 같은 결과를 내도록 순수 함수로 둔다.
    ───────────────────────────────────────────────────────── */
 
-export interface PerfumeOptions { guests: number; /** 담은 직후 — 향수 인원을 아직 직접 적지 않았다 (2026-11-23: 행사 인원을 그대로 쓰지 않고 고객이 적게 한다) */ guestsPending?: boolean; volume: '10ml' | '50ml'; extraTeams: number; /** 자동 증원 전 고객이 선택한 추가 팀 수. 자동 증원이 필요할 때만 저장한다. */ requestedExtraTeams?: number; customScent: boolean; premiumPackaging: boolean; /** 전용 디자인 단박스 (300명 이상) — premiumPackaging 대신 */ customBox?: boolean; /** 분석용 AI 키오스크 대수 (0 = QR 웹 분석) */ analysisKiosks?: number }
+export interface PerfumeOptions { guests: number; /** 담은 직후 — 향수 인원을 아직 직접 적지 않았다 (2026-11-23: 행사 인원을 그대로 쓰지 않고 고객이 적게 한다) */ guestsPending?: boolean; volume: '10ml' | '50ml'; extraTeams: number; /** 자동 증원 전 고객이 선택한 추가 팀 수. 자동 증원이 필요할 때만 저장한다. */ requestedExtraTeams?: number; customScent: boolean; /** 전용 디자인 단박스 (300명 이상) */ customBox?: boolean; /** 분석용 AI 키오스크 대수 (0 = QR 웹 분석) */ analysisKiosks?: number }
 export interface PhotoBoothOptions { booths: number; extraStyles: number; extraPrintRolls: number; photocard: boolean; wrapping: boolean; customStyles?: number; custom?: BoothCustom; /** Chosen existing demo templates; omitted for legacy quantity-only estimates. */ templateSlugs?: string[]; /** 오래 운영해 상시 운영(월 단위) 요금으로 바뀐 경우에만 저장한다 — 고객이 고르지 않고 운영일로 정해진다 (applyLongRunPricing) */ mode?: 'monthly'; months?: number; autoMonthly?: true }
 export interface KioskOptions { mode: 'event' | 'monthly'; kiosks: number; months: number; /** 쓰지 않음 — 영수증형 프린터는 키오스크에 내장돼 선택·비용이 없다. 예전 저장값 호환용으로 늘 false */ printer: boolean; extraContents: number; custom?: KioskCustom; experienceSlug?: string; /** One experience per kiosk, in kiosk-number order. Empty slots are undecided. */ experienceSlugs?: string[]; /** 운영일이 길어 자동으로 상시 운영이 된 경우 (applyLongRunPricing) — 운영일을 줄이면 행사 대여로 돌아간다 */ autoMonthly?: true }
 export interface MediaArtOptions { grade: 'standard' | 'premium' | 'fullCustom'; extraSensors: number; sensorType?: 'image' | 'depth' }
@@ -224,8 +224,8 @@ export function defaultOptions(key: ServiceKey, perfumeGuests?: number): QuoteIt
     case 'acscent':
       // 향수 인원은 행사 인원과 따로, 고객이 직접 적는다 (2026-11-23) — 적기 전에는 최소 인원(최소 금액)으로 두고 '미입력'으로 표시한다
       return { key, options: perfumeGuests === undefined
-        ? { guests: PERFUME.minGuests, guestsPending: true, volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: false }
-        : { guests: Math.max(PERFUME.minGuests, Math.min(perfumeGuests, 5000)), volume: '10ml', extraTeams: 0, customScent: false, premiumPackaging: false } };
+        ? { guests: PERFUME.minGuests, guestsPending: true, volume: '10ml', extraTeams: 0, customScent: false }
+        : { guests: Math.max(PERFUME.minGuests, Math.min(perfumeGuests, 5000)), volume: '10ml', extraTeams: 0, customScent: false } };
     case 'photoBooth':
       return { key, options: { booths: 1, extraStyles: 0, extraPrintRolls: 0, photocard: false, wrapping: false } };
     case 'rental':
@@ -260,7 +260,6 @@ export function sanitizeInput(raw: unknown): QuoteInput {
           extraTeams: clampInt(o.extraTeams, 0, Number.MAX_SAFE_INTEGER - PERFUME.includedTeams, 0),
           ...(o.requestedExtraTeams === undefined ? {} : { requestedExtraTeams: clampInt(o.requestedExtraTeams, 0, Number.MAX_SAFE_INTEGER - PERFUME.includedTeams, 0) }),
           customScent: o.customScent === true,
-          premiumPackaging: o.premiumPackaging === true && o.customBox !== true,
           customBox: o.customBox === true && clampInt(o.guests, PERFUME.minGuests, 5000, 100) >= PERFUME.customBox.minGuests,
           analysisKiosks: clampInt(o.analysisKiosks, 0, KIOSK.maxKiosks, 0),
         } });
@@ -418,12 +417,6 @@ export function calculateQuote(input: QuoteInput, lang: Lang = 'ko'): QuoteResul
             `Brought up to the AI Perfume minimum of ${won(minimum, lang)}`), amount: minimum - perfumeSubtotal });
         }
         if (o.customScent) lines.push({ service: 'acscent', label: L('커스텀 향 디자인', 'Custom scent design'), detail: L('브랜드 전용 향 개발', 'Signature scent for the brand'), amount: PERFUME.customScent });
-        if (o.premiumPackaging) {
-          const pack = PERFUME.premiumPackaging[o.volume];
-          lines.push({ service: 'acscent', label: L('고급 선물 포장', 'Premium gift packaging'), detail: L(
-            `기본 AC'SCENT 브랜드 패키지 · ${o.volume} ${o.guests}병 × ${won(pack, lang)}`,
-            `Standard AC'SCENT brand package · ${o.volume} ${o.guests} bottles × ${won(pack, lang)}`), amount: pack * o.guests });
-        }
         if (o.customBox && o.guests >= PERFUME.customBox.minGuests) {
           lines.push({ service: 'acscent', label: L('전용 디자인 단박스', 'Custom-designed gift box'), detail: L(
             `새 디자인 단박스 제작 · 디자인비 포함 최소 금액 · ${o.guests}병 · 상담 후 확정`,

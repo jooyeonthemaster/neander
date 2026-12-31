@@ -22,8 +22,7 @@ export function optionSummary(item: QuoteItem, lang: Lang, experienceName?: (slu
       out.push(ko ? `조향 ${PERFUME.includedTeams + o.extraTeams}팀` : count(PERFUME.includedTeams + o.extraTeams, 'perfumer team'));
       add(o.customScent, '전용 향', 'Custom scent');
       add(o.customBox, '전용 디자인 단박스', 'Custom box');
-      add(!o.customBox && o.premiumPackaging, "AC'SCENT 패키지", "AC'SCENT package");
-      add(!o.customBox && !o.premiumPackaging, '무지 패키지', 'Plain package');
+      add(!o.customBox, '무지 패키지', 'Plain package');
       break;
     }
     case 'photoBooth': {
@@ -80,7 +79,7 @@ export function optionTopicValue(item: QuoteItem, id: string, lang: Lang, contex
       return context.needsConsultation ? { text: t(`${teams}팀 · 상담 필요`, `${teams} teams · consult us`), tone: 'warn' } : { text: t(`${teams}팀`, String(teams)) };
     }
     if (id === 'analysis') return { text: (o.analysisKiosks ?? 0) > 0 ? t(`현장 터치스크린 ${o.analysisKiosks}대`, `Touchscreen ×${o.analysisKiosks}`) : t('개인 휴대폰', 'Own phone') };
-    if (id === 'packaging') return { text: [o.customScent ? t('전용 향', 'Custom scent') : t('기본 향', 'Ready-made'), o.customBox ? t('전용 단박스', 'custom box') : o.premiumPackaging ? t('브랜드 포장', 'brand pack') : t('무지 포장', 'plain')].join(' · ') };
+    if (id === 'packaging') return { text: [o.customScent ? t('전용 향', 'Custom scent') : t('기본 향', 'Ready-made'), o.customBox ? t('전용 단박스', 'custom box') : t('무지 포장', 'plain')].join(' · ') };
   }
   if (item.key === 'photoBooth') {
     const o = item.options;
