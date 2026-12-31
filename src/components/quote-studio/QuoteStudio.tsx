@@ -974,7 +974,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
             </>
           );
     return (
-      <form onSubmit={onSubmit} noValidate className={compact ? 'space-y-3 short:space-y-2' : 'space-y-5'} data-testid={inModal ? undefined : 'quote-estimate-form'}>
+      <form onSubmit={onSubmit} noValidate className={compact ? 'space-y-2 short:space-y-1.5' : 'space-y-5'} data-testid={inModal ? undefined : 'quote-estimate-form'}>
         {mode === 'report' && (
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-slate-700">{lang === 'ko' ? '파일 형식' : 'Format'}</legend>
@@ -1001,7 +1001,7 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         <div>
           <label data-track="consent" className={cn('flex items-start gap-3 rounded-2xl bg-slate-50 text-xs leading-relaxed text-slate-500', compact ? 'px-3.5 py-3 text-[11px] leading-snug short:py-1.5' : 'p-4', missing.consent && 'bg-red-50/60 ring-1 ring-red-300')}><Checkbox name="consent" required checked={contact.consent} aria-invalid={missing.consent || undefined} aria-describedby={missing.consent ? id('consent-error') : undefined} onChange={(e) => { setContact({ ...contact, consent: e.target.checked }); if (missing.consent && e.target.checked) setMissing({ ...missing, consent: false }); }} className="mt-0.5 size-4" /><span>{c.consent} <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-2">{c.privacy}</Link></span></label>
           {missing.consent && <p id={id('consent-error')} data-testid="quote-consent-error" className="mt-1.5 text-xs font-medium text-red-600">{c.consentRequired}</p>}
-          <MarketingConsent lang={lang} years={3} checked={contact.marketing} onChange={(e) => setContact({ ...contact, marketing: e.target.checked })} className="mt-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-500" />
+          <MarketingConsent lang={lang} years={3} checked={contact.marketing} onChange={(e) => setContact({ ...contact, marketing: e.target.checked })} compact={compact} className={cn('rounded-2xl bg-slate-50 text-slate-500', compact ? 'mt-1.5 px-3.5 py-0.5 text-[11px] short:mt-1 short:py-0' : 'mt-2 p-4 text-xs')} />
         </div>
         {compact && (
           <details className="group border-y border-slate-100" data-testid="quote-optional-fields">
@@ -1209,7 +1209,8 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     </>;
 
     return <>
-      {mobileHeading(c.step4)}
+      {/* 짧은 화면: 위 단계 막대가 이미 「견적서 받기」라고 말하므로 제목을 화면에서만 숨긴다 — 제안 메일 동의 칸 자리 */}
+      <div className="-mb-2 short:sr-only">{mobileHeading(c.step4)}</div>
       {status === 'done' ? doneBox : <>
         <div data-testid="quote-mobile-final-summary" className="relative mb-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 short:mb-2 short:py-2">
           <div className="flex items-end justify-between gap-3">
@@ -1224,10 +1225,10 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
           <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-slate-700 [word-break:keep-all] short:mt-0 short:line-clamp-1">
             {autoItems.map((item) => `${SERVICE_TEXT[item.key].name[lang]} ${itemCount(item)}`).join(' · ')}{input.extraStaff ? (ko ? ` · 인력 ${input.extraStaff}명` : ` · ${input.extraStaff} staff`) : ''}
           </p>
-          <p className="mt-0.5 text-xs text-slate-500 short:pr-20">{ko ? `${regionLabel} · ${input.days}일 × ${input.hoursPerDay}시간 · ${input.attendees.toLocaleString('ko-KR')}명` : `${regionLabel} · ${input.days} day(s) × ${input.hoursPerDay} h · ${input.attendees} guests`}</p>
+          <p className="mt-0.5 text-xs text-slate-500 short:pr-20">{ko ? `${regionLabel} · ${input.days}일 × ${input.hoursPerDay}시간 · ${input.attendees.toLocaleString('ko-KR')}명` : `${regionLabel} · ${input.days} ${input.days === 1 ? 'day' : 'days'} × ${input.hoursPerDay} h · ${input.attendees} guests`}</p>
         </div>
         {renderContactForm('pdf', false, true)}
-        <div className="mt-1 flex flex-wrap justify-center gap-x-5 text-xs text-slate-600">
+        <div className="flex flex-wrap justify-center gap-x-5 text-xs text-slate-600">
           {ko && <button type="button" data-testid="quote-final-report" aria-haspopup="dialog" onClick={() => openFinal('report')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">보고서(한글 · PDF)로 받기</button>}
           <button type="button" data-testid="quote-final-request" aria-haspopup="dialog" onClick={() => openFinal('request')} className="min-h-10 underline decoration-slate-300 underline-offset-4 short:min-h-9">{ko ? '요청사항 적어 상담 요청' : 'Request with notes'}</button>
         </div>
