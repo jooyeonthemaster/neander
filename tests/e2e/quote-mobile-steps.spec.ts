@@ -415,7 +415,6 @@ test('small explanations stay behind the info buttons and open by touch', async 
   await expect(pop).toContainText('제주');
   for (let i = 0; i < 3; i += 1) { await page.getByTestId('quote-next').tap(); await stage(page, i + 2); }
   // 옵션 이름 옆 (i) — 예전에는 마우스로만 열렸다
-  await page.getByTestId('quote-mobile-tab-photoBooth').tap();
   await page.getByTestId('quote-options-photoBooth').getByRole('button', { name: /설명 보기/ }).first().tap();
   await expect(pop).toContainText('QR');
 });
@@ -449,3 +448,47 @@ for (const [width, height] of [[390, 664], [390, 844], [360, 740]]) for (const l
     expect(seen[0].next[3]).toBe(control);
   });
 }
+
+/* 옵션 단계는 체험마다 접이식 (2026-12-31 사용자) */
+test('the options stage opens the first experience and keeps one open at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/quote');
+  await page.getByTestId('quote-mobile-blank').click();
+  await page.getByTestId('quote-next').click();
+  await page.getByTestId('quote-next').click();
+  // 담은 순서와 상관없이 목록의 맨 위가 열린다
+  for (const key of ['photoBooth', 'acscent', 'rental']) await page.getByTestId(`quote-add-${key}`).click();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  const row = (key: string) => page.getByTestId(`quote-mobile-tab-${key}`);
+  const panel = (key: string) => page.getByTestId(`quote-options-${key}`);
+  await expect(row('acscent')).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel('acscent')).toBeVisible();
+  await expect(panel('photoBooth')).toBeHidden();
+  await expect(panel('rental')).toBeHidden();
+
+  await row('photoBooth').click();
+  await expect(panel('photoBooth')).toBeVisible();
+  await expect(panel('acscent')).toBeHidden();
+  // 긴 주제를 보던 중 아래 체험을 열어도 그 머리줄이 화면 안에 있다
+  await panel('photoBooth').getByTestId('option-tab-photo-styles').click();
+  await row('rental').click();
+  await page.waitForTimeout(700);
+  const header = (await page.locator('header').first().boundingBox())!;
+  const opened = (await row('rental').boundingBox())!;
+  expect(opened.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(opened.y + opened.height).toBeLessThan((await page.locator('[data-quote-bottom-bar]').boundingBox())!.y);
+
+  // 열린 것을 다시 누르면 접힌다. 인원을 안 적은 채 「다음」을 누르면 조향사가 열린다
+  await row('rental').click();
+  await expect(panel('rental')).toBeHidden();
+  await page.getByTestId('quote-next').click();
+  await stage(page, 4);
+  await expect(panel('acscent')).toBeVisible();
+  await fillPerfumeGuests(page, 100);
+
+  // 빼면 남은 것 가운데 맨 위가 열린다
+  await page.getByTestId('quote-remove-acscent').click();
+  await expect(row('acscent')).toHaveCount(0);
+  await expect(row('photoBooth')).toHaveAttribute('aria-expanded', 'true');
+});

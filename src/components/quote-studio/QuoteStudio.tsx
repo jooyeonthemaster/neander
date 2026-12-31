@@ -805,7 +805,18 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
   /* 휴대폰 아래 막대의 「다음」 · 「이전」 — 단계 0~5 (위 mobileStage) */
   const [mobileBlocked, setMobileBlocked] = useState(false);
   useEffect(() => { if (canReachFinal) setMobileBlocked(false); }, [canReachFinal]);
+  // 옵션 단계의 접이식 목록 — 한 번에 하나만 열린다. 열린 것을 다시 누르면 모두 접힌다 (2026-12-31 사용자)
+  const [optionsFolded, setOptionsFolded] = useState(false);
+  const toggleMobileOptions = (key: ServiceKey) => {
+    const closing = key === optionsKey && !optionsFolded;
+    setOptionsFolded(closing);
+    if (closing) return;
+    setActiveOptions(key);
+    // 위에 열려 있던 것이 접히면서 새로 연 것이 화면 밖으로 밀리지 않게 한다
+    window.setTimeout(() => smoothScrollIntoView(document.querySelector(`[data-options-row="${key}"]`), { block: 'nearest', offset: 8 }), 60);
+  };
   const toMobileOptions = (key?: ServiceKey) => {
+    setOptionsFolded(false);
     if (key) setActiveOptions(key);
     else if (!optionsKey) return;
     if (step !== 2) goTo(2);
@@ -818,12 +829,12 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     if (mobileStage === 0) { setMobileStart(false); track('quote_step', 'mobile_blank'); revealTop(); return; }
     if (mobileStage === 1) { moveForward(); return; }
     if (mobileStage === 2) { goTo(2); return; }
-    if (mobileStage === 3) { if (autoItems.length) toMobileOptions(); return; }
+    if (mobileStage === 3) { if (autoItems.length) toMobileOptions(autoItems[0].key); return; } // 처음 들어가면 맨 위 체험이 열려 있다
     if (mobileStage === 4) {
       if (!canReachFinal) {
         // 향수 인원을 아직 적지 않았다 — 조향사 탭을 열고 무엇을 해야 하는지 알린다
         setMobileBlocked(true);
-        if (perfumeGuestsPending) setActiveOptions('acscent');
+        if (perfumeGuestsPending) { setActiveOptions('acscent'); setOptionsFolded(false); revealTop(); }
         return;
       }
       goTo(3);
@@ -900,16 +911,6 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
     return () => window.removeEventListener('popstate', onPop, true);
   }, []);
   // 고른 체험 탭이 화면 밖이면 끌어온다
-  const tabListRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (mobileStage !== 4) return;
-    const timer = window.setTimeout(() => {
-      const list = tabListRef.current;
-      const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
-      if (list && tab) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
-    }, 60);
-    return () => window.clearTimeout(timer);
-  }, [optionsKey, mobileStage]);
   const submitRef = useRef<HTMLButtonElement>(null);
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
   const nextLabel = step === 1
@@ -1159,31 +1160,32 @@ export function QuoteStudio({ renderExperienceEditor, renderArtwork, renderExper
         ? <button type="button" data-testid="quote-mobile-preview" aria-haspopup="dialog" onClick={() => setPanel({ kind: 'preview', open: true })} className={headingAction}>{ko ? '현장 미리보기' : '3D preview'}</button>
         : undefined)}
       {optionsItem ? <>
-        <div className="flex items-center gap-2">
-        <div role="tablist" aria-label={ko ? '담은 체험' : 'Selected experiences'} ref={tabListRef} className="-ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto pl-4 [scrollbar-width:none]">
+        {/* 체험마다 접이식 한 칸. 안의 옵션 주제(기본 구성 · …)는 그대로 탭이고, 길면 페이지가 굴러간다 */}
+        <ul data-testid="quote-mobile-options" className={cn('space-y-2 [&_[data-option-navigation]]:hidden [&_[data-testid=option-page-more]]:hidden [&_[data-testid=option-page-scroll]]:overflow-visible [&_[data-testid=option-page-scroll]]:pr-0 [&_[data-testid=option-page-scroll]]:pb-1',
+          !ko && '[&_[data-price-tag]>span]:whitespace-normal [&_[data-price-tag]]:text-center [&_[role=tab]]:px-0.5 [&_[role=tab]]:text-[11px]')}>
           {autoItems.map((item) => {
-            const active = item.key === optionsKey;
+            const open = item.key === optionsKey && !optionsFolded;
+            const name = SERVICE_TEXT[item.key].name[lang];
             return (
-              <button key={item.key} type="button" role="tab" aria-selected={active} data-testid={`quote-mobile-tab-${item.key}`} onClick={() => setActiveOptions(item.key)}
-                className={cn('m-ctl inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[13px] transition-colors motion-reduce:transition-none', active ? 'border-slate-800 font-semibold text-slate-900' : 'border-slate-200 text-slate-500')}>
-                {SERVICE_TEXT[item.key].name[lang]}<span className={cn('tabular-nums', active && 'text-teal-700')}>{manwon(itemAmount(item.key), lang)}</span>
-              </button>
+              <li key={item.key} data-options-row={item.key}>
+                <button type="button" data-testid={`quote-mobile-tab-${item.key}`} aria-expanded={open} aria-controls={`qm-options-${item.key}`} onClick={() => toggleMobileOptions(item.key)}
+                  className={cn('m-ctl flex w-full items-center gap-2 rounded-xl border px-3.5 text-left font-semibold transition-colors motion-reduce:transition-none', ko ? 'text-sm' : 'text-[13px] tracking-tight', open ? 'border-teal-600 bg-teal-50 text-slate-900' : 'border-slate-200 text-slate-700')}>
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                  <span className="shrink-0 tabular-nums text-teal-700">{manwon(itemAmount(item.key), lang)}</span>
+                  <ChevronDown className={cn('size-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
+                </button>
+                <div id={`qm-options-${item.key}`} role="group" aria-label={name} data-testid={`quote-options-${item.key}`} hidden={!open} inert={!open ? true : undefined}>
+                  <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
+                    enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={open} />
+                  <div className="flex justify-end">
+                    <button type="button" data-testid={`quote-remove-${item.key}`} onClick={() => toggleItem(item.key)}
+                      className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-slate-500"><Trash2 className="size-3.5" aria-hidden="true" />{ko ? `${name} 빼기` : `Remove ${name}`}</button>
+                  </div>
+                </div>
+              </li>
             );
           })}
-        </div>
-        <button type="button" data-testid={`quote-remove-${optionsItem.key}`} onClick={() => toggleItem(optionsItem.key)} aria-label={ko ? `${SERVICE_TEXT[optionsItem.key].name.ko} ${c.remove}` : `${c.remove} ${SERVICE_TEXT[optionsItem.key].name.en}`}
-          className="m-ctl inline-flex aspect-square shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500"><Trash2 className="size-4" aria-hidden="true" /></button>
-        </div>
-        {/* 옵션 주제(탭)마다 한 화면 — 주제 안이 길면 이 칸 안에서만 굴러간다. 주제 사이 이동은 위 주제 탭으로 */}
-        <div data-testid="quote-mobile-options" className={cn('h-[calc(100svh-21.5rem)] min-h-[18rem] short:h-[calc(100svh-19rem)] short:min-h-[13rem] [&_[data-option-navigation]]:hidden [&_[data-testid=option-page-scroll]]:pr-0',
-          !ko && '[&_[data-price-tag]>span]:whitespace-normal [&_[data-price-tag]]:text-center [&_[role=tab]]:px-0.5 [&_[role=tab]]:text-[11px]')}>
-          {autoItems.map((item) => (
-            <div key={item.key} data-testid={`quote-options-${item.key}`} hidden={item.key !== optionsKey} inert={item.key !== optionsKey ? true : undefined} className={item.key === optionsKey ? 'flex h-full min-h-0 flex-col' : 'hidden'}>
-              <QuoteOptions item={item} schedule={input} lang={lang} c={c} kioskExperiences={kioskExperiences} setOptions={setOptions} renderExperienceIllustration={renderExperienceIllustration}
-                enablePhotoBoothTemplates enableKioskAssignments allowKioskSubscription={false} paged flowActive={item.key === optionsKey} />
-            </div>
-          ))}
-        </div>
+        </ul>
       </> : <p className="py-10 text-center text-sm text-slate-500">{c.needItemsNext}</p>}
     </>;
 

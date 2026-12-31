@@ -75,7 +75,8 @@ async function openMobileOptions(page: Page, service: string) {
     await page.getByTestId('quote-next').click();
     await expect(options).toBeVisible();
   }
-  await tab.click();
+  // 접이식 — 열려 있으면 다시 누르지 않는다 (누르면 접힌다)
+  if (await tab.getAttribute('aria-expanded') !== 'true') await tab.click();
   await expect(panel).toBeVisible();
   if (service === 'acscent') await fillPerfumeGuests(page, 100);
   return panel;
@@ -127,7 +128,8 @@ export async function removePreviewService(page: Page, service: string) {
   if (await isMobileFlow(page)) {
     // 4단계: 그 체험 탭의 「빼기」 · 3단계: 담긴 버튼을 다시 누른다
     if (await page.getByTestId('quote-mobile-options').isVisible()) {
-      await page.getByTestId(`quote-mobile-tab-${service}`).click();
+      const row = page.getByTestId(`quote-mobile-tab-${service}`);
+      if (await row.getAttribute('aria-expanded') !== 'true') await row.click();
       await page.getByTestId(`quote-remove-${service}`).click();
     } else await page.getByTestId(`quote-add-${service}`).click();
     return;

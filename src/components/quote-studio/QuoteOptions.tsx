@@ -187,9 +187,9 @@ function PerfumeGuestsPrompt({ ko, onPick }: { ko: boolean; onPick: (guests: num
           className="min-w-0 flex-1 bg-transparent text-base font-semibold tabular-nums text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400" />
         <span className="text-sm text-slate-500">{ko ? '명' : 'guests'}</span>
       </div>
-      {/* 말풍선 — 칸 바로 아래, 위쪽을 가리키는 꼬리. 숫자를 적기 시작하면 감춘다 */}
-      <p id="p-guests-tip" role="status" hidden={Number(draft) > 0} className="absolute left-3 top-full z-10 mt-2.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-semibold text-white shadow-lg">
-        <span aria-hidden="true" className="absolute -top-1.5 left-5 size-3 rotate-45 bg-slate-900" />
+      {/* 말풍선 — 칸 바로 아래, 위쪽을 가리키는 꼬리. 숫자를 적기 시작하면 감춘다. 휴대폰은 옆 칸 가격을 가려서 칸 밑 글로 둔다 */}
+      <p id="p-guests-tip" role="status" hidden={Number(draft) > 0} className="absolute left-3 top-full z-10 mt-2.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-semibold text-white shadow-lg max-lg:static max-lg:mt-1.5 max-lg:whitespace-normal max-lg:bg-transparent max-lg:p-0 max-lg:text-xs max-lg:leading-snug max-lg:text-teal-700 max-lg:shadow-none">
+        <span aria-hidden="true" className="max-lg:hidden absolute -top-1.5 left-5 size-3 rotate-45 bg-slate-900" />
         <span className="relative">{ko ? '체험 인원을 선택해주세요.' : 'Please enter the number of guests.'}</span>
       </p>
     </div>
