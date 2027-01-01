@@ -6,6 +6,7 @@ import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { CONTACT, QUOTE_HREF, getServiceContactHref } from '@/lib/constants';
 import { experiences } from '@/data/experiences';
+import type { EventDemoPick } from '@/lib/event-demo';
 import { Select } from '@/components/ui';
 import { ContactForm } from './ContactForm';
 import { ContactInfo } from './ContactInfo';
@@ -21,11 +22,14 @@ export type ContactTab = 'inquiry' | 'quote';
 
 const TABS: ContactTab[] = ['inquiry', 'quote'];
 
-export function ContactTabs({ initialTab, initialService, developmentInquiry = false }: {
+export function ContactTabs({ initialTab, initialService, developmentInquiry = false, eventDemo }: {
   initialTab: ContactTab;
   initialService?: string;
   developmentInquiry?: boolean;
+  /** 행사 데모에서 고른 행사 · 패키지. 체험 고르기와 온라인 견적은 체험 부스용이라 감춘다 */
+  eventDemo?: EventDemoPick;
 }) {
+  const plain = developmentInquiry || !!eventDemo;
   const t = useTranslations('contact');
   const tService = useTranslations('services');
   const locale = useLocale();
@@ -60,7 +64,7 @@ export function ContactTabs({ initialTab, initialService, developmentInquiry = f
 
   return (
     <div>
-      {!developmentInquiry && (
+      {!plain && (
         <>
           {/* 고르는 칸과 탭은 아래 문의 칸 · 연락처와 좌우 끝을 맞춘다 */}
           <div className="mb-6" data-service-context>
@@ -121,16 +125,16 @@ export function ContactTabs({ initialTab, initialService, developmentInquiry = f
 
       {/* 간단 문의 */}
       <div
-        role={developmentInquiry ? 'region' : 'tabpanel'}
+        role={plain ? 'region' : 'tabpanel'}
         id="contact-panel-inquiry"
-        aria-labelledby={developmentInquiry ? 'development-inquiry-title' : 'contact-tab-inquiry'}
-        hidden={!developmentInquiry && tab !== 'inquiry'}
+        aria-labelledby={plain ? 'direct-inquiry-title' : 'contact-tab-inquiry'}
+        hidden={!plain && tab !== 'inquiry'}
       >
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 lg:gap-16">
           <div className="lg:col-span-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h3 id={developmentInquiry ? 'development-inquiry-title' : undefined} className="mb-6 text-xl font-bold text-slate-900">
-                {developmentInquiry ? t('form.subjectOptions.development') : t('subtitle')}
+              <h3 id={plain ? 'direct-inquiry-title' : undefined} className="mb-6 text-xl font-bold text-slate-900">
+                {developmentInquiry ? t('form.subjectOptions.development') : eventDemo ? (locale === 'en' ? 'Ask about this event setup' : '데모에서 본 구성으로 문의하기') : t('subtitle')}
               </h3>
               {/* 2026-12-12: 휴대폰에서는 전화 · 이메일(ContactInfo)이 폼 아래로 밀려 있다 — 폼 위에 한 줄로 바로 연락을 둔다 (PC는 오른쪽에 그대로) */}
               <p className="-mt-3 mb-6 text-sm text-slate-500 lg:hidden" data-testid="contact-quick-reach">
@@ -139,10 +143,16 @@ export function ContactTabs({ initialTab, initialService, developmentInquiry = f
                 {' · '}
                 <a href={`mailto:${CONTACT.email}`} className="font-semibold text-slate-800 underline underline-offset-2">{CONTACT.email}</a>
               </p>
+              {eventDemo && (
+                <p className="mb-6 rounded-xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800 [word-break:keep-all]" data-testid="contact-event-demo">
+                  {eventDemo.label}
+                </p>
+              )}
               <ContactForm
-                onRequestQuote={developmentInquiry ? undefined : () => select('quote')}
-                serviceSlug={developmentInquiry ? undefined : serviceSlug}
+                onRequestQuote={plain ? undefined : () => select('quote')}
+                serviceSlug={plain ? undefined : serviceSlug}
                 developmentInquiry={developmentInquiry}
+                initialMessage={eventDemo?.message}
               />
             </div>
           </div>

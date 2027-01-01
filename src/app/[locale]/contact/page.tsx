@@ -5,13 +5,14 @@ import { getExperienceBySlug } from '@/data/experiences';
 import { DEFAULT_OG_IMAGE, localeAlternates } from '@/lib/seo';
 import { redirect } from '@/i18n/navigation';
 import { QUOTE_HREF, getServiceContactHref } from '@/lib/constants';
+import { readEventDemo } from '@/lib/event-demo';
 import { PageHero } from '@/components/site/PageHero';
 import { Link } from '@/i18n/navigation';
 
 interface Props {
   params: Promise<{ locale: string }>;
   /** 견적은 별도 페이지로, 개발 상담은 전용 문의 화면으로 연결한다. */
-  searchParams: Promise<{ type?: string; service?: string }>;
+  searchParams: Promise<{ type?: string; service?: string; demo?: string; pack?: string; with?: string }>;
 }
 
 const DEVELOPMENT_CONTACT = {
@@ -49,7 +50,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function ContactPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { type, service } = await searchParams;
+  const query = await searchParams;
+  const { type, service } = query;
   const developmentInquiry = type === 'development';
   const initialService = !developmentInquiry && typeof service === 'string' && getExperienceBySlug(service) ? service : undefined;
   // 예전 견적 탭 주소는 온라인 견적 페이지로 넘긴다
@@ -57,6 +59,8 @@ export default async function ContactPage({ params, searchParams }: Props) {
     redirect({ href: initialService ? getServiceContactHref(initialService) : QUOTE_HREF, locale });
   }
   setRequestLocale(locale);
+  // 행사 데모에서 넘어온 문의는 고른 행사와 패키지를 미리 채워 둔다
+  const eventDemo = developmentInquiry ? undefined : readEventDemo(query, locale);
   const t = await getTranslations({ locale, namespace: 'contact' });
   const developmentCopy = developmentInquiry ? DEVELOPMENT_CONTACT[locale === 'en' ? 'en' : 'ko'] : undefined;
 
@@ -79,10 +83,11 @@ export default async function ContactPage({ params, searchParams }: Props) {
             {developmentCopy?.title ?? t('title')}
           </h2>
           <ContactTabs
-            key={developmentInquiry ? 'development' : 'general'}
+            key={developmentInquiry ? 'development' : eventDemo?.message ?? 'general'}
             initialTab="inquiry"
             initialService={initialService}
             developmentInquiry={developmentInquiry}
+            eventDemo={eventDemo}
           />
           {/* 기획사·대행사 안내로 가는 길 (2026-12-30 — 새 페이지가 검색 · AI 검색에 걸리도록 내부 링크) */}
           {!developmentInquiry && (

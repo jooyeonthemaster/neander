@@ -42,9 +42,11 @@ interface ContactFormProps {
   onRequestQuote?: () => void;
   serviceSlug?: string;
   developmentInquiry?: boolean;
+  /** 행사 데모에서 넘어온 구성. 있으면 견적 문의로 시작한다 */
+  initialMessage?: string;
 }
 
-export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = false }: ContactFormProps = {}) {
+export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = false, initialMessage }: ContactFormProps = {}) {
   const t = useTranslations('contact');
   const tService = useTranslations('services');
   const experience = !developmentInquiry && serviceSlug ? getExperienceBySlug(serviceSlug) : undefined;
@@ -66,9 +68,9 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
       phone: '',
       company: '',
       // 2026-12-12: 문의 유형을 먼저 「일반 문의」로 골라 둔다 — 열어서 고르지 않아도 보낼 수 있게 (바꿀 수 있다)
-      subject: developmentInquiry ? 'development' : 'general',
+      subject: developmentInquiry ? 'development' : initialMessage ? 'quote' : 'general',
       referral: '',
-      message: '',
+      message: initialMessage ?? '',
       consent: false,
     },
   });
@@ -263,6 +265,7 @@ export function ContactForm({ onRequestQuote, serviceSlug, developmentInquiry = 
             <Textarea
               label={t('form.message')}
               error={getErrorMessage('message')}
+              rows={initialMessage ? 11 : undefined}
               {...register('message')}
             />
 
